@@ -71,7 +71,7 @@ useSeo({
         <div class="mt-6 flex flex-wrap items-center gap-x-[18px] gap-y-3 text-sm text-muted">
           <span v-if="post.author" class="flex items-center gap-2.5">
             <img v-if="post.author.avatar" :src="post.author.avatar" alt="" width="40" height="40" loading="lazy" class="size-10 rounded-full object-cover">
-            <span v-else class="grid size-10 place-items-center rounded-full bg-brand-800 text-[13px] font-bold text-accent-400">{{ initials(post.author.name) }}</span>
+            <span v-else class="grid size-10 place-items-center rounded-full live-active text-[13px] font-bold text-accent-400">{{ initials(post.author.name) }}</span>
             <span>
               <span class="block font-semibold text-ink">{{ post.author.name }}</span>
               {{ post.author.role }}
@@ -122,7 +122,7 @@ useSeo({
               <span class="max-sm:sr-only">{{ t('posts.zoom') }}</span>
             </span>
           </button>
-          <div v-else class="decor relative aspect-[21/9] overflow-hidden rounded-[28px] bg-brand-800" aria-hidden="true">
+          <div v-else class="decor relative aspect-[21/9] overflow-hidden rounded-[28px] live-blue" aria-hidden="true">
             <span class="absolute -right-[8%] -bottom-[60%] aspect-square w-[45%] rounded-full border-[3.5rem] border-white/5" />
             <span class="absolute top-1/2 left-[6%] -translate-y-1/2 font-display text-[clamp(4rem,12vw,10rem)] leading-none text-accent-400/90 italic">“</span>
           </div>

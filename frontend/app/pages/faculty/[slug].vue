@@ -39,7 +39,7 @@ useSeo({ title: () => faculty.value?.name ?? '', description: () => faculty.valu
     <section class="mx-auto max-w-7xl px-4 pt-7 sm:px-6 lg:px-8">
       <PageBreadcrumbs :items="[{ label: t('facultyList.title'), to: '/fakultetlar-va-kafedralar' }, { label: faculty.name }]" />
       <div id="about" class="mt-7 grid scroll-mt-40 gap-8 lg:grid-cols-[2fr_1fr]">
-        <div class="relative overflow-hidden rounded-[32px] bg-brand-900 p-6 text-white sm:p-12">
+        <div class="relative overflow-hidden rounded-[32px] live-blue p-6 text-white sm:p-12">
           <span class="decor pointer-events-none absolute -right-24 -bottom-40 size-[420px] rounded-full border-[44px] border-white/5" aria-hidden="true" />
           <div class="relative flex flex-wrap items-center gap-6">
             <img v-if="faculty.logo" :src="faculty.logo" :alt="t('faculty.logo', { name: faculty.name })" width="112" height="112" class="size-24 rounded-full bg-white object-cover shadow-[0_0_0_4px_rgba(255,255,255,0.15)] sm:size-28">
@@ -78,7 +78,7 @@ useSeo({ title: () => faculty.value?.name ?? '', description: () => faculty.valu
             <div v-if="faculty.dean.phone"><dt class="text-muted">{{ t('leaders.phone') }}</dt><dd class="mt-0.5 font-medium"><a :href="tel(faculty.dean.phone)" class="hover:text-brand-700">{{ faculty.dean.phone }}</a></dd></div>
             <div v-if="faculty.dean.email"><dt class="text-muted">{{ t('leaders.email') }}</dt><dd class="mt-0.5 font-medium break-all"><a :href="`mailto:${faculty.dean.email}`" class="hover:text-brand-700">{{ faculty.dean.email }}</a></dd></div>
           </dl>
-          <a v-if="faculty.dean.email" :href="`mailto:${faculty.dean.email}`" class="mt-auto flex h-[52px] items-center justify-center rounded-full bg-brand-800 font-semibold text-white transition-colors hover:bg-brand-700 max-lg:mt-6 lg:mt-auto">{{ t('faculty.contactDean') }}</a>
+          <a v-if="faculty.dean.email" :href="`mailto:${faculty.dean.email}`" class="mt-auto flex h-[52px] items-center justify-center rounded-full live-btn font-semibold text-white max-lg:mt-6 lg:mt-auto">{{ t('faculty.contactDean') }}</a>
         </aside>
       </div>
     </section>
@@ -87,7 +87,7 @@ useSeo({ title: () => faculty.value?.name ?? '', description: () => faculty.valu
     <nav :aria-label="t('faculty.sections')" class="sticky top-[82px] z-20 mx-auto mt-8 max-w-7xl px-4 sm:px-6 md:top-[138px] lg:px-8">
       <ul class="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-white/95 p-1.5 text-[15px] font-medium shadow-[0_10px_30px_-20px_rgba(19,17,47,0.4)] backdrop-blur">
         <li v-for="id in sections" :key="id" class="shrink-0">
-          <a :href="`#${id}`" :aria-current="active === id ? 'true' : undefined" class="block rounded-full px-[18px] py-2.5 transition-colors" :class="active === id ? 'bg-ink text-white' : 'text-ink hover:bg-brand-50'" @click="active = id">{{ t(`faculty.tabs.${id}`) }}</a>
+          <a :href="`#${id}`" :aria-current="active === id ? 'true' : undefined" class="block rounded-full px-[18px] py-2.5 transition-colors" :class="active === id ? 'live-active' : 'text-ink hover:bg-brand-50'" @click="active = id">{{ t(`faculty.tabs.${id}`) }}</a>
         </li>
       </ul>
     </nav>
@@ -169,7 +169,7 @@ useSeo({ title: () => faculty.value?.name ?? '', description: () => faculty.valu
             :href="faculty.contact.mapUrl"
             target="_blank"
             rel="noopener"
-            class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-brand-900 px-3.5 py-2 text-xs font-semibold text-white shadow-[0_10px_24px_-12px_rgb(17_12_46/0.8)] transition hover:bg-brand-800"
+            class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full live-btn px-3.5 py-2 text-xs font-semibold text-white shadow-[0_10px_24px_-12px_rgb(17_12_46/0.8)] transition"
           >
             <Icon name="lucide:map" class="size-4 text-accent-400" />
             {{ t('faculty.map') }}

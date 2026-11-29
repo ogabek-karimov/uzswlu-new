@@ -129,7 +129,7 @@ useSeo({ title: () => t('calendar.title'), description: () => t('calendar.lead')
             :aria-label="cell.inMonth ? `${formatDate(`${cell.iso}T12:00:00+05:00`)}${cell.has ? ` — ${t('calendar.hasEvents')}` : ''}` : undefined"
             class="flex h-12 flex-col items-center justify-center gap-1.5 rounded-[14px] text-[15px] font-semibold transition-colors sm:h-16 sm:text-base"
             :class="[
-              !cell.inMonth ? 'cursor-default text-[#c9c5d6]' : cell.iso === selected ? 'bg-ink text-white' : 'bg-paper text-ink hover:bg-brand-50',
+              !cell.inMonth ? 'cursor-default text-[#c9c5d6]' : cell.iso === selected ? 'live-active' : 'bg-paper text-ink hover:bg-brand-50',
               cell.iso === today && cell.iso !== selected && 'shadow-[inset_0_0_0_2px_var(--color-brand-800)]',
             ]"
             @click="selected = cell.iso"
@@ -177,7 +177,7 @@ useSeo({ title: () => t('calendar.title'), description: () => t('calendar.lead')
             type="button"
             :aria-pressed="filter === c"
             class="rounded-full border px-4 py-2.5 transition-colors"
-            :class="filter === c ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink hover:border-accent-500'"
+            :class="filter === c ? 'live-active' : 'border-line bg-white text-ink hover:border-accent-500'"
             @click="filter = c"
           >
             {{ c || t('calendar.all') }}
@@ -199,7 +199,7 @@ useSeo({ title: () => t('calendar.title'), description: () => t('calendar.lead')
           <p class="mt-3 border-t border-line pt-3.5 text-sm text-muted">{{ formatDate(e.startsAt, 'time') }}<template v-if="e.location"> · {{ e.location }}</template></p>
         </article>
         <article v-if="!shown.length" class="rounded-3xl border border-dashed border-brand-200 p-[26px] text-muted">{{ t('events.empty') }}</article>
-        <article class="flex flex-col justify-between gap-4 rounded-3xl bg-brand-900 p-[26px] text-white">
+        <article class="flex flex-col justify-between gap-4 rounded-3xl live-blue p-[26px] text-white">
           <p class="font-display text-[26px] font-semibold">{{ t('calendar.plan.title') }}</p>
           <p class="text-[15px] leading-relaxed text-white/70">{{ t('calendar.plan.text') }}</p>
         </article>

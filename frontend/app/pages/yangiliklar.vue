@@ -172,7 +172,7 @@ useSeo({ title: () => t('posts.title'), description: () => t('posts.lead') })
       <div v-else-if="!featured" class="rounded-[28px] border border-dashed border-brand-200 bg-white px-6 py-16 text-center">
         <Icon name="lucide:newspaper" class="mx-auto size-10 text-brand-300" />
         <p class="mt-4 text-lg font-semibold text-ink">{{ t('posts.empty') }}</p>
-        <button v-if="q || month" type="button" class="mt-5 rounded-full bg-brand-900 px-5 py-2.5 text-sm font-semibold text-white" @click="setFilters({ q: '', month: '' })">{{ t('staff.reset') }}</button>
+        <button v-if="q || month" type="button" class="mt-5 rounded-full live-btn px-5 py-2.5 text-sm font-semibold text-white" @click="setFilters({ q: '', month: '' })">{{ t('staff.reset') }}</button>
       </div>
 
       <AppPagination v-if="data" :page="page" :total-pages="totalPages" class="mt-12" />
@@ -180,7 +180,7 @@ useSeo({ title: () => t('posts.title'), description: () => t('posts.lead') })
 
     <!-- Telegram -->
     <section class="mx-auto max-w-7xl px-4 pt-16 pb-24 sm:px-6 lg:px-8">
-      <a href="https://t.me/UzSWLU" target="_blank" rel="noopener" class="group flex flex-wrap items-center justify-between gap-5 rounded-[28px] bg-brand-950 px-6 py-7 text-white sm:px-9 sm:py-8">
+      <a href="https://t.me/UzSWLU" target="_blank" rel="noopener" class="group flex flex-wrap items-center justify-between gap-5 rounded-[28px] live-blue px-6 py-7 text-white sm:px-9 sm:py-8">
         <span class="flex items-center gap-4">
           <span class="grid size-14 shrink-0 place-items-center rounded-full bg-accent-400 text-ink">
             <Icon name="simple-icons:telegram" class="size-6" />

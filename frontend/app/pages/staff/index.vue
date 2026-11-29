@@ -126,7 +126,7 @@ useSeo({
             type="button"
             :aria-pressed="group === g"
             class="h-10.5 rounded-full border px-4 text-sm font-semibold transition-colors"
-            :class="group === g ? 'border-brand-900 bg-brand-900 text-white' : 'border-line bg-white text-ink hover:border-accent-500'"
+            :class="group === g ? 'live-active' : 'border-line bg-white text-ink hover:border-accent-500'"
             @click="setFilters({ group: g })"
           >
             {{ t(`staff.groups.${g}`) }}
@@ -158,7 +158,7 @@ useSeo({
         </span>
         <p class="mt-5 text-lg font-semibold text-ink">{{ t('staff.empty') }}</p>
         <p class="mt-1 text-muted">{{ t('staff.emptyHint') }}</p>
-        <button type="button" class="mt-6 rounded-full bg-brand-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-800" @click="search = ''; router.replace({ query: {} })">
+        <button type="button" class="mt-6 rounded-full live-btn px-5 py-3 text-sm font-semibold text-white" @click="search = ''; router.replace({ query: {} })">
           {{ t('staff.reset') }}
         </button>
       </div>

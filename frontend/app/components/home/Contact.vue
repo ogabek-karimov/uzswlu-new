@@ -169,7 +169,7 @@ const tel = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`
             :href="active.mapUrl"
             target="_blank"
             rel="noopener"
-            class="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-brand-900 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_14px_30px_-14px_rgb(17_12_46/0.8)] transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400"
+            class="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full live-btn px-4 py-2.5 text-sm font-semibold text-white shadow-[0_14px_30px_-14px_rgb(17_12_46/0.8)] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400"
           >
             <Icon name="lucide:navigation" class="size-4 text-accent-400" />
             {{ t('homeContact.openMap') }}

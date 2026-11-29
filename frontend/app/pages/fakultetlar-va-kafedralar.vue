@@ -46,7 +46,7 @@ useSeo({ title: () => t('facultyList.title'), description: () => t('faculties.te
       </ul>
 
       <div class="mt-8 grid gap-5 md:grid-cols-2">
-        <NuxtLink :to="localePath('/bolimlar')" class="flex items-center justify-between gap-4 rounded-3xl bg-brand-950 p-7 text-white">
+        <NuxtLink :to="localePath('/bolimlar')" class="flex items-center justify-between gap-4 rounded-3xl live-blue p-7 text-white">
           <span>
             <span class="block font-display text-2xl font-semibold">{{ t('facultyList.units.title') }}</span>
             <span class="mt-1 block text-white/65">{{ t('facultyList.units.text') }}</span>

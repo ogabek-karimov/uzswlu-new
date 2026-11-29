@@ -33,7 +33,7 @@ const items = computed(() => {
       </li>
       <li v-for="(item, i) in items" :key="i">
         <span v-if="item === 'gap'" class="grid size-11 place-items-center text-muted" aria-hidden="true">…</span>
-        <span v-else-if="item === page" aria-current="page" class="grid size-11 place-items-center rounded-2xl bg-brand-900 text-white">{{ item }}</span>
+        <span v-else-if="item === page" aria-current="page" class="grid size-11 place-items-center rounded-2xl live-active text-white">{{ item }}</span>
         <NuxtLink v-else :to="to(item)" class="grid size-11 place-items-center rounded-2xl border border-line bg-white text-ink transition-colors hover:border-accent-500">{{ item }}</NuxtLink>
       </li>
       <li v-if="page < totalPages">

@@ -114,7 +114,7 @@ onBeforeUnmount(() => {
     <figcaption v-if="title" class="flex items-center gap-3 border-b border-line px-4 py-3 sm:px-5">
       <span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-xl bg-red-50 text-red-600"><Icon name="lucide:file-text" class="text-lg" /></span>
       <span class="min-w-0 flex-1 leading-snug font-semibold text-ink">{{ title }}</span>
-      <a :href="url" download class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand-800 px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-brand-700">
+      <a :href="url" download class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full live-btn px-3.5 text-[13px] font-semibold text-white">
         <Icon name="lucide:download" class="text-sm" /><span class="hidden sm:inline">{{ t('page.download') }}</span>
       </a>
     </figcaption>

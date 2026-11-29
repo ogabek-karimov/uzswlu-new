@@ -200,7 +200,7 @@ async function submit() {
       <p v-if="errorText" role="alert" class="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{{ errorText }}</p>
 
       <div class="mt-5 flex flex-wrap items-center gap-3">
-        <button type="submit" :disabled="sending" class="inline-flex h-[52px] items-center gap-2 rounded-full bg-brand-800 px-[26px] font-semibold text-white transition-colors hover:bg-brand-700 disabled:opacity-60">
+        <button type="submit" :disabled="sending" class="inline-flex h-[52px] items-center gap-2 rounded-full live-btn px-[26px] font-semibold text-white disabled:opacity-60">
           <Icon v-if="sending" name="lucide:loader-circle" class="size-4 animate-spin" />
           {{ sending ? t('contact.form.sending') : t('contact.form.submit') }}
         </button>

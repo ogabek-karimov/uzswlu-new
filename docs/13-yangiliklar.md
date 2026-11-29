@@ -2,6 +2,12 @@
 
 Eng yangisi tepada. **Har bir o‘zgarishdan keyin shu yerga yozing** (qoida: `CLAUDE.md`). Format: sana sarlavha, so‘ng toifa bo‘yicha qisqa punktlar; har yozuv oxirida commit.
 
+## 2026-11-29
+
+- **Sayt (dizayn: «tirik ko'k»)** — Ichki sahifalardagi to'q navy (deyarli qora) bloklar va tugmalar o'rniga yorqin, tabiiy ko'k: karta foni ko'k tuslarida sekin oqadi (12 s), burchakda yorug' dog' suzadi, kursor kelganda shisha nuri o'tadi, havola kartalar 3 px ko'tariladi; ko'k fonda mint yorliqlar yumşoqroq (o'qilishi uchun). Tugmalar («Yuklab oliş», «Izlaş», forma yuborish va b.) — ko'k gradient, hover'da siljiydi va belgi «tuşadi»; tanlangan filtr, sahifa raqami — ko'k gradient. Qamrovi: «Bugun» (tarix), raqamlar plitkalari, sahifa oxiridagi çaqiruv bloki, rektor, fakultet, Qabul (komissiya kartasi, daraja filtri; yuqoridagi asosiy hero asl indigo rangida qoldi), korporativ poçta, BRM, tadbirlar, yangiliklar, qidiruv, xodimlar, me'yoriy hujjatlar, video darsliklar, aloqa, xato sahifasi. «Harakatni kamaytirish» yoqilsa — animatsiyasiz; maxsus ko'rinish rejimlarida oldingidek ikki rang. Umumiy klasslar `live-blue`, `live-btn`, `live-active` — `assets/css/main.css`.
+- **Sayt (sahifalar)** — Sahifa sarlavhasi yonidagi «Çop etiş» (printer) tugmasi butunlay olib tashlandi; «Ulaşiş» tugmasi qoldi (faqat faylli sahifalarda). Ishlatilmay qolgan `page.print` tarjimasi 4 tildan o'chirildi. `pages/[...slug].vue`.
+- **Versiya — 1.20.0** (yangi ish kunining birinchi push'i: minor +1). `admin/src/lib/constants.ts`, `admin/package.json`.
+
 ## 2026-11-27
 
 - **Sayt (bosh sahifa, Davlat ramzlari)** — «Davlat madhiyasi» kartasida ramz rasmi (gerb bayroq fonida) tagida kichik musiqa (nota) belgisi — oltin doirada, ramka uslubida; kursor kelganda nota yengil sakraydi (harakatni kamaytirish yoqilsa — harakatsiz). `components/home/StateSymbols.vue`.

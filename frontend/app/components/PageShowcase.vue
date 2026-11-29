@@ -94,7 +94,7 @@ const tone = (ci: number) => TONES[(ci + (props.data.n - 1)) % TONES.length]!
 
     <!-- Raqamlar -->
     <dl v-if="data.stats.length" class="grid gap-3 sm:gap-4" :class="data.stats.length === 4 ? 'grid-cols-2 lg:grid-cols-4' : data.stats.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'">
-      <div v-for="(s, i) in data.stats" :key="i" class="showcase-item group relative overflow-hidden rounded-[20px] bg-brand-950 px-5 py-5 text-white" :style="{ '--i': i }">
+      <div v-for="(s, i) in data.stats" :key="i" class="showcase-item group relative overflow-hidden rounded-[20px] live-blue px-5 py-5 text-white" :style="{ '--i': i }">
         <span aria-hidden="true" class="absolute -top-10 -right-10 size-28 rounded-full bg-accent-400/25 blur-2xl transition-transform duration-500 group-hover:scale-150" />
         <!-- Uzun qiymat («20 000 – 50 000») kichikroq — tor kartada ham bir qatorda -->
         <dd class="relative font-display leading-none font-semibold text-accent-400 tabular-nums" :class="s.value.length > 9 ? 'text-[28px]' : s.value.length > 6 ? 'text-[36px]' : 'text-[44px]'">{{ s.value }}</dd>

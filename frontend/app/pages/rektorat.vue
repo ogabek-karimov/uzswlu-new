@@ -19,7 +19,7 @@ useSeo({ title: () => t('leaders.title'), description: () => t('leaders.lead') }
 
     <!-- Rektor -->
     <section class="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
-      <article class="relative flex flex-col gap-8 overflow-hidden rounded-[32px] bg-brand-900 p-6 text-white sm:p-10 md:flex-row md:items-center md:gap-10">
+      <article class="relative flex flex-col gap-8 overflow-hidden rounded-[32px] live-blue p-6 text-white sm:p-10 md:flex-row md:items-center md:gap-10">
         <span class="decor pointer-events-none absolute -top-36 -right-28 size-[460px] rounded-full border-[48px] border-white/[0.04]" aria-hidden="true" />
         <div class="relative h-80 w-full shrink-0 overflow-hidden rounded-3xl bg-white/[0.08] sm:w-[260px]">
           <img v-if="data.rector.photo" :src="data.rector.photo" :alt="data.rector.name" class="size-full object-cover">
@@ -98,7 +98,7 @@ useSeo({ title: () => t('leaders.title'), description: () => t('leaders.lead') }
           </p>
         </div>
       </article>
-      <NuxtLink :to="localePath('/aloqa') + '#appeal'" class="group flex flex-col justify-between gap-4 rounded-3xl bg-brand-950 p-7 text-white">
+      <NuxtLink :to="localePath('/aloqa') + '#appeal'" class="group flex flex-col justify-between gap-4 rounded-3xl live-blue p-7 text-white">
         <span class="font-display text-[26px] font-semibold">{{ t('leaders.appeal.title') }}</span>
         <span class="text-[15px] text-white/70">{{ t('leaders.appeal.text') }}</span>
         <span class="inline-flex items-center gap-1.5 font-semibold text-accent-400">

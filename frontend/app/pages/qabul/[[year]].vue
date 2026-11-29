@@ -94,7 +94,7 @@ useSeo({ title: () => t('admission.title', { year: data.value?.year ?? '' }), de
             type="button"
             :aria-pressed="level === l"
             class="h-11 rounded-full border px-5 text-sm font-semibold transition-colors"
-            :class="level === l ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink hover:border-accent-500'"
+            :class="level === l ? 'live-active' : 'border-line bg-white text-ink hover:border-accent-500'"
             @click="level = l"
           >
             {{ l === 'all' ? t('programs.all') : t(`faculty.levels.${l}`) }}
@@ -189,10 +189,10 @@ useSeo({ title: () => t('admission.title', { year: data.value?.year ?? '' }), de
 
     <!-- Qabul komissiyasi -->
     <section id="contact" class="mx-auto max-w-7xl scroll-mt-32 px-4 py-24 sm:px-6 lg:px-8">
-      <!-- Fon: asosiy bino surati; universitet yozuvi matn va tugmalar orasidagi bo'shliq markazida (o'sha joyda qatlam ochiq), chapda matn, o'ngda tugmalar uchun to'q ko'k -->
-      <div class="shine relative isolate flex flex-wrap items-center justify-between gap-8 overflow-hidden rounded-[32px] bg-[#16264f] p-7 text-white shadow-[0_34px_70px_-34px_rgb(15_35_80/0.7)] sm:p-12">
+      <!-- Fon: asosiy bino surati; universitet yozuvi matn va tugmalar orasidagi bo'shliq markazida (o'sha joyda qatlam ochiq), chapda matn, o'ngda tugmalar uchun ko'k -->
+      <div class="shine relative isolate flex flex-wrap items-center justify-between gap-8 overflow-hidden rounded-[32px] bg-[#1258c8] p-7 text-white shadow-[0_34px_70px_-34px_rgb(18_88_200/0.55)] sm:p-12">
         <img src="/images/admission-building.webp" alt="" width="1727" height="521" loading="lazy" decoding="async" class="decor pointer-events-none absolute inset-y-0 left-[-5%] -z-20 h-full w-[116%] max-w-none object-cover object-[center_35%]">
-        <span class="decor pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(14_26_62/0.94)_0%,rgb(18_36_84/0.86)_36%,rgb(24_52_110/0.2)_44%,rgb(24_52_110/0.15)_62%,rgb(20_44_98/0.55)_72%,rgb(18_38_88/0.7)_100%)]" aria-hidden="true" />
+        <span class="decor pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(18_88_200/0.94)_0%,rgb(30_116_220/0.86)_36%,rgb(30_116_220/0.2)_44%,rgb(30_116_220/0.15)_62%,rgb(19_139_196/0.55)_72%,rgb(18_88_200/0.75)_100%)]" aria-hidden="true" />
         <div class="max-w-md">
           <h2 class="font-display text-4xl leading-tight font-semibold sm:text-[40px]">{{ t('admissionPage.commission') }}</h2>
           <p class="mt-3 leading-relaxed text-white/80">{{ data.contact.address }} · {{ data.contact.hours }}</p>
@@ -213,7 +213,7 @@ useSeo({ title: () => t('admission.title', { year: data.value?.year ?? '' }), de
     <section v-if="data.archive?.length || data.archived" class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
       <div class="flex flex-wrap items-center gap-3 rounded-3xl border border-line bg-white px-6 py-5">
         <span class="mr-2 flex items-center gap-2 text-sm font-semibold text-muted"><Icon name="lucide:history" class="size-4" />{{ t('admission.previousYears') }}:</span>
-        <NuxtLink v-if="data.archived" :to="localePath(ADMISSION_PATH)" class="rounded-full bg-brand-800 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700">{{ t('admission.current') }}</NuxtLink>
+        <NuxtLink v-if="data.archived" :to="localePath(ADMISSION_PATH)" class="rounded-full live-btn px-4 py-2 text-sm font-semibold text-white">{{ t('admission.current') }}</NuxtLink>
         <NuxtLink
           v-for="a in data.archive"
           :key="a.slug"

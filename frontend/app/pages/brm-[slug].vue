@@ -77,7 +77,7 @@ useSeo({
             <p class="mt-[18px] max-w-xl text-[19px] leading-normal">{{ goal.subtitle }}</p>
           </div>
           <dl class="grid w-full flex-[0_1_520px] gap-3 sm:grid-cols-2">
-            <div v-if="goal.highlight" class="flex flex-col-reverse gap-1.5 rounded-[22px] bg-brand-950 p-5 text-white">
+            <div v-if="goal.highlight" class="flex flex-col-reverse gap-1.5 rounded-[22px] live-blue p-5 text-white">
               <dt class="text-[13px] text-white/70">{{ goal.highlight.label }}</dt>
               <dd class="font-display text-[26px] leading-tight font-semibold [overflow-wrap:anywhere] text-accent-400 lg:text-[30px]">{{ goal.highlight.value }}</dd>
             </div>
@@ -136,7 +136,7 @@ useSeo({
             :aria-selected="tab === i"
             :aria-controls="`sdg-panel`"
             class="h-11 rounded-full border px-4 text-sm font-semibold transition-colors"
-            :class="tab === i ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink hover:border-accent-500'"
+            :class="tab === i ? 'live-active' : 'border-line bg-white text-ink hover:border-accent-500'"
             @click="tab = i"
           >
             {{ s.title }}
@@ -172,7 +172,7 @@ useSeo({
                 <span class="block font-semibold">{{ d.title }}</span>
                 <span v-if="d.meta" class="mt-0.5 block text-[13px] text-muted">{{ d.meta }}</span>
               </span>
-              <a :href="d.url" target="_blank" rel="noopener" class="inline-flex h-10 items-center rounded-full bg-brand-800 px-4 text-[13px] font-semibold text-white transition-colors hover:bg-brand-700">{{ t('page.download') }} ↓</a>
+              <a :href="d.url" target="_blank" rel="noopener" class="inline-flex h-10 items-center rounded-full live-btn px-4 text-[13px] font-semibold text-white">{{ t('page.download') }} ↓</a>
             </li>
           </ul>
         </template>
@@ -187,7 +187,7 @@ useSeo({
               type="button"
               :aria-pressed="type === ty"
               class="rounded-full border px-3.5 py-2 transition-colors"
-              :class="type === ty ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink hover:border-accent-500'"
+              :class="type === ty ? 'live-active' : 'border-line bg-white text-ink hover:border-accent-500'"
               @click="setType(ty)"
             >
               {{ t(`posts.tabs.${ty}`) }} <span class="opacity-60">{{ posts?.counts[ty] ?? '' }}</span>

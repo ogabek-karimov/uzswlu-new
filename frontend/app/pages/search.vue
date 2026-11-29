@@ -59,7 +59,7 @@ useSeo({ title: () => (q.value ? `${q.value} — ${t('search.title')}` : t('sear
             <Icon name="lucide:search" class="size-[22px]" />
           </button>
           <input id="search-q" v-model="input" type="search" autocomplete="off" :placeholder="t('nav.searchPlaceholder')" class="h-full min-w-0 flex-1 bg-transparent text-lg font-medium outline-none sm:text-xl">
-          <button type="submit" class="h-12 shrink-0 rounded-[14px] bg-ink px-5 text-[15px] font-semibold text-white transition-colors hover:bg-brand-800">{{ t('search.submit') }}</button>
+          <button type="submit" class="h-12 shrink-0 rounded-[14px] live-btn px-5 text-[15px] font-semibold text-white">{{ t('search.submit') }}</button>
         </div>
       </form>
 
@@ -71,7 +71,7 @@ useSeo({ title: () => (q.value ? `${q.value} — ${t('search.title')}` : t('sear
           role="tab"
           :aria-selected="type === kind"
           class="rounded-full border px-4 py-2.5 transition-colors"
-          :class="type === kind ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink hover:border-accent-500'"
+          :class="type === kind ? 'live-active' : 'border-line bg-white text-ink hover:border-accent-500'"
           @click="setType(kind)"
         >
           {{ kind ? t(`search.kinds.${kind}`) : t('search.all') }} · {{ kind ? (data.counts[kind] ?? 0) : all }}
@@ -82,7 +82,7 @@ useSeo({ title: () => (q.value ? `${q.value} — ${t('search.title')}` : t('sear
     <section class="mx-auto max-w-[960px] px-4 pt-8 pb-24 sm:px-6 lg:px-8" :aria-busy="status === 'pending'">
       <template v-if="q && data">
         <!-- Tezkor javob -->
-        <NuxtLink v-if="data.quick && !type && page === 1" :to="localePath(data.quick.url)" class="group flex flex-wrap items-center gap-5 rounded-3xl bg-brand-900 px-7 py-6 text-white">
+        <NuxtLink v-if="data.quick && !type && page === 1" :to="localePath(data.quick.url)" class="group flex flex-wrap items-center gap-5 rounded-3xl live-blue px-7 py-6 text-white">
           <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-accent-400 text-ink"><Icon name="lucide:zap" class="size-6" /></span>
           <span class="min-w-0 flex-[1_1_300px]">
             <span class="block text-xs font-semibold tracking-[0.16em] text-accent-400 uppercase">{{ t('search.quick') }}</span>

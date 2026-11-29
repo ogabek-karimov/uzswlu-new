@@ -178,7 +178,7 @@ useSeo({ title: () => t('contact.title'), description: () => t('contact.lead') }
           :key="i"
           type="button"
           class="size-11 rounded-full border text-base font-semibold tabular-nums transition"
-          :class="i === phonePage ? 'border-brand-800 bg-brand-800 text-white' : 'border-line bg-white hover:border-brand-300'"
+          :class="i === phonePage ? 'live-active' : 'border-line bg-white hover:border-brand-300'"
           :aria-current="i === phonePage ? 'page' : undefined"
           @click="goPhonePage(i)"
         >{{ i + 1 }}</button>

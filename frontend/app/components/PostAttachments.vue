@@ -21,7 +21,7 @@ const { t } = useI18n()
           <span aria-hidden="true" class="grid h-11 w-9 shrink-0 place-items-center rounded-lg bg-red-50 text-[10px] font-extrabold text-red-700">PDF</span>
           <span class="min-w-0 flex-[1_1_220px]"><span class="block font-semibold text-ink">{{ a.title }}</span><span v-if="a.meta" class="mt-0.5 block text-[13px] text-muted">{{ a.meta }}</span></span>
           <a :href="a.url" target="_blank" rel="noopener" class="inline-flex h-10 items-center rounded-full border border-line px-3.5 text-[13px] font-semibold text-ink hover:border-brand-300">{{ t('pdf.fullscreen') }} ⤢</a>
-          <a :href="a.url" download class="inline-flex h-10 items-center rounded-full bg-brand-800 px-4 text-[13px] font-semibold text-white hover:bg-brand-900">{{ t('pdf.download') }} ↓</a>
+          <a :href="a.url" download class="inline-flex h-10 items-center rounded-full live-btn px-4 text-[13px] font-semibold text-white">{{ t('pdf.download') }} ↓</a>
         </figcaption>
         <iframe
           :src="`${a.url}#view=FitH`" :title="t('pdf.viewer', { title: a.title })" loading="lazy"
@@ -38,7 +38,7 @@ const { t } = useI18n()
         <span class="min-w-0 flex-1"><span class="block font-semibold">{{ a.title }}</span><span v-if="a.meta" class="mt-0.5 block text-[13px] text-muted">{{ a.meta }}</span></span>
         <span
           class="inline-flex h-10 shrink-0 items-center rounded-full px-4 text-[13px] font-semibold"
-          :class="a.display === 'download' ? 'bg-brand-800 text-white' : 'border border-brand-800 text-brand-800'"
+          :class="a.display === 'download' ? 'live-active text-white' : 'border border-brand-800 text-brand-800'"
         >{{ a.display === 'download' ? `${t('pdf.download')} ↓` : `${t('pdf.open')} ↗` }}</span>
       </a>
     </template>

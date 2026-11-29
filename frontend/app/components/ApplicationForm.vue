@@ -152,7 +152,7 @@ const label = 'mb-2 block text-[15px] font-semibold text-ink/75'
         {{ t('application.consent') }}
       </label>
       <p v-if="errorText" role="alert" class="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{{ errorText }}</p>
-      <button type="submit" :disabled="sending" class="mt-5 inline-flex h-[52px] items-center gap-2 rounded-full bg-brand-800 px-[26px] font-semibold text-white transition-colors hover:bg-brand-700 disabled:opacity-60">
+      <button type="submit" :disabled="sending" class="mt-5 inline-flex h-[52px] items-center gap-2 rounded-full live-btn px-[26px] font-semibold text-white disabled:opacity-60">
         <Icon v-if="sending" name="lucide:loader-circle" class="size-4 animate-spin" />
         {{ sending ? t('application.sending') : t('application.submit') }}
       </button>

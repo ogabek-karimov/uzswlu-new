@@ -29,7 +29,7 @@ useSeoMeta({ title: () => (notFound.value ? t('notFound.title') : t('notFound.er
 
 <template>
   <NuxtLayout>
-    <section class="relative overflow-hidden bg-brand-950 text-white">
+    <section class="relative overflow-hidden live-blue text-white">
       <div class="decor pointer-events-none absolute inset-0 flex flex-wrap content-center justify-center gap-x-9 gap-y-2.5 px-10 py-6 font-display text-[30px] leading-[1.3] italic" aria-hidden="true">
         <span v-for="([text, lang], i) in PHRASES" :key="lang" :lang="lang" :dir="lang === 'ar' ? 'rtl' : 'ltr'" class="whitespace-nowrap" :class="TINTS[i % TINTS.length]">{{ text }}</span>
       </div>

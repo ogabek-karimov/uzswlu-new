@@ -100,7 +100,7 @@ useSeo({ title: () => t(`programs.${props.level}.title`), description: () => t(`
           :data-form="f.id"
           :aria-pressed="form === f.id"
           class="inline-flex h-11 shrink-0 items-center rounded-full px-5 text-[15px] font-semibold tracking-[-0.01em] whitespace-nowrap transition-colors duration-300"
-          :class="form === f.id ? ['text-white', !pill && 'bg-brand-900'] : 'text-ink/70 hover:text-ink'"
+          :class="form === f.id ? ['text-white', !pill && 'live-active'] : 'text-ink/70 hover:text-ink'"
           @click="form = f.id"
         >
           <span>{{ f.title }}<sup class="relative -top-[0.35em] ml-1 align-baseline text-[11px] font-bold tabular-nums transition-colors" :class="form === f.id ? 'text-accent-400' : 'text-brand-600/70'">{{ f.count }}</sup></span>
@@ -115,7 +115,7 @@ useSeo({ title: () => t(`programs.${props.level}.title`), description: () => t(`
             type="button"
             :aria-pressed="group === g.id"
             class="h-11 rounded-full border px-4 text-sm font-semibold transition-colors"
-            :class="group === g.id ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink hover:border-accent-500'"
+            :class="group === g.id ? 'live-active' : 'border-line bg-white text-ink hover:border-accent-500'"
             @click="group = g.id"
           >
             {{ g.title }} <span :class="group === g.id ? 'text-white/60' : 'text-muted'">{{ g.count }}</span>

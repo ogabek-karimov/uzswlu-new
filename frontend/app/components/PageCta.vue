@@ -49,7 +49,7 @@ onBeforeUnmount(() => io?.disconnect())
 
 <template>
   <aside ref="root" class="cta-wrap mt-12" :class="[armed && 'is-armed', shown && 'is-in']">
-    <div class="cta-card relative isolate overflow-hidden rounded-[28px] bg-brand-950 px-6 py-9 text-white sm:px-10 sm:py-11">
+    <div class="cta-card relative isolate overflow-hidden rounded-[28px] live-blue px-6 py-9 text-white sm:px-10 sm:py-11">
       <!-- suzuvçi nurlar -->
       <span aria-hidden="true" class="cta-glow cta-glow-a" />
       <span aria-hidden="true" class="cta-glow cta-glow-b" />
@@ -74,7 +74,7 @@ onBeforeUnmount(() => io?.disconnect())
         >
           <span aria-hidden="true" class="cta-shine" />
           <span class="relative">{{ cta.label }}</span>
-          <span class="relative grid size-9 place-items-center rounded-full bg-brand-950 text-accent-400 transition-transform duration-300 group-hover:translate-x-1 group-hover:-rotate-45">
+          <span class="relative grid size-9 place-items-center rounded-full live-btn text-accent-400 transition-transform duration-300 group-hover:translate-x-1 group-hover:-rotate-45">
             <Icon :name="external ? 'lucide:arrow-up-right' : 'lucide:arrow-right'" class="size-[18px] rotate-45 transition-transform duration-300 group-hover:rotate-45" />
           </span>
           <span v-if="external" class="sr-only">({{ t('page.ctaNewTab') }})</span>

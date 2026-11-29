@@ -28,7 +28,7 @@ function pick(i: number) {
         <button
           type="button"
           class="group flex h-full w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition duration-200"
-          :class="i === active ? 'border-brand-800 bg-brand-800 text-white shadow-[0_16px_34px_-22px_rgb(28_21_72/0.7)]' : 'border-line bg-white text-ink hover:-translate-y-0.5 hover:border-brand-300'"
+          :class="i === active ? 'live-active shadow-[0_16px_34px_-22px_rgb(28_21_72/0.7)]' : 'border-line bg-white text-ink hover:-translate-y-0.5 hover:border-brand-300'"
           :aria-pressed="i === active"
           @click="pick(i)"
         >

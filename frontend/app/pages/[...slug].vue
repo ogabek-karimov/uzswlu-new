@@ -52,7 +52,6 @@ const showcase = computed(() => tabs.value
 
 const { copied, share } = useShare()
 const feedback = ref<'yes' | 'no' | null>(null)
-const printPage = () => window.print()
 
 useSeo({
   title: () => page.value?.title ?? '',
@@ -79,9 +78,6 @@ useSeo({
             >
               <Icon :name="copied ? 'lucide:check' : 'lucide:share-2'" class="size-[18px]" />
               <span v-if="copied" role="status" class="absolute top-1/2 right-full mr-2 -translate-y-1/2 rounded-lg bg-white px-2.5 py-1 text-xs font-medium whitespace-nowrap text-brand-900">{{ t('page.copied') }}</span>
-            </button>
-            <button type="button" class="grid size-11 place-items-center hero-btn rounded-full" :aria-label="t('page.print')" @click="printPage">
-              <Icon name="lucide:printer" class="size-[18px]" />
             </button>
           </div>
         </div>
@@ -138,10 +134,10 @@ useSeo({
             v-for="item in page.timeline"
             :key="item.label"
             class="rounded-[20px] border p-5"
-            :class="item.highlight ? 'border-brand-900 bg-brand-900 text-white' : 'border-line bg-white'"
+            :class="item.highlight ? 'live-blue border-transparent' : 'border-line bg-white'"
           >
             <span class="font-display text-[30px] font-semibold" :class="item.highlight ? 'text-accent-400' : 'text-brand-700'">{{ item.label }}</span>
-            <p class="mt-1.5 text-sm leading-normal" :class="item.highlight ? 'text-white/70' : 'text-muted'">{{ item.text }}</p>
+            <p class="mt-1.5 text-sm leading-normal" :class="item.highlight ? 'text-white/85' : 'text-muted'">{{ item.text }}</p>
           </li>
         </ol>
 

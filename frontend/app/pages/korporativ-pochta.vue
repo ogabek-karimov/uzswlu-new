@@ -14,7 +14,7 @@ useSeo({ title: () => t('corpMail.title'), description: () => t('corpMail.lead')
   <div>
     <PageIntro :crumbs="[{ label: t('corpMail.title') }]" :title="t('corpMail.title')" :lead="t('corpMail.lead')">
       <div class="flex flex-col items-start gap-2">
-        <a :href="WEBMAIL" target="_blank" rel="noopener" class="inline-flex h-[56px] items-center gap-2.5 rounded-full bg-brand-950 px-7 text-base font-semibold text-white shadow-[0_12px_30px_-14px_rgb(19_17_47/0.7)] transition-colors hover:bg-white hover:text-brand-950">
+        <a :href="WEBMAIL" target="_blank" rel="noopener" class="inline-flex h-[56px] items-center gap-2.5 rounded-full live-btn px-7 text-base font-semibold text-white shadow-[0_12px_30px_-14px_rgb(19_17_47/0.7)]">
           <Icon name="lucide:mail" class="size-5" />
           {{ t('corpMail.open') }}
           <Icon name="lucide:arrow-up-right" class="size-4" />
@@ -43,7 +43,7 @@ useSeo({ title: () => t('corpMail.title'), description: () => t('corpMail.lead')
           </li>
         </ul>
       </div>
-      <div class="rounded-[28px] bg-brand-950 p-6 text-white sm:p-8">
+      <div class="rounded-[28px] live-blue p-6 text-white sm:p-8">
         <h2 class="font-display text-[30px] font-semibold">{{ t('corpMail.helpTitle') }}</h2>
         <p class="mt-3 text-white/70">{{ t('corpMail.helpText') }}</p>
         <NuxtLink :to="localePath('/aloqa')" class="mt-6 inline-flex h-[52px] items-center gap-2 rounded-full border border-white/25 px-6 font-semibold transition-colors hover:bg-white hover:text-ink">

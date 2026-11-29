@@ -58,7 +58,7 @@ useSeo({ title: () => t('sdg.eyebrow'), description: () => t('sdg.lead') })
           <NuxtLink
             :to="localePath(c.url)"
             class="flex h-full items-center gap-4 rounded-[22px] border p-[22px] transition"
-            :class="c.badge ? 'border-brand-950 bg-brand-950 text-white' : 'border-line bg-white text-ink hover:border-accent-500'"
+            :class="c.badge ? 'live-active' : 'border-line bg-white text-ink hover:border-accent-500'"
           >
             <span class="grid size-14 shrink-0 place-items-center rounded-2xl text-[15px] font-extrabold tracking-[0.04em]" :class="c.badge ? 'bg-accent-400 text-ink' : 'bg-accent-100 text-accent-700'">{{ c.code }}</span>
             <span class="min-w-0 flex-1">
@@ -107,7 +107,7 @@ useSeo({ title: () => t('sdg.eyebrow'), description: () => t('sdg.lead') })
           </li>
         </ul>
       </div>
-      <NuxtLink :to="localePath(data.education.url)" class="group rounded-[28px] bg-brand-900 p-7 text-white sm:p-8">
+      <NuxtLink :to="localePath(data.education.url)" class="group rounded-[28px] live-blue p-7 text-white sm:p-8">
         <p class="text-xs font-semibold tracking-[0.2em] text-accent-400 uppercase">{{ t('sdg.education') }}</p>
         <h2 class="mt-3 font-display text-[32px] leading-tight font-semibold">{{ data.education.title }}</h2>
         <p class="mt-3.5 leading-relaxed text-white/75">{{ data.education.text }}</p>

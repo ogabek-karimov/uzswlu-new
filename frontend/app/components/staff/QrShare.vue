@@ -119,7 +119,7 @@ function sendCard() {
         <Icon :name="copied ? 'lucide:check' : 'lucide:copy'" class="size-[17px]" />
         <span aria-live="polite">{{ copied ? t('staff.profile.copied') : t('staff.profile.copyLink') }}</span>
       </button>
-      <button type="button" :class="[buttonClass, 'bg-brand-900 text-white hover:bg-brand-800']" @click="downloadQr">
+      <button type="button" :class="[buttonClass, 'live-btn text-white']" @click="downloadQr">
         <Icon name="lucide:download" class="size-[17px]" />
         {{ t('staff.profile.downloadQr') }}
       </button>

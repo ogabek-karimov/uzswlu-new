@@ -57,7 +57,7 @@ useSeo({ title: () => t('video.title'), description: () => t('video.lead') })
           type="button"
           :aria-pressed="category === c.id"
           class="h-12 rounded-full border px-[18px] text-[15px] font-semibold transition-colors"
-          :class="category === c.id ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink hover:border-accent-500'"
+          :class="category === c.id ? 'live-active' : 'border-line bg-white text-ink hover:border-accent-500'"
           @click="category = c.id"
         >
           {{ c.title }}

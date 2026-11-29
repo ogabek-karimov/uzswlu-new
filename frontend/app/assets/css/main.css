@@ -958,3 +958,82 @@ html[data-scheme] [data-speaking] {
   transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 .hero-btn:hover { background: #fff; color: var(--color-brand-900); border-color: #fff; }
+
+/* ── «Tirik ko'k» — ichki sahifalardagi to'q navy bloklar o'rniga (2026-11-29) ──
+   .live-blue — to'liq ko'k karta: ko'k tuslari sekin oqadi (12 s), burchakda yorug' dog' suzadi, hover'da shisha nuri o'tadi,
+   havola bo'lsa 3 px ko'tariladi. .live-btn — ko'k gradient tugma (hover'da siljiydi). .live-active — tanlangan filtr / sahifa.
+   components qatlamida — Tailwind utilitalari (absolute, rounded…) ustun turadi. */
+@layer components {
+  .live-blue {
+    --live-a: #1258c8;
+    --live-b: #1e74dc;
+    --live-c: #138bc4;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #fff;
+    background-color: var(--live-a);
+    background-image: linear-gradient(120deg, var(--live-a), var(--live-b), var(--live-c), var(--live-a));
+    background-size: 300% 300%;
+    animation: live-flow 12s ease-in-out infinite;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .live-blue::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: -35%;
+    right: -12%;
+    width: min(60%, 340px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 70%);
+    pointer-events: none;
+    animation: live-float 9s ease-in-out infinite;
+  }
+  .live-blue:not(.shine)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.22) 50%, transparent 65%);
+    transform: translateX(-120%);
+    transition: transform 0.9s ease;
+  }
+  .live-blue:hover::after { transform: translateX(120%); }
+  a.live-blue:hover { transform: translateY(-3px); box-shadow: 0 22px 44px -24px rgb(18 88 200 / 0.65); }
+
+  .live-btn {
+    color: #fff;
+    background-color: #1258c8;
+    background-image: linear-gradient(120deg, #1258c8, #1e74dc, #138bc4);
+    background-size: 200% 200%;
+    background-position: 0% 50%;
+    transition: background-position 0.5s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .live-btn:hover { background-position: 100% 50%; transform: translateY(-2px); box-shadow: 0 12px 26px -14px rgb(18 88 200 / 0.7); }
+  .live-btn:hover > .iconify, .live-btn:hover > svg { animation: live-drop 0.6s ease; }
+
+  .live-active {
+    color: #fff;
+    border-color: transparent;
+    background-color: #1258c8;
+    background-image: linear-gradient(120deg, #1258c8, #1e74dc, #138bc4);
+    box-shadow: 0 10px 22px -14px rgb(18 88 200 / 0.75);
+  }
+}
+/* Ko'k fonda yorliqlar: yorqin mint o'rniga yumshoqroq (o'qilishi uchun); qatlamsiz — utilitadan ustun */
+.live-blue .text-accent-400 { color: #c4fbe8; }
+@keyframes live-flow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes live-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-28px, 22px); } }
+@keyframes live-drop { 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .live-blue, .live-blue::before { animation: none; }
+  .live-blue::after { display: none; }
+  .live-blue, .live-btn { transition: none; }
+  a.live-blue:hover, .live-btn:hover { transform: none; }
+}
+@media print {
+  .live-blue::before, .live-blue::after { display: none; }
+}

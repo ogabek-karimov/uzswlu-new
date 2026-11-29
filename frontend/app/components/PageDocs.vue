@@ -46,7 +46,7 @@ function icon(file: Attachment) {
           <a v-if="file.kind !== 'doc'" :href="file.url" target="_blank" rel="noopener" class="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-paper px-4 text-sm font-semibold text-ink transition-colors hover:border-brand-700">
             <Icon name="lucide:eye" class="size-4" />{{ t('page.view') }}
           </a>
-          <a v-if="file.kind !== 'link'" :href="file.url" download class="inline-flex h-11 items-center gap-2 rounded-full bg-brand-800 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700">
+          <a v-if="file.kind !== 'link'" :href="file.url" download class="inline-flex h-11 items-center gap-2 rounded-full live-btn px-4 text-sm font-semibold text-white">
             <Icon name="lucide:download" class="size-4 transition-transform group-hover:translate-y-0.5" />{{ t('page.download') }}
           </a>
         </span>

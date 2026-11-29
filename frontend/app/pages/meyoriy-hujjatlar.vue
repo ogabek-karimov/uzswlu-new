@@ -45,7 +45,7 @@ useSeo({ title: () => t('docs.title'), description: () => t('docs.lead') })
           type="button"
           :aria-pressed="category === tab.id"
           class="h-11 rounded-full border px-[18px] text-sm font-semibold transition-colors"
-          :class="category === tab.id ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink hover:border-accent-500'"
+          :class="category === tab.id ? 'live-active' : 'border-line bg-white text-ink hover:border-accent-500'"
           @click="category = tab.id"
         >
           {{ tab.title }} <span class="ml-1.5" :class="category === tab.id ? 'text-white/60' : 'text-muted'">{{ tab.count }}</span>
@@ -69,7 +69,7 @@ useSeo({ title: () => t('docs.title'), description: () => t('docs.lead') })
             <a :href="doc.url" target="_blank" rel="noopener" class="inline-flex h-11 items-center rounded-full border border-line px-4 text-sm font-semibold text-ink transition-colors hover:border-accent-500">
               {{ doc.kind === 'pdf' ? t('docs.view') : t('docs.open') }}
             </a>
-            <a v-if="doc.kind === 'pdf'" :href="doc.url" download :aria-label="`${t('docs.download')}: ${doc.title}`" class="grid size-11 place-items-center rounded-full bg-brand-800 text-white transition-colors hover:bg-brand-700">
+            <a v-if="doc.kind === 'pdf'" :href="doc.url" download :aria-label="`${t('docs.download')}: ${doc.title}`" class="grid size-11 place-items-center rounded-full live-btn text-white">
               <Icon name="lucide:download" class="size-[18px]" />
             </a>
           </span>
