@@ -1,5 +1,5 @@
 // Backend o‘chganda eski javob berish qatlamini sinash: npm run test:last-good (Node 22.6+)
-import { createLastGood, isBackendFailure } from '../server/utils/last-good.ts'
+import { createLastGood, isBackendDown, isBackendFailure } from '../server/utils/last-good.ts'
 import assert from 'node:assert/strict'
 let t = 0
 const mk = (o = {}) => createLastGood({ maxStaleMs: 3 * 3600e3, cooldownMs: 15e3, maxEntries: 3, now: () => t, ...o })
@@ -64,4 +64,27 @@ assert.equal(isBackendFailure(err(429)), true)
 assert.equal(isBackendFailure(err(404)), false)
 assert.equal(isBackendFailure(err(401)), false)
 assert.equal(isBackendFailure({ response: { status: 503 } }), true)
+// 12. backend o'chiq (tarmoq xatosi) — eski nusxasi yo'q kalit cooldown ichida kutmay darhol 503
+lg = mk(); t = 0
+await assert.rejects(lg.run('x1', bad()))                   // birinchi xato — cooldown boshlanadi
+calls = 0
+await assert.rejects(lg.run('x2', bad()), (e: any) => e.statusCode === 503)
+assert.equal(calls, 0)                                       // backendga bormadi
+t += 16e3; calls = 0                                         // cooldown tugadi — tekshiruv so'rovi boradi
+assert.deepEqual(await lg.run('x2', ok('ok')), { value: 'ok' }); assert.equal(calls, 1)
+calls = 0; assert.deepEqual(await lg.run('x3', ok('y')), { value: 'y' }); assert.equal(calls, 1)  // tiklangach odatdagidek
+
+// 13. bitta endpoint'ning 500 xatosi boshqa (keshda yo'q) so'rovlarni to'smaydi
+lg = mk(); t = 0
+await assert.rejects(lg.run('e1', bad(500)))
+calls = 0; assert.deepEqual(await lg.run('e2', ok('z')), { value: 'z' }); assert.equal(calls, 1)
+lg = mk(); await assert.rejects(lg.run('e1', bad(429)))
+calls = 0; assert.deepEqual(await lg.run('e3', ok('z')), { value: 'z' }); assert.equal(calls, 1)
+
+// 14. isBackendDown
+assert.equal(isBackendDown(err()), true)
+assert.equal(isBackendDown(err(503)), true)
+assert.equal(isBackendDown(err(504)), true)
+assert.equal(isBackendDown(err(500)), false)
+assert.equal(isBackendDown(err(429)), false)
 console.log('HAMMASI O‘TDI')

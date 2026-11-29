@@ -8,6 +8,8 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 
 const notFound = computed(() => props.error.statusCode === 404)
+// 503 — backend vaqtinça o'chiq (server/utils/backend.ts): «Sayt vaqtinça yangilanmoqda»
+const maintenance = computed(() => props.error.statusCode === 503)
 const query = ref('')
 
 // "Sahifa topilmadi" — 11 tilda, bezak sifatida
@@ -24,7 +26,7 @@ function search() {
 }
 const go = (path: string) => clearError({ redirect: localePath(path) })
 
-useSeoMeta({ title: () => (notFound.value ? t('notFound.title') : t('notFound.errorTitle')), robots: 'noindex' })
+useSeoMeta({ title: () => (notFound.value ? t('notFound.title') : maintenance.value ? t('maintenance.title') : t('notFound.errorTitle')), robots: 'noindex' })
 </script>
 
 <template>
@@ -35,8 +37,8 @@ useSeoMeta({ title: () => (notFound.value ? t('notFound.title') : t('notFound.er
       </div>
       <div class="relative mx-auto max-w-[900px] px-4 py-24 text-center sm:px-10">
         <p class="font-display text-[clamp(7rem,22vw,11.25rem)] leading-[0.9] font-bold text-accent-400">{{ error.statusCode || 500 }}</p>
-        <h1 class="mt-4 font-display text-4xl font-semibold sm:text-[44px]">{{ notFound ? t('notFound.title') : t('notFound.errorTitle') }}</h1>
-        <p class="mx-auto mt-3.5 max-w-xl text-lg leading-relaxed text-white/75">{{ notFound ? t('notFound.text') : t('notFound.errorText') }}</p>
+        <h1 class="mt-4 font-display text-4xl font-semibold sm:text-[44px]">{{ notFound ? t('notFound.title') : maintenance ? t('maintenance.title') : t('notFound.errorTitle') }}</h1>
+        <p class="mx-auto mt-3.5 max-w-xl text-lg leading-relaxed text-white/75">{{ notFound ? t('notFound.text') : maintenance ? t('maintenance.text') : t('notFound.errorText') }}</p>
         <form role="search" class="mx-auto mt-8 max-w-[520px]" @submit.prevent="search">
           <label for="nf-q" class="sr-only">{{ t('hero.searchLabel') }}</label>
           <div class="flex h-14 items-center gap-2 rounded-[18px] bg-white pr-1.5 pl-[18px]">

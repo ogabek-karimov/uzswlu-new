@@ -1175,5 +1175,10 @@
       "distance": "Sirtqi",
       "evening": "Keçki"
     }
+  },
+  "maintenance": {
+    "title": "Sayt vaqtinça yangilanmoqda",
+    "text": "Ayrim ma’lumotlar hozir körinmayapti. Birozdan keyin qayta urinib köring.",
+    "retry": "Qayta yuklaş"
   }
 }

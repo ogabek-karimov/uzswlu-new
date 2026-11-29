@@ -43,7 +43,7 @@ Marshrutlar va server endpointlari to‘liq ro‘yxati: [reference → Frontend]
 
 ### Backend o‘chganda nima bo‘ladi
 
-`server/utils/last-good.ts` — «oxirgi yaxshi javob»: backend yiqilsa sayt oxirgi muvaffaqiyatli GET javobini `NUXT_STALE_IF_ERROR_SECONDS` davomida ko‘rsatadi va yiqilgandan keyin `NUXT_BACKEND_COOLDOWN_SECONDS` davomida backendni urmaydi. Media (`/media/…`) sayt orqali keshlanib beriladi (`media-cache.ts`).
+`server/utils/last-good.ts` — «oxirgi yaxshi javob»: backend yiqilsa sayt oxirgi muvaffaqiyatli GET javobini `NUXT_STALE_IF_ERROR_SECONDS` davomida ko‘rsatadi va yiqilgandan keyin `NUXT_BACKEND_COOLDOWN_SECONDS` davomida backendni urmaydi. Shu vaqtda eski nusxasi yo‘q ma’lumot (hech ochilmagan sahifa) kutmay darhol 503 bilan qaytadi — sahifa qotmaydi, mazmun qismi bo‘sh chiqadi; bu faqat backendga umuman yetib bo‘lmaganda (tarmoq/timeout, 502/503/504), bitta endpoint’ning 500/429 xatosi boshqa so‘rovlarni to‘smaydi. Bunday 503 bo‘lsa sahifa tepasida «Sayt vaqtinça yangilanmoqda» xabari va «Qayta yuklaş» tugmasi chiqadi (`components/MaintenanceNotice.vue`, `composables/useMaintenance.ts`), sahifaning o‘zi ham 503 + `Retry-After: 60` + `no-store` bilan qaytadi (`plugins/maintenance.server.ts`) — nginx shu sahifaning keshdagi to‘liq nusxasi bo‘lsa o‘shani beradi, chala sahifa keshlanmaydi. Xato sahifasi (`error.vue`) 503 da ham shu matnni ko‘rsatadi. Media (`/media/…`) sayt orqali keshlanib beriladi (`media-cache.ts`).
 
 ### API shartnomasi o‘zgarsa
 

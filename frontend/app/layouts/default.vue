@@ -13,6 +13,8 @@ const { t } = useI18n()
     <TheTopBar />
     <TheHeader />
     <main id="main" class="flex-1">
+      <!-- SSR'da layout sahifa ma'lumotidan oldin chiziladi — xabar brauzerda (ma'lumot xatolari ma'lum bo'lgach) ko'rsatiladi -->
+      <ClientOnly><MaintenanceNotice /></ClientOnly>
       <slot />
     </main>
     <TheFooter />

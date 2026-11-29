@@ -1,5 +1,5 @@
 import type { H3Event } from 'h3'
-import { createLastGood } from './last-good'
+import { createLastGood, isBackendDown } from './last-good'
 import { rewriteMediaUrls } from './media-cache'
 
 /**
@@ -56,12 +56,22 @@ async function withLastGood<T>(
   query: Record<string, unknown> | undefined,
   fetcher: () => Promise<T>,
 ): Promise<T> {
-  const { value, staleAgeMs } = await store(event).run(
-    `${scope}:${path}?${stableQuery(query)}`,
-    fetcher,
-    worthKeeping(path, query),
-    error => console.error(`[backend] javob bermayapti, saqlangan nusxa ishlatiladi: ${(error as Error).message}`),
-  )
+  let result: Awaited<ReturnType<LastGood['run']>>
+  try {
+    result = await store(event).run(
+      `${scope}:${path}?${stableQuery(query)}`,
+      fetcher,
+      worthKeeping(path, query),
+      error => console.error(`[backend] javob bermayapti, saqlangan nusxa ishlatiladi: ${(error as Error).message}`),
+    )
+  }
+  catch (error) {
+    // Backend o'chiq va saqlangan nusxa yo'q — sahifa buni aniq 503 sifatida bilsin
+    // («Sayt vaqtinça yangilanmoqda» xabari: components/MaintenanceNotice.vue, plugins/maintenance.server.ts)
+    if (isBackendDown(error)) throw createError({ statusCode: 503, statusMessage: 'Backend unavailable' })
+    throw error
+  }
+  const { value, staleAgeMs } = result as { value: T, staleAgeMs?: number }
   if (staleAgeMs !== undefined) {
     // Kuzatish uchun: javob eski nusxadan berilgan (soniyada yoshi)
     setResponseHeader(event, 'x-stale-age', Math.round(staleAgeMs / 1000))

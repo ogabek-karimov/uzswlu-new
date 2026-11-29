@@ -1175,5 +1175,10 @@
       "distance": "Distance",
       "evening": "Evening"
     }
+  },
+  "maintenance": {
+    "title": "The site is being updated",
+    "text": "Some information is temporarily unavailable. Please try again in a little while.",
+    "retry": "Reload"
   }
 }
