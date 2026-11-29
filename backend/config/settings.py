@@ -199,7 +199,9 @@ X_FRAME_OPTIONS = 'DENY'
 
 # --- Kesh (so'rov cheklovlari hisobi + ochiq API javoblari). REDIS_URL bo'lsa — Redis, bo'lmasa fayl (jarayonlar orasida umumiy) ---
 if env('REDIS_URL'):
-    CACHES = {'default': {'BACKEND': 'django.core.cache.backends.redis.RedisCache', 'LOCATION': env('REDIS_URL')}}
+    # Redis o'chsa backend to'xtamaydi: qisqa vaqt cheklovi + jarayon xotirasidagi zaxira kesh (apps/core/cache.py)
+    CACHES = {'default': {'BACKEND': 'apps.core.cache.ResilientRedisCache', 'LOCATION': env('REDIS_URL'),
+                          'OPTIONS': {'socket_connect_timeout': 1, 'socket_timeout': 1}}}
 else:
     CACHES = {'default': {'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache', 'LOCATION': env('CACHE_DIR', '/tmp/uzswlu-cache'), 'OPTIONS': {'MAX_ENTRIES': 5000}}}
 PUBLIC_CACHE_SECONDS = int(env('PUBLIC_CACHE_SECONDS', '60'))   # ochiq GET javoblari keshi (0 — o'chirilgan); kontent o'zgarsa darhol yangilanadi

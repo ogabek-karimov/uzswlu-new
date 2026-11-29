@@ -19,6 +19,8 @@ Docker'da `frontend` xizmati o‘zi `npm install && npm run dev` qiladi. Node ve
 | `NUXT_CMS_BASE` | backendning `/api/site` manzili (`http://localhost:8000/api/site`); Docker'da compose o‘zi `http://backend:8000/api/site` qo‘yadi |
 | `NUXT_API_BASE`, `NUXT_API_TOKEN` | to‘liq API manzili va **`API_TOKEN`** (backend `.env` dagi bilan bir xil). `NUXT_API_BASE` bo‘sh bo‘lsa — mock ma’lumot |
 | `NUXT_STALE_IF_ERROR_SECONDS` | backend o‘chsa oxirgi javob shuncha soniya ko‘rsatiladi (3 soat; `0` — o‘chirilgan) |
+| `NUXT_REDIS_URL` | sayt ichki keshi (`useStorage('cache')`) uchun Redis; bo‘sh — jarayon xotirasi (lokal dev). Ko‘p jarayonli production'da shart |
+| `NITRO_CLUSTER_WORKERS` | production'da Node jarayonlari soni (build `node-cluster`); bo‘sh — CPU yadrolari soni |
 | `NUXT_BACKEND_COOLDOWN_SECONDS` | backend yiqilgandan keyin shuncha soniya unga bormaydi (15) |
 | `NUXT_PUBLIC_SITE_URL` | **saytning ochiq manzili** (`https://uzswlu.uz`): canonical, hreflang, `sitemap.xml`, `robots.txt`, og:url shundan yasaladi. Productionda to‘ldiring; bo‘sh bo‘lsa so‘rov manzili olinadi (nginx `Host`/`X-Forwarded-Proto` uzatsin) |
 | `NUXT_MEDIA_PUBLIC_ORIGIN` | backendning brauzerga ko‘rinadigan manzili (`PUBLIC_SERVER_URL`) — rasm havolalarini sayt `/media/…` iga almashtirish uchun |

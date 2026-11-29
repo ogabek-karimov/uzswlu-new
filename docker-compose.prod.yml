@@ -93,8 +93,13 @@ services:
     environment:
       NUXT_API_BASE: http://backend:8000/api
       NUXT_CMS_BASE: http://backend:8000/api/site
+      # Sayt serveri bir nechta Node jarayonida (har biri ~150 MB xotira); ildiz .env: FRONTEND_WORKERS
+      NITRO_CLUSTER_WORKERS: ${FRONTEND_WORKERS:-4}
+      # Jarayonlar uchun umumiy ichki kesh (backend keshi — /1, bu — /2)
+      NUXT_REDIS_URL: redis://redis:6379/2
     depends_on:
       backend: { condition: service_healthy }
+      redis: { condition: service_healthy }
 
   nginx:
     build:

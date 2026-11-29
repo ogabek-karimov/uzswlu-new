@@ -1,5 +1,5 @@
 import type { H3Event } from 'h3'
-import { createLastGood, isBackendDown } from './last-good'
+import { createLastGood, isBackendDown, type Entry } from './last-good'
 import { rewriteMediaUrls } from './media-cache'
 
 /**
@@ -20,6 +20,13 @@ function store(event: H3Event): LastGood {
       maxStaleMs: Math.max(0, Number(config.staleIfErrorSeconds) || 0) * 1000,
       cooldownMs: Math.max(1, Number(config.backendCooldownSeconds) || 15) * 1000,
       maxEntries: 600,
+      // Ko'p jarayonli rejimda (Redis bor) eski nusxa jarayonlar uchun umumiy — server/plugins/cache-redis.ts (`lastgood`)
+      shared: config.redisUrl
+        ? {
+            get: key => useStorage('lastgood').getItem<Entry>(key),
+            set: (key, entry) => useStorage('lastgood').setItem(key, entry),
+          }
+        : undefined,
     })
   }
   return lastGood

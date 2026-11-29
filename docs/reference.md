@@ -168,37 +168,37 @@ Standart qiymat bilan ishlaydi; kerak bo‘lsa `backend/.env` ga qo‘shing.
 
 | O‘zgaruvchi | Standart | Qayerda |
 |---|---|---|
-| `BACKUP_MAX_AGE_HOURS` | `'36'` | `backend/config/settings.py:293` |
-| `BACKUP_MEDIA` | `True` | `backend/config/settings.py:291` |
-| `CACHE_DIR` | `'/tmp/uzswlu-cache'` | `backend/config/settings.py:204` |
+| `BACKUP_MAX_AGE_HOURS` | `'36'` | `backend/config/settings.py:295` |
+| `BACKUP_MEDIA` | `True` | `backend/config/settings.py:293` |
+| `CACHE_DIR` | `'/tmp/uzswlu-cache'` | `backend/config/settings.py:206` |
 | `COOKIE_SECURE` | `True` | `backend/config/settings.py:190` |
-| `HEMIS_CLIENT` | `'apps.hemis.cache.CachedHemis' if HEMIS_API_URL else 'apps.hemis.snapshot.SnapshotHemis'` | `backend/config/settings.py:294` |
-| `HEMIS_MAX_CONSECUTIVE_FAILURES` | `'5'` | `backend/config/settings.py:276` |
-| `HEMIS_MAX_REQUESTS` | `'3000'` | `backend/config/settings.py:275` |
-| `HEMIS_OAUTH_AUTHORIZE_PATH` | `'/oauth/authorize'` | `backend/config/settings.py:299` |
-| `HEMIS_OAUTH_GLOBAL_PER_MIN` | `'120'` | `backend/config/settings.py:277` |
-| `HEMIS_OAUTH_TOKEN_PATH` | `'/oauth/access-token'` | `backend/config/settings.py:300` |
-| `HEMIS_OAUTH_USER_PATH` | `'/oauth/api/user'` | `backend/config/settings.py:301` |
-| `HEMIS_SNAPSHOT` | `str(BASE_DIR / 'seed_data' / 'hemis-snapshot.json')` | `backend/config/settings.py:328` |
-| `HEMIS_SYNC_AT` | `'02:30'` | `backend/config/settings.py:273` |
-| `HEMIS_SYNC_JITTER_MINUTES` | `'20'` | `backend/config/settings.py:274` |
-| `HEMIS_SYNC_WINDOW` | `'01:00-05:00'` | `backend/config/settings.py:272` |
-| `HEMIS_TIMEOUT` | `'20'` | `backend/config/settings.py:268` |
-| `HIT_RETENTION_DAYS` | `'730'` | `backend/config/settings.py:278` |
+| `HEMIS_CLIENT` | `'apps.hemis.cache.CachedHemis' if HEMIS_API_URL else 'apps.hemis.snapshot.SnapshotHemis'` | `backend/config/settings.py:296` |
+| `HEMIS_MAX_CONSECUTIVE_FAILURES` | `'5'` | `backend/config/settings.py:278` |
+| `HEMIS_MAX_REQUESTS` | `'3000'` | `backend/config/settings.py:277` |
+| `HEMIS_OAUTH_AUTHORIZE_PATH` | `'/oauth/authorize'` | `backend/config/settings.py:301` |
+| `HEMIS_OAUTH_GLOBAL_PER_MIN` | `'120'` | `backend/config/settings.py:279` |
+| `HEMIS_OAUTH_TOKEN_PATH` | `'/oauth/access-token'` | `backend/config/settings.py:302` |
+| `HEMIS_OAUTH_USER_PATH` | `'/oauth/api/user'` | `backend/config/settings.py:303` |
+| `HEMIS_SNAPSHOT` | `str(BASE_DIR / 'seed_data' / 'hemis-snapshot.json')` | `backend/config/settings.py:330` |
+| `HEMIS_SYNC_AT` | `'02:30'` | `backend/config/settings.py:275` |
+| `HEMIS_SYNC_JITTER_MINUTES` | `'20'` | `backend/config/settings.py:276` |
+| `HEMIS_SYNC_WINDOW` | `'01:00-05:00'` | `backend/config/settings.py:274` |
+| `HEMIS_TIMEOUT` | `'20'` | `backend/config/settings.py:270` |
+| `HIT_RETENTION_DAYS` | `'730'` | `backend/config/settings.py:280` |
 | `HSTS_SECONDS` | `'31536000'` | `backend/config/settings.py:193` |
-| `LOGIN_EVENT_RETENTION_DAYS` | `'365'` | `backend/config/settings.py:279` |
-| `LOG_LEVEL` | `'INFO'` | `backend/config/settings.py:334` |
-| `SITE_PURGE_TOKEN` | `''` | `backend/config/settings.py:262` |
-| `SITE_PURGE_URL` | `''` | `backend/config/settings.py:261` |
-| `STAFF_SESSION_COOKIE` | `'session'` | `backend/config/settings.py:256` |
-| `STAFF_SESSION_TTL_HOURS` | `'12'` | `backend/config/settings.py:257` |
-| `THROTTLE_CABINET` | `'180/min'` | `backend/config/settings.py:238` |
-| `THROTTLE_CABINET_UPLOAD` | `'30/hour'` | `backend/config/settings.py:239` |
-| `THROTTLE_DOCS` | `'60/min'` | `backend/config/settings.py:242` |
-| `THROTTLE_HIT` | `'240/min'` | `backend/config/settings.py:241` |
-| `THROTTLE_OPEN` | `'1200/min'` | `backend/config/settings.py:232` |
-| `THROTTLE_PANEL_READ` | `'1200/min'` | `backend/config/settings.py:236` |
-| `THROTTLE_PANEL_WRITE` | `'180/min'` | `backend/config/settings.py:237` |
+| `LOGIN_EVENT_RETENTION_DAYS` | `'365'` | `backend/config/settings.py:281` |
+| `LOG_LEVEL` | `'INFO'` | `backend/config/settings.py:336` |
+| `SITE_PURGE_TOKEN` | `''` | `backend/config/settings.py:264` |
+| `SITE_PURGE_URL` | `''` | `backend/config/settings.py:263` |
+| `STAFF_SESSION_COOKIE` | `'session'` | `backend/config/settings.py:258` |
+| `STAFF_SESSION_TTL_HOURS` | `'12'` | `backend/config/settings.py:259` |
+| `THROTTLE_CABINET` | `'180/min'` | `backend/config/settings.py:240` |
+| `THROTTLE_CABINET_UPLOAD` | `'30/hour'` | `backend/config/settings.py:241` |
+| `THROTTLE_DOCS` | `'60/min'` | `backend/config/settings.py:244` |
+| `THROTTLE_HIT` | `'240/min'` | `backend/config/settings.py:243` |
+| `THROTTLE_OPEN` | `'1200/min'` | `backend/config/settings.py:234` |
+| `THROTTLE_PANEL_READ` | `'1200/min'` | `backend/config/settings.py:238` |
+| `THROTTLE_PANEL_WRITE` | `'180/min'` | `backend/config/settings.py:239` |
 
 ### Production tekshiruvlari (`python manage.py check`)
 
@@ -482,6 +482,7 @@ Har faylning boshidagi izohdan olinadi.
 | `backend/apps/core/activity.py` | Faollik jurnali va sayt keshini yangilash. |
 | `backend/apps/core/alphabet.py` | O'zbek lotin yozuvini yangi alifboga o'girish (qonun bo'yicha): Oʻ→Ö, Gʻ→Ğ, Sh→Ş, Ch→Ç. |
 | `backend/apps/core/backup.py` | Zaxira nusxa (backup) va tiklash — faqat Python, cron/tashqi dastur shart emas (PostgreSQL uchun `pg_dump` bo'lsa u ishlatiladi). |
+| `backend/apps/core/cache.py` | Redis o'chib qolsa ham backend ishlayveradigan kesh. |
 | `backend/apps/core/checks.py` | Ishga tushganda xavfsizlik sozlamalarini tekshiradi (`manage.py check`, gunicorn/Docker ishga tushishida chiqadi). |
 | `backend/apps/core/docsgen.py` | Loyiha qo'llanmasi (docs/) generatori — faqat Python. |
 | `backend/apps/core/fields.py` | 4 tilli maydon: { "uz": "...", "ru": "...", "en": "...", "zh": "..." } (JSON). |
@@ -532,7 +533,7 @@ Har faylning boshidagi izohdan olinadi.
 | `backend/config/settings_test.py` | Test sozlamalari — `python manage.py test` avtomatik shuni ishlatadi (manage.py). |
 | `backend/config/urls.py` | — |
 
-### Backend testlari xaritasi (444 ta test)
+### Backend testlari xaritasi (453 ta test)
 
 Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl: `python manage.py test tests.security.test_files`.
 
@@ -557,6 +558,7 @@ Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl:
 | `backend/tests/core/test_backup.py` | 41 | Zaxira va tiklash: yaratish, tekshirish, tiklash (SQLite va PostgreSQL — qaysi baza bilan ishlayotgan bo'lsa), ko'chma JSON, |
 | `backend/tests/core/test_docs.py` | 10 | Qo'llanma (docs/) eskirmasligi: avtomatik fayllar kodga mos, havolalar/anchorlar/yo'llar/buyruqlar mavjud. |
 | `backend/tests/core/test_page_cleanup.py` | 4 | «Toshkent haqida» / «Kontingent» sahifalarini o'chiruvchi migratsiya (0002_remove_toshkent_kontingent). |
+| `backend/tests/core/test_resilient_cache.py` | 9 | Redis o'chganda backend keshi (apps/core/cache.py): xato tashlamaydi, zaxira keshga o'tadi, Redis'ni so'rov ichida qayta urmaydi. |
 | `backend/tests/hemis/test_admin_access.py` | 9 | HEMIS orqali kirish → admin bergan hisob: rolni faqat admin beradi (Foydalanuvchilar → rol + HEMIS ID). |
 | `backend/tests/hemis/test_dev_login.py` | 3 | Lokal sinov kirishi: faqat DEBUG + STAFF_DEV_LOGIN + HEMIS ulanmagan bo'lganda ishlaydi. |
 | `backend/tests/hemis/test_load_control.py` | 25 | HEMIS'ga va serverga bosim: tinch oyna, qulf, so'rov byudjeti, ketma-ket xatoda to'xtash, kechki jadval. |

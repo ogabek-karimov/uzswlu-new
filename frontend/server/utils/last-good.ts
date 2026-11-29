@@ -14,6 +14,7 @@
  *    ma'lumot 8 s kutardi, sahifa 16–32 s qotib, baribir chala chiqardi). Bitta endpoint'ning 500/429 xatosi
  *    esa boshqa so'rovlarni to'smaydi — ular backendga odatdagidek boradi.
  *  - Xotira cheklangan (`maxEntries`, eng eskisi chiqariladi).
+ *  - `shared` berilsa (Redis) — nusxa barcha Node jarayonlari uchun umumiy: o'z xotirasida yo'q bo'lsa o'sha yerdan olinadi.
  *
  * Bu fayl Nuxt/Nitro'ga bog'liq emas — alohida sinash mumkin.
  */
@@ -27,6 +28,18 @@ export interface LastGoodOptions {
   maxEntries: number
   /** Sinov uchun vaqt manbai */
   now?: () => number
+  /**
+   * Jarayonlar uchun umumiy zaxira (Redis). Har muvaffaqiyatli javob unga ham yoziladi (kutilmaydi); backend o'chganda
+   * jarayonning o'z xotirasida nusxa bo'lmasa — shu yerdan olinadi (sahifani boshqa jarayon ochgan bo'lsa ham).
+   */
+  shared?: SharedStore
+}
+
+export interface Entry { value: unknown, at: number }
+
+export interface SharedStore {
+  get: (key: string) => Promise<Entry | null | undefined>
+  set: (key: string, entry: Entry) => Promise<unknown>
 }
 
 export interface LastGoodResult<T> {
@@ -34,8 +47,6 @@ export interface LastGoodResult<T> {
   /** Eski javob bo'lsa — uning yoshi (ms) */
   staleAgeMs?: number
 }
-
-interface Entry { value: unknown, at: number }
 
 /** Backend ishlamayotganini bildiruvchi xato: tarmoq/timeout (status yo'q), 5xx yoki 429 */
 export function isBackendFailure(error: unknown): boolean {
@@ -58,14 +69,15 @@ export function createLastGood(options: LastGoodOptions) {
   let downUntil = 0
   let unreachable = false // cooldown sababi — backend umuman javob bermayapti (bitta endpoint xatosi emas)
   let lastWarn = 0
+  let probing = false     // backend qaytdimi — fonda tekshirilmoqda
 
   function usable(entry: Entry | undefined): entry is Entry {
     return !!entry && now() - entry.at <= options.maxStaleMs
   }
 
-  function remember(key: string, value: unknown) {
+  function remember(key: string, value: unknown, at = now()) {
     store.delete(key) // tartibni yangilash (eng yangisi oxirida)
-    store.set(key, { value, at: now() })
+    store.set(key, { value, at })
     while (store.size > options.maxEntries) {
       const oldest = store.keys().next().value
       if (oldest === undefined) break
@@ -87,29 +99,77 @@ export function createLastGood(options: LastGoodOptions) {
   ): Promise<LastGoodResult<T>> {
     const entry = keep ? store.get(key) : undefined
 
+    // Jarayon xotirasida yo'q — umumiy zaxiradan (Redis) qidiramiz; Redis xatosi — shunchaki «topilmadi»
+    const fromShared = async (): Promise<Entry | undefined> => {
+      if (!keep || !options.shared) return undefined
+      try {
+        const found = await options.shared.get(key)
+        if (found && typeof found.at === 'number' && usable(found)) {
+          remember(key, found.value, found.at)
+          return found
+        }
+      }
+      catch { /* Redis yo'q */ }
+      return undefined
+    }
+
     // Backend yaqinda yiqilgan va eski javob bor — tarmoqqa bormay, darhol eskisini beramiz
     if (now() < downUntil) {
       if (usable(entry)) return { value: entry.value as T, staleAgeMs: now() - entry.at }
-      // Eski nusxa yo'q va backend o'chiq — 8 s kutmay darhol xato (sahifa qotib qolmasin)
-      if (unreachable) throw Object.assign(new Error('Backend javob bermayapti (cooldown), saqlangan nusxa yo‘q'), { statusCode: 503 })
+      // Eski nusxa yo'q va backend o'chiq — 8 s kutmay: umumiy zaxirada bo'lsa o'sha, bo'lmasa darhol xato (sahifa qotmasin)
+      if (unreachable) {
+        const found = await fromShared()
+        if (found) return { value: found.value as T, staleAgeMs: now() - found.at }
+        throw Object.assign(new Error('Backend javob bermayapti (cooldown), saqlangan nusxa yo‘q'), { statusCode: 503 })
+      }
+    }
+
+    const attempt = async (): Promise<T> => {
+      try {
+        const value = await fetcher()
+        downUntil = 0
+        unreachable = false
+        if (keep) {
+          remember(key, value)
+          options.shared?.set(key, { value, at: now() }).catch(() => {})
+        }
+        return value
+      }
+      catch (error) {
+        if (isBackendFailure(error)) {
+          downUntil = now() + options.cooldownMs
+          unreachable = isBackendDown(error)
+          if (onWarn && now() - lastWarn > options.cooldownMs) {
+            lastWarn = now()
+            onWarn(error)
+          }
+        }
+        throw error
+      }
+    }
+
+    // Cooldown tugadi, lekin backend oxirgi marta o'chiq edi va eski nusxa bor — qaytdimi, FONDA tekshiramiz (bitta so'rov),
+    // foydalanuvchi esa kutmaydi (aks holda har cooldown'dan keyin bitta so'rov backend timeout'ini — 8 s — kutardi)
+    if (unreachable && keep) {
+      const stale = usable(entry) ? entry : await fromShared()
+      if (stale) {
+        if (!probing) {
+          probing = true
+          downUntil = now() + options.cooldownMs
+          attempt().catch(() => {}).finally(() => { probing = false })
+        }
+        return { value: stale.value as T, staleAgeMs: now() - stale.at }
+      }
     }
 
     try {
-      const value = await fetcher()
-      downUntil = 0
-      unreachable = false
-      if (keep) remember(key, value)
-      return { value }
+      return { value: await attempt() }
     }
     catch (error) {
       if (!isBackendFailure(error)) throw error
-      downUntil = now() + options.cooldownMs
-      unreachable = isBackendDown(error)
-      if (onWarn && now() - lastWarn > options.cooldownMs) {
-        lastWarn = now()
-        onWarn(error)
-      }
       if (usable(entry)) return { value: entry.value as T, staleAgeMs: now() - entry.at }
+      const found = await fromShared()
+      if (found) return { value: found.value as T, staleAgeMs: now() - found.at }
       throw error
     }
   }
@@ -118,6 +178,6 @@ export function createLastGood(options: LastGoodOptions) {
     run,
     /** Sinov va diagnostika uchun */
     get size() { return store.size },
-    clear() { store.clear(); downUntil = 0; unreachable = false },
+    clear() { store.clear(); downUntil = 0; unreachable = false; probing = false },
   }
 }

@@ -20,10 +20,13 @@ calls = 0; t += 5e3
 r = await lg.run('a', bad(503)); assert.equal(calls, 0); assert.equal(r.value, 'v1')
 // cooldown tugagach — bitta tekshiruv, yana yiqilsa eskisi
 t += 20e3; r = await lg.run('a', bad()); assert.equal(calls, 1); assert.equal(r.value, 'v1')
+await new Promise(res => setTimeout(res, 0))   // fon tekshiruvi tugasin
 
-// 3. backend tiklandi — yangi javob
-t += 20e3; r = await lg.run('a', ok('v2')); assert.deepEqual(r, { value: 'v2' })
-r = await lg.run('a', bad(500)); assert.equal(r.value, 'v2')
+// 3. backend tiklandi — birinchi so'rov kutmaydi (eski nusxa darhol, tekshiruv fonda), keyingisi yangi javob
+t += 20e3; r = await lg.run('a', ok('v2')); assert.equal(r.value, 'v1')
+await new Promise(res => setTimeout(res, 0))
+r = await lg.run('a', ok('v3')); assert.deepEqual(r, { value: 'v3' })
+r = await lg.run('a', bad(500)); assert.equal(r.value, 'v3')
 
 // 4. 3 soatdan keyin eski javob yaroqsiz — xato uzatiladi
 t += 3 * 3600e3 + 1
@@ -87,4 +90,43 @@ assert.equal(isBackendDown(err(503)), true)
 assert.equal(isBackendDown(err(504)), true)
 assert.equal(isBackendDown(err(500)), false)
 assert.equal(isBackendDown(err(429)), false)
+// 15. umumiy zaxira (Redis, boshqa jarayonlar): muvaffaqiyat unga yoziladi; o'z xotirasida yo'q bo'lsa — o'sha yerdan
+const shared = new Map<string, any>()
+const sharedStore = { get: async (k: string) => shared.get(k), set: async (k: string, e: any) => { shared.set(k, e) } }
+t = 0
+const w1 = mk({ shared: sharedStore }); const w2 = mk({ shared: sharedStore })   // ikki jarayon
+assert.deepEqual(await w1.run('p', ok('v1')), { value: 'v1' })
+await new Promise(r => setTimeout(r, 0))
+assert.equal(shared.get('p').value, 'v1')
+t += 60e3
+r = await w2.run('p', bad())                                  // w2 da yo'q, backend o'chiq — umumiydan
+assert.equal(r.value, 'v1'); assert.equal(r.staleAgeMs, 60e3)
+calls = 0; r = await w2.run('p', bad()); assert.equal(calls, 0); assert.equal(r.value, 'v1')  // endi o'z xotirasida
+// cooldown ichida, o'z xotirasida yo'q kalit — umumiydan, backendga bormay
+const w3 = mk({ shared: sharedStore }); await assert.rejects(w3.run('zz', bad()))
+calls = 0; r = await w3.run('p', bad()); assert.equal(calls, 0); assert.equal(r.value, 'v1')
+// umumiyda ham yo'q — 503
+await assert.rejects(w3.run('none', bad()), (e: any) => e.statusCode === 503)
+// umumiydagi nusxa ham 3 soatdan eski — yaroqsiz
+t += 3 * 3600e3
+const w4 = mk({ shared: sharedStore }); await assert.rejects(w4.run('p', bad()))
+// keep=false — umumiyga yozilmaydi va undan o'qilmaydi
+shared.clear(); const w5 = mk({ shared: sharedStore }); await w5.run('s', ok('x'), false)
+await new Promise(r => setTimeout(r, 0)); assert.equal(shared.size, 0)
+// Redis xatosi — «topilmadi», asl xato uzatiladi; yozish xatosi javobni buzmaydi
+const broken = { get: async () => { throw new Error('redis') }, set: async () => { throw new Error('redis') } }
+const w6 = mk({ shared: broken })
+assert.deepEqual(await w6.run('b', ok('y')), { value: 'y' })
+await assert.rejects(w6.run('c', bad(503)), (e: any) => e.status === 503)
+// 16. cooldown tugagach backend hali o'chiq: so'rov KUTMAYDI (fetcher tugamasa ham), fonda faqat bitta tekshiruv
+lg = mk(); t = 0
+await lg.run('h', ok('old')); t += 1e3
+await lg.run('h', bad())                                   // backend o'chdi — cooldown
+t += 20e3; calls = 0
+let hang = 0; const never = () => { hang++; return new Promise<string>(() => {}) }
+const started = Date.now()
+r = await lg.run('h', never); assert.equal(r.value, 'old')  // kutmay eski nusxa
+r = await lg.run('h', never); assert.equal(r.value, 'old')
+assert.equal(hang, 1)                                       // bitta fon tekshiruvi
+assert.ok(Date.now() - started < 200)
 console.log('HAMMASI O‘TDI')

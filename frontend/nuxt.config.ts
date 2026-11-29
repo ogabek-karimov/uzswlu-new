@@ -5,6 +5,12 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
 
+  // Production: sayt serveri bir nechta Node jarayonida ishlaydi (har biri alohida CPU yadrosida) — sahifani serverda
+  // chizish (SSR) bitta jarayonda ~13 sahifa/s edi. Jarayonlar soni: NITRO_CLUSTER_WORKERS (docker-compose.prod.yml,
+  // ildiz .env: FRONTEND_WORKERS; bo'sh bo'lsa — CPU yadrolari soni). Ichki kesh jarayonlar uchun umumiy — Redis
+  // (server/plugins/cache-redis.ts). `npm run dev` ga ta'sir qilmaydi.
+  nitro: { preset: 'node-cluster' },
+
   modules: ['@nuxtjs/i18n', '@nuxt/icon', '@nuxt/fonts'],
 
   css: ['~/assets/css/main.css'],
@@ -27,6 +33,10 @@ export default defineNuxtConfig({
     staleIfErrorSeconds: 3 * 60 * 60,
     // Backend yiqilgandan keyin shuncha soniya unga bormasdan saqlangan nusxa beriladi (NUXT_BACKEND_COOLDOWN_SECONDS)
     backendCooldownSeconds: 15,
+    // Sayt ichki keshi (defineCachedEventHandler) uchun Redis (NUXT_REDIS_URL, masalan redis://redis:6379/2). Bo'sh — har
+    // jarayonning o'z xotirasi (lokal dev). Ko'p jarayonli rejimda shart: aks holda admin saqlagach /api/_purge faqat bitta
+    // jarayon keshini tozalardi.
+    redisUrl: '',
     // Rasm/fayllar sayt orqali beriladi va vaqtincha keshlanadi (/media/...). Backendning brauzerga ko'rinadigan
     // manzili (PUBLIC_SERVER_URL) — javobdagi havolalarni almashtirish uchun (NUXT_MEDIA_PUBLIC_ORIGIN).
     mediaPublicOrigin: 'http://localhost:8000',
