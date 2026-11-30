@@ -704,6 +704,12 @@ export interface FacultyPerson {
   /** Ilmiy daraja, unvon */
   degree?: string | null
   photo?: string | null
+  /** Xodim kabinetidagi e-pochta */
+  email?: string | null
+  /** Ichki (ish) telefoni */
+  phone?: string | null
+  /** Dekanat ish vaqti (fakultet sozlamasi) */
+  hours?: string | null
 }
 
 /** Fakultet ta'lim yo'nalishi (jadval qatori) */

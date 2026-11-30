@@ -11,7 +11,13 @@ export default defineNuxtPlugin((nuxtApp) => {
     const q = route.query.q
     if (route.path.replace(/^\/(ru|en|zh)(?=\/|$)/, '').startsWith('/search') && typeof q === 'string' && q.trim()) trackHit({ kind: 'search', value: q.trim().slice(0, 100) })
   }
-  nuxtApp.hook('app:mounted', send)
+  // Til almashtirgich sahifani oldindan chizishi mumkin (prerender) — foydalanuvchi haqiqatan ochgandagina hisoblanadi
+  const sendWhenVisible = () => {
+    if ((document as Document & { prerendering?: boolean }).prerendering)
+      document.addEventListener('prerenderingchange', send, { once: true })
+    else send()
+  }
+  nuxtApp.hook('app:mounted', sendWhenVisible)
   router.afterEach((to, from) => {
     if (!first && to.fullPath !== from.fullPath) send()
   })

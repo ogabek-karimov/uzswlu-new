@@ -15,6 +15,8 @@ from apps.core import docsgen
 DOCS = docsgen.DOCS
 REPO = docsgen.REPO
 MD_FILES = sorted(DOCS.glob('*.md')) if DOCS.is_dir() else []
+# Tarjimalar (docs/ru/, docs/en/) — havola, yo'l va buyruq tekshiruvlari ularga ham
+ALL_MD = MD_FILES + (sorted(DOCS.glob('ru/*.md')) + sorted(DOCS.glob('en/*.md')) if DOCS.is_dir() else [])
 
 LINK = re.compile(r'(?<!!)\[[^\]]*\]\(([^)\s]+)\)')
 TICKS = re.compile(r'`([^`\n]+)`')
@@ -68,7 +70,7 @@ class DocsFreshnessTests(SimpleTestCase):
 class DocsLinksTests(SimpleTestCase):
     def test_relative_links_and_anchors_resolve(self):
         bad = []
-        for p in MD_FILES:
+        for p in ALL_MD:
             own = anchors(p)
             for n, line in prose(p):
                 for href in LINK.findall(line):
@@ -77,43 +79,51 @@ class DocsLinksTests(SimpleTestCase):
                     target, _, frag = href.partition('#')
                     dest = p if not target else (p.parent / target).resolve()
                     if not dest.exists():
-                        bad.append(f'{p.name}:{n} → {href} (fayl yo‘q)')
+                        bad.append(f'{p.relative_to(DOCS)}:{n} → {href} (fayl yo‘q)')
                     elif frag and dest.suffix == '.md' and frag not in (own if dest == p else anchors(dest)):
-                        bad.append(f'{p.name}:{n} → {href} (anchor yo‘q)')
+                        bad.append(f'{p.relative_to(DOCS)}:{n} → {href} (anchor yo‘q)')
         self.assertEqual(bad, [])
 
     def test_backticked_repo_paths_exist(self):
         bad = []
-        for p in MD_FILES:
+        for p in ALL_MD:
             for n, line in prose(p):
                 for tok in TICKS.findall(line):
                     tok = re.sub(r':\d+$', '', tok.strip().split(' ')[0].rstrip(',.;:'))   # `settings.py:283` — qator raqami
                     if not tok.startswith(ROOTS) or any(c in tok for c in '*<>{}$…|') or '...' in tok or RUNTIME.search(tok):
                         continue
                     if not (REPO / tok.split('::')[0].split('#')[0]).exists():
-                        bad.append(f'{p.name}:{n} → {tok}')
+                        bad.append(f'{p.relative_to(DOCS)}:{n} → {tok}')
         self.assertEqual(bad, [], 'Hujjatda tilga olingan yo‘llar topilmadi')
 
     def test_manage_py_commands_exist(self):
         known, bad = set(get_commands()), []
-        for p in MD_FILES:
+        for p in ALL_MD:
             for n, line in prose(p):
                 for tok in TICKS.findall(line):
                     for cmd in MANAGE.findall(tok):
                         if cmd not in known:
-                            bad.append(f'{p.name}:{n} → manage.py {cmd}')
+                            bad.append(f'{p.relative_to(DOCS)}:{n} → manage.py {cmd}')
         self.assertEqual(bad, [], 'Hujjatda yo‘q buyruq tilga olingan')
 
     def test_manage_py_commands_in_code_blocks_exist(self):
         known, bad = set(get_commands()), []
-        for p in MD_FILES:
+        for p in ALL_MD:
             fenced = False
             for n, line in enumerate(p.read_text(encoding='utf-8').splitlines(), 1):
                 if line.startswith('```'):
                     fenced = not fenced
                 elif fenced:
-                    bad += [f'{p.name}:{n} → manage.py {c}' for c in MANAGE.findall(line) if c not in known]
+                    bad += [f'{p.relative_to(DOCS)}:{n} → manage.py {c}' for c in MANAGE.findall(line) if c not in known]
         self.assertEqual(bad, [])
+
+    def test_translations_cover_every_guide(self):
+        """Qo'llanma uch tilda: README va 01…12 ning har biri docs/ru/ va docs/en/ da ham bo'lsin (yangiliklar, reference — faqat uz)."""
+        guides = {p.name for p in docsgen.lang_doc_files('uz')}
+        for lang in ('ru', 'en'):
+            have = {p.name for p in docsgen.lang_doc_files(lang)}
+            self.assertEqual(sorted(guides - have), [], f'docs/{lang}/ da tarjimasi yo‘q')
+            self.assertEqual(sorted(have - guides), [], f'docs/{lang}/ da ortiqcha (o‘zbekchasi yo‘q) fayl')
 
 
 @unittest.skipUnless(MD_FILES, 'docs/ papkasi yo‘q')
@@ -136,3 +146,28 @@ class ChangelogTests(SimpleTestCase):
 
     def test_readme_links_changelog(self):
         self.assertIn('(13-yangiliklar.md)', (DOCS / 'README.md').read_text(encoding='utf-8'))
+
+
+class SwaggerContractTests(SimpleTestCase):
+    """Swagger ochiq API tavsifini `backend/apps/api/contract/openapi.yaml` dan oladi (serverdagi image'da frontend/ yo'q)."""
+
+    def test_every_contract_path_exists_in_backend(self):
+        # Shartnomada qolib ketgan, backend'da yo'q manzil Swagger'da «ishlaydigan» bo'lib ko'rinadi (oldin /me/tasks shunday edi)
+        import yaml
+        from django.urls import Resolver404, resolve
+        contract = yaml.safe_load(docsgen.CONTRACT_COPY.read_text(encoding='utf-8'))
+        missing = []
+        for path in contract['paths']:
+            url = '/api' + re.sub(r'\{[^}]+\}', '1', path)
+            try:
+                resolve(url)
+            except Resolver404:
+                missing.append(path)
+        self.assertEqual(missing, [], 'Shartnomada bor, backend’da yo‘q — frontend/docs/openapi.yaml dan olib tashlang yoki endpoint qo‘shing')
+
+    def test_swagger_shows_project_version(self):
+        from apps.api.swagger import _project_version
+        version = docsgen.project_version()
+        if version is None:
+            self.skipTest('admin/package.json yo‘q')
+        self.assertEqual(_project_version(), version)

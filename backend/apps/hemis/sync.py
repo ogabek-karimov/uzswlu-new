@@ -82,6 +82,22 @@ def build_snapshot(api: HemisApi) -> dict:
                     return s
         return None
 
+    def deanery_of(dep_id: str, dean_id: str) -> list[dict]:
+        """Dekanat — HEMIS'da fakultetning o'ziga (kafedrasiga emas) biriktirilgan xodimlar (dekandan tashqari):
+        avval o'rinbosarlar, keyin qolganlar (lavozim, keyin ism bo'yicha). Saytda qo'lda kiritilmaydi."""
+        people = []
+        for s in staff.values():
+            if s['id'] == dean_id:
+                continue
+            emp = next((e for e in s['employments'] if e['department']['id'] == dep_id), None)
+            if emp:
+                people.append({'staffId': s['id'], 'name': s['name'], 'role': emp['position'] or 'Dekanat xodimi', 'photo': s['photo']})
+
+        def rank(p):
+            pos = p['role'].lower()
+            return (0 if 'rinbosar' in pos else 1, pos, p['name'])  # o‘rinbosar / o'rinbosar / örinbosar
+        return sorted(people, key=rank)
+
     site_by_hemis = {f.hemis_id: f for f in Faculty.objects.exclude(hemis_id='')}
     site_by_name = {(f.name.get('uz') or '').strip().lower(): f for f in Faculty.objects.all()}
     faculties = []
@@ -99,12 +115,13 @@ def build_snapshot(api: HemisApi) -> dict:
         except Exception:  # noqa: BLE001 — talaba soni ixtiyoriy
             students = 0
         dean_info = {'staffId': dean['id'] if dean else None, 'name': dean['name'] if dean else '', 'role': 'Dekan', 'photo': dean['photo'] if dean else None}
+        deanery = deanery_of(fid, dean['id'] if dean else '')
         faculties.append({
             'slug': site.slug, 'order': site.order, 'logo': None, 'name': _same(d.get('name') or ''), 'about': _same(''),
             'stats': {'students': students, 'departments': len(chairs), 'programs': 0,
                       'teachers': sum(counts[str(c.get('id'))] for c in chairs)},
             'dean': {lang: dean_info for lang in LANGS},
-            'deanery': {lang: [] for lang in LANGS},
+            'deanery': {lang: deanery for lang in LANGS},
             'programs': {lang: [] for lang in LANGS},
             'departments': [{
                 'id': str(c.get('id')), 'name': _same(c.get('name') or ''),

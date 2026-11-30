@@ -8,7 +8,7 @@ import { useSortable } from '@/lib/sortable'
 import I18nFields from '@/components/I18nFields.vue'
 
 // Fakultetlar: matn, logo va aloqa — shu yerda; dekan, kafedralar, sonlar — HEMIS'dan
-type Faculty = { id: number; slug: string; name: I18n; logo?: MediaDoc | number | null; cover?: MediaDoc | number | null; about?: I18n; phone?: string | null; email?: string | null; address?: I18n; mapUrl?: string | null; order?: number | null }
+type Faculty = { id: number; slug: string; name: I18n; logo?: MediaDoc | number | null; cover?: MediaDoc | number | null; about?: I18n; phone?: string | null; email?: string | null; address?: I18n; mapUrl?: string | null; order?: number | null; deaneryHours?: I18n }
 
 const COLORS = ['#382B85', '#2A2066', '#4C3FA0', '#6D5FD3', '#1C1548', '#0A97D9', '#C5192D', '#DD1367', '#0E7A5A', '#FD6925', '#8C88A0']
 const list = ref<Faculty[]>([])
@@ -21,7 +21,7 @@ const hemis = useHemis()
 const badge = computed(() => hemisBadge(hemis.value))
 const { bind, over } = useSortable(list, 'faculties')
 
-const form = reactive({ name: {} as I18n, about: {} as I18n, address: {} as I18n, phone: '', email: '', mapUrl: '', logo: null as MediaDoc | null, cover: null as MediaDoc | null })
+const form = reactive({ name: {} as I18n, about: {} as I18n, address: {} as I18n, deaneryHours: {} as I18n, phone: '', email: '', mapUrl: '', logo: null as MediaDoc | null, cover: null as MediaDoc | null })
 const current = computed(() => list.value.find(f => f.id === sel.value) ?? null)
 const h = computed(() => hemis.value?.faculties.find(f => f.slug === current.value?.slug) ?? null)
 const hOf = (slug: string) => hemis.value?.faculties.find(f => f.slug === slug)
@@ -41,7 +41,7 @@ function pick(id: number | null) {
   error.value = ''
   const f = list.value.find(x => x.id === id)
   if (!f) return
-  Object.assign(form, { name: { ...f.name }, about: { ...(f.about ?? {}) }, address: { ...(f.address ?? {}) }, phone: f.phone ?? '', email: f.email ?? '', mapUrl: f.mapUrl ?? '', logo: obj(f.logo), cover: obj(f.cover) })
+  Object.assign(form, { name: { ...f.name }, about: { ...(f.about ?? {}) }, address: { ...(f.address ?? {}) }, deaneryHours: { ...(f.deaneryHours ?? {}) }, phone: f.phone ?? '', email: f.email ?? '', mapUrl: f.mapUrl ?? '', logo: obj(f.logo), cover: obj(f.cover) })
 }
 
 async function save() {
@@ -50,7 +50,7 @@ async function save() {
   error.value = ''
   try {
     await api.patch(`/faculties/${current.value.id}`, {
-      name: form.name, about: form.about, address: form.address, phone: form.phone.trim() || null, email: form.email.trim() || null, mapUrl: form.mapUrl.trim() || null,
+      name: form.name, about: form.about, address: form.address, deaneryHours: form.deaneryHours, phone: form.phone.trim() || null, email: form.email.trim() || null, mapUrl: form.mapUrl.trim() || null,
       logo: form.logo?.id ?? null, cover: form.cover?.id ?? null,
     })
     await load()
@@ -160,6 +160,8 @@ const idx = computed(() => list.value.findIndex(f => f.id === sel.value))
               </div>
               <textarea v-model="form.about[lang]" rows="5" class="field h-auto! py-2.5 leading-relaxed" :aria-label="`Fakultet haqida · ${lang}`" placeholder="Böş qolsa, saytda HEMIS’dagi / namunaviy matn körinadi" />
               <input v-model="form.address[lang]" class="field mt-2" :aria-label="`Manzil · ${lang}`" placeholder="Manzil / xona: Boş bino, 2-qavat, 214-xona">
+              <label :for="`fc-hours-${lang}`" class="label mt-3">Dekanat ish vaqti <span class="font-normal">(dekanat xodimlari kartasida chiqadi)</span></label>
+              <textarea :id="`fc-hours-${lang}`" v-model="form.deaneryHours[lang]" rows="2" class="field h-auto! py-2.5 leading-relaxed" placeholder="Dushanba – Juma 8:30 – 18:00&#10;Shanba 8:30 – 17:00" />
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               <div><label for="fc-ph" class="label">Telefon</label><input id="fc-ph" v-model="form.phone" class="field" type="tel" placeholder="+998 71 …"></div>

@@ -29,6 +29,7 @@ class Faculty(models.Model):
     email = models.CharField('E-pochta', max_length=120, blank=True)
     address = I18nField('Manzil / xona')
     map_url = models.URLField('Xarita havolasi', blank=True, max_length=600)
+    deanery_hours = I18nField('Dekanat ish vaqti', multiline=True)
     order = models.PositiveIntegerField('Tartib', default=0, db_index=True)
 
     class Meta:

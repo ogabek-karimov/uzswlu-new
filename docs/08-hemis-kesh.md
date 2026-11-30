@@ -53,6 +53,8 @@ Yuklama qoidalari (hammasi `.env` da, standart qiymatlar [reference → Sozlamal
 
 Kod: `apps/hemis/` (`api.py` — mijoz, `guard.py` — circuit breaker, `schedule.py` — oyna, `sync.py`, `cache.py`). Testlar: `tests/hemis/test_load_control.py`.
 
+**Fakultet dekanati** ham HEMIS'dan olinadi: `sync.py: deanery_of` — fakultet bo‘linmasining o‘zida ishlaydigan xodimlar (dekandan tashqari), avval o‘rinbosarlar. Saytda: fakultet sahifasidagi «Dekanat» bloki va `/faculty/<slug>/dekanat` sahifasi; qo‘lda hech narsa kiritilmaydi. Kartadagi e-pochta va ichki telefon — xodim kabinetidan, ish vaqti — admin → Fakultetlar → «Dekanat ish vaqti» (HEMIS bularni bermaydi). Testlar: `tests/hemis/test_sync_deanery.py`.
+
 ### HEMIS orqali kirish (OAuth2)
 
 `.env`: `HEMIS_OAUTH_URL`, `HEMIS_OAUTH_CLIENT_ID`, `HEMIS_OAUTH_CLIENT_SECRET`. OAuth client'da qaytish manzili: `<PUBLIC_SERVER_URL>/api/auth/hemis/callback`.

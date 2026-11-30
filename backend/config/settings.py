@@ -50,6 +50,8 @@ ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1')
 
 # Backend'ning tashqi manzili: rasm va fayl havolalari to'liq URL bo'lishi shart (frontend boshqa domenda)
 PUBLIC_SERVER_URL = env('PUBLIC_SERVER_URL', 'http://localhost:8000').rstrip('/')
+# Swagger faqat production API bilan bog'langan: «Try it out» so'rovlari va curl misollari shu manzilga (lokal/test nusxadan ochilsa ham)
+SWAGGER_SERVER_URL = env('SWAGGER_SERVER_URL', 'https://api.uzswlu.uz').rstrip('/')
 # Cookie bilan so'rov yubora oladigan manzillar: sayt va admin panel
 JWT_TTL_SECONDS = int(env('JWT_TTL_SECONDS', str(8 * 3600)))  # admin panel JWT amal qilish muddati (soniya)
 TRUSTED_ORIGINS = env_list('TRUSTED_ORIGINS', 'http://localhost:5173,http://localhost:3000')

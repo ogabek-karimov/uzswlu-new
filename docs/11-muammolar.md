@@ -29,6 +29,14 @@ Eski nginx sozlamasi backend/frontend IP'sini ishga tushganda **bir marta** esla
 | `sitemap.xml` bo‘sh yoki kam | backend o‘chiq edi (xato bo‘lsa shu manba tashlab ketiladi), kesh 1 soat | backendni tekshiring; 1 soatdan keyin yangilanadi; log: `[sitemap]` |
 | Telegram preview eski/yo‘q | Telegram o‘z keshini saqlaydi | `@WebpageBot` ga havolani yuboring |
 
+## Sayt tili
+
+| Belgi | Sabab | Yechim |
+|---|---|---|
+| Til almashtirilgach sahifa eski tilda qoladi, faqat yangilaganda o‘tadi | eski versiya yoki brauzer keshi (bfcache) | til tugmasi to‘liq sahifa yuklaydi (`LangSwitcher.vue`); `plugins/locale-guard.client.ts` manzil prefiksi va til mos kelmasa bir marta qayta yuklaydi. Serverda eski build bo‘lsa — yangisini deploy qiling |
+| Til almashtirish sekin | sahifa keshda yo‘q, SSR | menyu ochilganda/tugmaga kursor kelganda boshqa tillar oldindan yuklanadi (Speculation Rules, `LangSwitcher.vue: warm`) |
+| Tashqi sayt (lex.uz, hemis, student) boshqa tilda ochiladi | tashqi sayt o‘z tilini tanlaydi | `app/utils/externalLang.ts` (`PREFIX_SITES`) — havola joriy tilga moslanadi; yangi sayt manzilda til qabul qilsa ro‘yxatga qo‘shing. Tilni faqat brauzer tilidan oladigan saytlarni (masalan, philmatt.uzswlu.uz) bizdan tuzatib bo‘lmaydi — ularning adminlari sukut tilni `uz` qilishi kerak |
+
 ## Admin panel
 
 | Belgi | Sabab | Yechim |
@@ -69,6 +77,7 @@ Keshni tozalash: `docker compose exec backend python manage.py shell -c "from dj
 | Ma’lumot eskirgan | kechasi sinxron ishlamagan | Boshqaruv paneli (HEMIS kartasi); `docker compose logs nightly`; `sync_hemis --force` |
 | `sync_hemis` xato beradi | URL/token noto‘g‘ri yoki HEMIS ishlamayapti | `HEMIS_API_URL`, `HEMIS_API_TOKEN`; sayt eski nusxadan ishlashda davom etadi |
 | Fakultet/kafedra ro‘yxati bo‘sh | `HEMIS_FACULTY_TYPES`/`HEMIS_CHAIR_TYPES` mos emas | HEMIS tashkilot turi kodlarini tekshiring |
+| Fakultet dekanati bo‘sh | HEMIS ma’lumoti hali sinxronlanmagan | navbatdagi sinxronlashdan keyin o‘zi to‘ladi (`sync_hemis --force`) |
 | `nightly` ishlamayapti | konteyner yiqilgan | `docker compose up -d nightly`; `run_nightly` buyrug‘ini qo‘lda ishga tushiring |
 
 ## Zaxira
@@ -88,6 +97,7 @@ Batafsil: [07-zaxira](07-zaxira.md).
 |---|---|
 | `test_docs` yiqildi: «reference.md eskirgan» | `cd backend && python manage.py build_docs` va natijani commit qiling |
 | `test_docs`: «havola/yo‘l topilmadi» | hujjatdagi fayl/anchor nomini to‘g‘rilang |
+| `test_docs`: «tarjima yo‘q» | har `docs/NN-*.md` qo‘llanmaning `docs/ru/` va `docs/en/` da nusxasi bo‘lishi kerak |
 | PostgreSQL testlari ulanmayapti | `TEST_DATABASE_URL=postgres://…` ni tekshiring ([06-testlar](06-testlar.md)) |
 | `/panel/stats` testi SQLite'da o‘tkazib yuborilgan | normal: bu faqat PostgreSQL'da |
 

@@ -855,7 +855,20 @@
     "leadership": "领导",
     "newsTitle": "学院新闻",
     "contact": "联系方式",
-    "map": "在地图上查看"
+    "map": "在地图上查看",
+    "deaneryPage": {
+      "open": "院办页面",
+      "lead": "{name}院办：院长、副院长及院办工作人员。名单自动取自 HEMIS 系统。",
+      "deputies": "副院长",
+      "staff": "院办工作人员",
+      "dean": "院长",
+      "source": "数据来自 HEMIS 系统",
+      "profile": "查看简介",
+      "vacant": "HEMIS 中的信息正在更新",
+      "empty": "院办人员名单取自 HEMIS 系统，同步后将显示在此处。",
+      "back": "返回学院页面",
+      "workHours": "工作时间"
+    }
   },
   "admissionPage": {
     "eyebrow": "招生委员会",

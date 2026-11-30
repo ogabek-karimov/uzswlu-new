@@ -67,6 +67,27 @@ def _photos(person: dict, profile: StaffProfile | None) -> tuple[str | None, str
     return (own or hemis), (hemis if own else None)
 
 
+def people_with_profiles(people: list[dict], hours: str = '') -> list[dict]:
+    """Dekanat kabi HEMIS ro'yxatlari xodim profiliga (`StaffProfile`, `hemis_id` = `staffId`) bog'lanadi: saytda yashirilgan
+    xodim chiqmaydi (uning sahifasi 404), xodim/admin yuklagan o'z rasmi HEMIS rasmidan ustun."""
+    ids = [str(person['staffId']) for person in people if person.get('staffId')]
+    profiles = {x.hemis_id: x for x in StaffProfile.objects.select_related('own_photo').filter(hemis_id__in=ids)} if ids else {}
+    out = []
+    for person in people:
+        prof = profiles.get(str(person.get('staffId') or ''))
+        if prof and prof.hidden:
+            continue
+        own = img(prof.own_photo, 'card') if prof and prof.own_photo_id else None
+        mine = {c.get('type'): c.get('value') for c in (prof.contacts if prof else []) if c.get('value')}
+        out.append({**person, 'photo': own or person.get('photo'),
+                    # HEMIS e-pochta/ish vaqtini bermaydi: e-pochta va ichki telefon — xodim kabinetidan (shaxsiy «mobile» hech qachon),
+                    # ish vaqti — fakultet sozlamasidan (admin → Fakultetlar → «Dekanat ish vaqti»)
+                    'email': person.get('email') or mine.get('email') or None,
+                    'phone': person.get('phone') or mine.get('phone') or None,
+                    'hours': person.get('hours') or hours or None})
+    return out
+
+
 def staff_summary(person: dict, profile: StaffProfile | None) -> dict:
     photo, fallback = _photos(person, profile)
     return {

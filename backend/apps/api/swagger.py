@@ -3,7 +3,8 @@
 Ko'rinishlar serializer'siz yozilgan, shuning uchun drf-spectacular o'zi faqat umumiy obyekt ko'rsata oladi.
 Shartnoma esa har endpoint uchun parametr, javob shakli va misollarni allaqachon aniq beradi — postprocessing
 hook shularni `/api` prefiksi bilan hujjatga qo'shadi, `/api/site/*` (Payload mos) uchun shu shakllarni qayta ishlatadi.
-Frontend shartnomani o'zgartirsa Swagger o'zi yangilanadi (Docker'da `frontend/docs` o'qiladigan qilib ulangan).
+Frontend shartnomani o'zgartirsa lokal Swagger o'zi yangilanadi (Docker'da `frontend/docs` ulangan); serverdagi image uchun
+`build_docs` shartnomani `contract/openapi.yaml` ga ko'chiradi, test esa nusxa eskirsa yiqiladi (`tests/core/test_docs.py`).
 """
 import copy
 import re
@@ -39,6 +40,14 @@ def _contract_file() -> Path | None:
         if p.is_file():
             return p
     return None
+
+
+def _project_version() -> str | None:
+    """Loyiha versiyasi (admin panel pastidagi «Versiya X.Y.Z»): build_docs uni `contract/VERSION` ga yozadi."""
+    try:
+        return (Path(__file__).parent / 'contract' / 'VERSION').read_text(encoding='utf-8').strip() or None
+    except OSError:
+        return None
 
 
 def _norm(path: str) -> str:
@@ -110,7 +119,7 @@ def merge_contract(result, generator, request, public):
         schemas['Post'].setdefault('properties', {}).update({k: v for k, v in POST_EXTRA.items() if k not in schemas['Post']['properties']})
     schemas.setdefault('PostTranslation', POST_TRANSLATION)
 
-    result['servers'] = [{'url': settings.PUBLIC_SERVER_URL, 'description': 'Shu backend'}]
+    result['servers'] = [{'url': settings.SWAGGER_SERVER_URL, 'description': 'Production (SWAGGER_SERVER_URL)'}]
     result['security'] = contract.get('security', [])
     return result
 
@@ -219,7 +228,7 @@ def _roles_line(roles, action: str) -> str:
     if not roles:
         return ''
     r = set(roles)
-    who = 'barcha rollar' if r >= ALL_ROLES else ', '.join(f'`{x}`' for x in sorted(r))
+    who = 'barcha rollar' if r >= _all_slugs() else ', '.join(f'`{x}`' for x in sorted(r))
     return f'**Ruxsat ({ACTION_LABEL[action]}):** {who}'
 
 
@@ -280,10 +289,48 @@ def _op(*, tag, summary, op_id, action, roles, ok, ok_desc, ok_schema, params=()
     return op
 
 
+_PROBE: dict = {'users': None}
+
+
+def _probe_users() -> list:
+    """Bazadagi HAMMA rollar (superadmin yaratganlari ham) uchun sinov foydalanuvchisi — `x-roles` haqiqiy ruxsatdan
+    (`Role.permissions` + ruxsat to'plamlari) hisoblanadi, koddagi qotib qolgan ro'yxatdan emas. Baza tayyor bo'lmasa — tayyor rollar."""
+    if _PROBE['users'] is None:
+        from django.db import DatabaseError
+        from apps.accounts.models import Role, User
+        try:
+            slugs = list(Role.objects.order_by('slug').values_list('slug', flat=True))
+        except DatabaseError:
+            slugs = []
+        _PROBE['users'] = [User(username=f'probe_{r}', role=r, status='active') for r in (slugs or sorted(ALL_ROLES))]
+    return _PROBE['users']
+
+
+def _all_slugs() -> set:
+    return {u.role for u in _probe_users()}
+
+
 def _probe(coll, action: str) -> set:
-    """Ommaviy amal yozuvsiz (`obj=None`) tekshiriladi — haqiqiy `can()` har rol uchun chaqiriladi (qo'lda ro'yxat emas)."""
-    from apps.accounts.models import User
-    return {r for r in ALL_ROLES if coll.can(User(username=f'probe_{r}', role=r, status='active'), action)}
+    """Amal yozuvsiz (`obj=None`) tekshiriladi — haqiqiy `can()` bazadagi har rol uchun chaqiriladi (qo'lda ro'yxat emas)."""
+    return {u.role for u in _probe_users() if coll.can(u, action)}
+
+
+def role_catalog() -> list[dict]:
+    """Swagger «Rollar» bo'limi uchun: bazadagi rollar va ularning joriy ruxsatlari (bo'lim × amallar). Har so'rovda yangi."""
+    from django.db import DatabaseError
+    from apps.accounts import roles as rl
+    from apps.accounts.models import Role
+    try:
+        items = list(Role.objects.prefetch_related('permission_sets'))
+    except DatabaseError:
+        return []
+    out = []
+    for r in items:
+        perms = rl.normalize(rl.permissions_of_role(r))  # admin panel «Rollar» sahifasidagi tartibda (Boshqaruv paneli ham)
+        out.append({'slug': r.slug, 'name': r.name, 'description': r.description, 'system': r.system, 'scoped': r.scoped,
+                    'editAll': r.system or r.edit_all,
+                    'sections': [{'key': k, 'label': label, 'actions': perms[k]} for k, (label, _) in rl.SECTIONS.items() if perms.get(k)]})
+    return out
 
 
 def _body(schema_name: str) -> dict:
@@ -305,6 +352,7 @@ BULK = {'type': 'object', 'properties': {
 
 def _expand_admin(paths: dict, schemas: dict) -> None:
     """Umumiy `/api/cms/{slug}` o'rniga har bir kolleksiya uchun alohida, o'z ruxsatlari va sxemalari bilan amallar."""
+    _PROBE['users'] = None  # har generatsiyada bazadagi joriy rollar
     from apps.panel.collections import REGISTRY
     from apps.panel.globals_ import GLOBALS
     from . import swagger_fields as sf
@@ -328,7 +376,7 @@ def _expand_admin(paths: dict, schemas: dict) -> None:
         base = f'/api/cms/{slug}'
         trash = slug == 'posts'
         lst, doc = {}, {}
-        R = lambda a: acc.get(a, ())
+        R = lambda a, _c=coll: _probe(_c, a)  # bazadagi rollarning haqiqiy ruxsati
         if 'read' in acc:
             r = rules.get('read', '')
             lst['get'] = _op(tag=tag, summary=f'{label}: ro‘yxat', op_id=f'cms_{slug}_list', action='read', roles=R('read'), rules=r,
@@ -385,17 +433,17 @@ def _expand_admin(paths: dict, schemas: dict) -> None:
     for slug, g in GLOBALS.items():
         label, tag, acc = LABELS[slug], ADMIN_TAG[slug], g.access
         base = f'/api/cms/globals/{slug}'
-        read_roles = acc.get('read') or ALL_ROLES
+        read_roles = {u.role for u in _probe_users() if g.can(u, 'read')} if acc.get('read') else _all_slugs()
         item = {'get': _op(tag=tag, summary=f'{label}: o‘qish', op_id=f'cms_global_{slug}_get', action='read', roles=read_roles,
                            ok='200', ok_desc='Joriy qiymat', ok_schema={'type': 'object'}, params=_p('depth'),
                            note='' if acc.get('read') else '**Ochiq:** token shart emas (ommaviy sayt ma’lumoti; admin paneldagi «Texnik yordam» tugmasi uchun).'),
-                'post': _op(tag=tag, summary=f'{label}: saqlash', op_id=f'cms_global_{slug}_save', action='update', roles=acc.get('update', ()),
+                'post': _op(tag=tag, summary=f'{label}: saqlash', op_id=f'cms_global_{slug}_save', action='update', roles={u.role for u in _probe_users() if g.can(u, 'update')},
                             ok='200', ok_desc='Saqlandi', ok_schema={'type': 'object', 'properties': {'result': {'type': 'object'}, 'message': {'type': 'string'}}},
                             body={'required': True, 'content': {'application/json': {'schema': {'type': 'object'}}}},
                             extra={'400': _err('Tekshiruvdan o‘tmadi')})}
         if not acc.get('read'):
             item['get']['security'] = [{}, *copy.deepcopy(PANEL_SECURITY)]  # tokensiz ham mumkin
-            item['get']['x-roles'] = sorted(ALL_ROLES)
+            item['get']['x-roles'] = sorted(_all_slugs())
             item['get']['x-anonymous'] = True
         paths[base] = item
         if g.versions:
@@ -459,6 +507,9 @@ def filter_by_role(schema: dict, role: str) -> dict:
 def finalize(result, generator, request, public):
     """Swagger'ni tartibga solish: tuzilma, teglar, avtorizatsiya sxemalari, ruxsatlar."""
     result['info']['description'] = INFO_DESCRIPTION.strip()
+    version = _project_version()
+    if version:
+        result['info']['version'] = version
     comps = result.setdefault('components', {})
     comps.setdefault('schemas', {})['ApiError'] = ERROR_SCHEMA
     schemes = comps.setdefault('securitySchemes', {})

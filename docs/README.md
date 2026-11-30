@@ -1,6 +1,6 @@
 # ÖzDJTU loyihasi — qo‘llanma
 
-Bu — loyiha bo‘yicha **yagona kirish nuqtasi**: «nimani qayerdan topaman», «nima bilan ishga tushiraman / tekshiraman / boshqaraman». Qidirish uchun [index.html](index.html) ni brauzerda oching (`/` tugmasi — qidiruv).
+Bu — loyiha bo‘yicha **yagona kirish nuqtasi**: «nimani qayerdan topaman», «nima bilan ishga tushiraman / tekshiraman / boshqaraman». Qidirish uchun [index.html](index.html) ni brauzerda oching (`/` yoki `Ctrl+K` — qidiruv; `o‘`/`o'`/`ö`, `ch`/`ç` kabi yozuvlar bir xil hisoblanadi, xato yozilgan so‘z tuzatiladi, ↑ ↓ va Enter bilan natijaga o‘tiladi, havola `?q=so‘z` bilan ulashiladi; til — UZ / RU / EN tugmalari).
 
 > Loyiha uchta qismdan iborat: **sayt** (`frontend/`, Nuxt), **admin panel** (`admin/`, Vue) va **backend** (`backend/`, Django + DRF + PostgreSQL). Hammasi Docker Compose bilan bitta buyruqda ishga tushadi.
 
@@ -9,7 +9,7 @@ Bu — loyiha bo‘yicha **yagona kirish nuqtasi**: «nimani qayerdan topaman»,
 | Sayt (4 til: uz, ru, en, zh) | http://localhost:3000 | `frontend/` |
 | Admin panel | http://localhost:5173 (kirish: `/kirish`) | `admin/` |
 | Backend API | http://localhost:8000/api/ | `backend/` |
-| Swagger (API hujjati) | http://localhost:8000/api/docs/ | `backend/apps/api/swagger.py` |
+| Swagger (API hujjati) | http://localhost:8000/api/docs/ (production: https://api.uzswlu.uz/api/docs/) | `backend/apps/api/swagger.py` |
 | PostgreSQL | `localhost:5433` | Docker volume `pgdata` |
 
 ## Tez topish: «men … qilmoqchiman»
@@ -116,6 +116,6 @@ Eski, chuqur hujjatlar: [`backend/README.md`](../backend/README.md) (HEMIS, xavf
 ## Bu hujjat qanday yangilanadi
 
 - **Har o‘zgarishdan keyin** [13-yangiliklar](13-yangiliklar.md) ga yozuv qo‘shiladi (qoida: ildizdagi `CLAUDE.md`).
-- `docs/*.md` — qo‘lda yoziladi. Yangi qo‘llanma qo‘shsangiz: `NN-nom.md` (raqam tartibni belgilaydi) va yuqoridagi xaritaga qo‘shing.
+- `docs/*.md` — qo‘lda yoziladi (asosiy til — o‘zbek); tarjimalar `docs/ru/` va `docs/en/` da xuddi shu nomlar bilan. Yangi qo‘llanma: `NN-nom.md` (raqam tartibni belgilaydi) — uchala papkada va yuqoridagi xaritada. `13-yangiliklar` va `reference` faqat o‘zbekcha.
 - `docs/reference.md` va `docs/index.html` — **avtomatik**: `cd backend && python manage.py build_docs`.
-- Hujjat eskirmasligi testlar bilan kafolatlanadi (`backend/tests/core/test_docs.py`): havolalar, `manage.py` buyruqlari va `backend/…` yo‘llari mavjudligi, `reference.md` kodga mosligi tekshiriladi. Kodni o‘zgartirib, `build_docs` ni ishga tushirishni unutsangiz — CI yiqiladi.
+- Hujjat eskirmasligi testlar bilan kafolatlanadi (`backend/tests/core/test_docs.py`): havolalar, `manage.py` buyruqlari va `backend/…` yo‘llari mavjudligi, `reference.md` kodga mosligi va har qo‘llanmaning tarjimasi borligi tekshiriladi. Kodni o‘zgartirib, `build_docs` ni ishga tushirishni unutsangiz — CI yiqiladi.

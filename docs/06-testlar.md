@@ -9,7 +9,7 @@
 | Faqat backend | `cd backend && python manage.py test --parallel` (≈ 30 s) |
 | Backend, tez | `python manage.py test --parallel --exclude-tag=slow` (≈ 7 s) |
 | Bitta paket / fayl / test | `python manage.py test tests.security` · `tests.security.test_files` · `tests.security.test_files.PdfTests.test_active_content_rejected` |
-| Frontend (hammasi) | `cd frontend && npm test` = `test:last-good` (backend o‘chganda eski javob, media keshi) + `test:seo` (sitemap, robots, havolalar) + `test:pages` (har sahifada `useSeo`, `<img alt>`, 4 tilda kalitlar teng) |
+| Frontend (hammasi) | `cd frontend && npm test` = `test:last-good` (backend o‘chganda eski javob, media keshi) + `test:seo` (sitemap, robots, havolalar) + `test:pages` (har sahifada `useSeo`, `<img alt>`, 4 tilda kalitlar teng) + `test:external-lang` (tashqi saytlar tili) |
 | Admin (API qatlami + manba qoidalari) | `cd admin && npm test` (timeout, 401, HTML xato; `console.log`/`any` yo‘q, marshrutlar, ≤ 500 qator) |
 | Admin (tur tekshiruvi + build) | `cd admin && npm run typecheck` · `npm run build` |
 
@@ -44,7 +44,7 @@ Har fayl nimani tekshirishi va nechta test borligi — avtomatik jadval: [refere
 | `backend/tests/security/` | xavfsizlik: rol matritsasi, IDOR, JWT, 2FA, fayllar, hujum simulyatsiyasi, kesh bosimi |
 | `backend/tests/hemis/` | HEMIS yuklama nazorati (jadval, pauza, circuit breaker, qulf) |
 | `backend/tests/core/` | zaxira/tiklash/saqlash siyosati, **hujjat** (`test_docs.py`) |
-| `frontend/scripts/test-*.mts` | «oxirgi yaxshi javob» va media keshi (Node, ramkasiz) |
+| `frontend/scripts/test-*.mts` | «oxirgi yaxshi javob», media keshi, SEO, sahifalar, tashqi havolalar (Node, ramkasiz) |
 
 `slow` tegli testlar (>2 s yoki juda ko‘p so‘rov): `--exclude-tag=slow` bilan o‘tkazib yuboriladi.
 

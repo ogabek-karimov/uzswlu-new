@@ -46,6 +46,7 @@ Hammasini birga: `cd backend && python manage.py test tests.security` (≈10 s).
 | `TRUSTED_ORIGINS` | faqat admin panel va sayt domenlari (**localhost'siz**) | cookie bilan so‘rov yuboradigan manzillar (`W007`) |
 | `NUM_PROXIES` | nginx ortida `1`, Cloudflare + nginx ortida `2` | aks holda hamma foydalanuvchi bitta IP ko‘rinadi, cheklov ishlamaydi (`W005`) |
 | `API_DOCS_PUBLIC` | `false` | Swagger faqat admin panelga kirganlarga (`W006`) |
+| `SWAGGER_SERVER_URL` | `https://api.uzswlu.uz` (sukut) | Swagger'dagi «Try it out» doim production API'ga boradi |
 | `SUPERADMIN_PASSWORD` | ≥ 12 belgi, oddiy emas | aks holda superadmin yaratilmaydi |
 | `REQUIRE_2FA_ROLES` | `superadmin,editor` | majburiy ikki bosqichli tasdiq |
 | `REDIS_URL` | bir nechta jarayon/server bo‘lsa majburiy | bloklash va cheklov hisobi umumiy bo‘lishi uchun |

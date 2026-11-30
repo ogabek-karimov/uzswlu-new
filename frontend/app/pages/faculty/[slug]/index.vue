@@ -5,6 +5,7 @@ import type { FacultyDetail } from '#shared/types/api'
 const { t, locale } = useI18n()
 const route = useRoute()
 const localePath = useLocalePath()
+const NuxtLink = resolveComponent('NuxtLink')
 
 const slug = computed(() => String(route.params.slug ?? ''))
 const { data: faculty, error } = await useFetch<FacultyDetail>(() => `/api/faculties/${slug.value}`, { query: { lang: locale } })
@@ -12,7 +13,7 @@ if (error.value || !faculty.value) {
   throw createError({ statusCode: error.value?.statusCode ?? 404, statusMessage: 'Faculty not found', fatal: true })
 }
 
-const sections = ['about', 'programs', 'departments', 'deanery'] as const
+const sections = ['about', 'deanery', 'programs', 'departments'] as const
 const active = ref<(typeof sections)[number]>('about')
 
 // Bo'lim ko'rinishga kelganda tab ham almashadi
@@ -42,7 +43,7 @@ useSeo({ title: () => faculty.value?.name ?? '', description: () => faculty.valu
         <div class="relative overflow-hidden rounded-[32px] live-blue p-6 text-white sm:p-12">
           <span class="decor pointer-events-none absolute -right-24 -bottom-40 size-[420px] rounded-full border-[44px] border-white/5" aria-hidden="true" />
           <div class="relative flex flex-wrap items-center gap-6">
-            <img v-if="faculty.logo" :src="faculty.logo" :alt="t('faculty.logo', { name: faculty.name })" width="112" height="112" class="size-24 rounded-full bg-white object-cover shadow-[0_0_0_4px_rgba(255,255,255,0.15)] sm:size-28">
+            <img v-if="faculty.logo" :src="faculty.logo" :alt="t('faculty.logo', { name: faculty.name })" width="112" loading="eager" height="112" class="size-24 rounded-full bg-white object-cover shadow-[0_0_0_4px_rgba(255,255,255,0.15)] sm:size-28">
             <div class="min-w-0 flex-1">
               <p class="text-xs font-semibold tracking-[0.2em] text-accent-400 uppercase">{{ t('faculty.label') }} · {{ String(faculty.number).padStart(2, '0') }}</p>
               <h1 class="mt-2.5 font-display text-4xl leading-[1.05] font-semibold sm:text-[52px]">{{ faculty.name }}</h1>
@@ -62,7 +63,7 @@ useSeo({ title: () => faculty.value?.name ?? '', description: () => faculty.valu
           <p class="text-xs font-semibold tracking-[0.2em] text-brand-700 uppercase">{{ faculty.dean.role }}</p>
           <div class="mt-5 flex items-center gap-4">
             <span class="grid size-[88px] shrink-0 place-items-center overflow-hidden rounded-full bg-brand-100 text-brand-700">
-              <img v-if="faculty.dean.photo" :src="faculty.dean.photo" :alt="faculty.dean.name" class="size-full object-cover">
+              <img v-if="faculty.dean.photo" :src="faculty.dean.photo" :alt="faculty.dean.name" loading="eager" class="size-full object-cover">
               <Icon v-else name="lucide:user-round" class="size-9" />
             </span>
             <div class="min-w-0">
@@ -91,6 +92,30 @@ useSeo({ title: () => faculty.value?.name ?? '', description: () => faculty.valu
         </li>
       </ul>
     </nav>
+
+    <!-- Dekanat (ma'lumot HEMIS'dan): dekan va o'rinbosarlari — yuqorida; to'liq tarkib — «Dekanat» ichki sahifasida -->
+    <section id="deanery" class="mx-auto max-w-7xl scroll-mt-40 px-4 pt-14 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <SectionHeading :eyebrow="t('faculty.leadership')" :title="t('faculty.tabs.deanery')" />
+        <NuxtLink :to="localePath(`/faculty/${faculty.slug}/dekanat`)" class="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white px-5 text-sm font-semibold text-ink transition-colors hover:border-accent-500">
+          {{ t('faculty.deaneryPage.open') }}
+          <Icon name="lucide:arrow-right" class="size-4" />
+        </NuxtLink>
+      </div>
+      <ul v-if="faculty.deanery.length" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <li v-for="(s, i) in faculty.deanery.slice(0, 4)" :key="s.staffId ?? i">
+          <component :is="s.staffId ? NuxtLink : 'div'" :to="s.staffId ? localePath(`/teacher/${s.staffId}`) : undefined" class="group flex h-full flex-col items-center rounded-3xl border border-line bg-white p-6 text-center transition-colors" :class="s.staffId && 'hover:border-accent-500'">
+            <span class="grid size-[104px] place-items-center overflow-hidden rounded-full bg-brand-100 text-brand-700">
+              <img v-if="s.photo" :src="s.photo" :alt="s.name" loading="lazy" decoding="async" class="size-full object-cover">
+              <Icon v-else name="lucide:user-round" class="size-10" />
+            </span>
+            <p class="mt-[18px] text-[17px] font-semibold group-hover:text-brand-700">{{ s.name }}</p>
+            <p class="mt-1 text-sm text-muted">{{ s.role }}</p>
+          </component>
+        </li>
+      </ul>
+      <p v-else class="mt-6 rounded-3xl border border-dashed border-line bg-white p-6 text-sm text-muted">{{ t('faculty.deaneryPage.empty') }}</p>
+    </section>
 
     <!-- Ta'lim yo'nalishlari -->
     <section id="programs" class="mx-auto max-w-7xl scroll-mt-40 px-4 pt-20 sm:px-6 lg:px-8">
@@ -130,21 +155,6 @@ useSeo({ title: () => faculty.value?.name ?? '', description: () => faculty.valu
             </span>
             <Icon name="lucide:arrow-right" class="mt-1 size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
           </NuxtLink>
-        </li>
-      </ul>
-    </section>
-
-    <!-- Dekanat -->
-    <section id="deanery" class="mx-auto max-w-7xl scroll-mt-40 px-4 pt-20 sm:px-6 lg:px-8">
-      <SectionHeading :eyebrow="t('faculty.leadership')" :title="t('faculty.tabs.deanery')" />
-      <ul class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <li v-for="(s, i) in faculty.deanery" :key="i" class="rounded-3xl border border-line bg-white p-6 text-center">
-          <span class="mx-auto grid size-[104px] place-items-center overflow-hidden rounded-full bg-brand-100 text-brand-700">
-            <img v-if="s.photo" :src="s.photo" :alt="s.name" loading="lazy" decoding="async" class="size-full object-cover">
-            <Icon v-else name="lucide:user-round" class="size-10" />
-          </span>
-          <p class="mt-[18px] text-[17px] font-semibold">{{ s.name }}</p>
-          <p class="mt-1 text-sm text-muted">{{ s.role }}</p>
         </li>
       </ul>
     </section>

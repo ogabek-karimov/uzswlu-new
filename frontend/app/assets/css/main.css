@@ -959,37 +959,40 @@ html[data-scheme] [data-speaking] {
 }
 .hero-btn:hover { background: #fff; color: var(--color-brand-900); border-color: #fff; }
 
-/* ── «Tirik ko'k» — ichki sahifalardagi to'q navy bloklar o'rniga (2026-11-29) ──
-   .live-blue — to'liq ko'k karta: ko'k tuslari sekin oqadi (12 s), burchakda yorug' dog' suzadi, hover'da shisha nuri o'tadi,
-   havola bo'lsa 3 px ko'tariladi. .live-btn — ko'k gradient tugma (hover'da siljiydi). .live-active — tanlangan filtr / sahifa.
+/* ── «Tirik yashil» + o'zbek girih naqshi — ichki sahifalardagi katta bloklar (2026-11-30, avval «tirik ko'k») ──
+   .live-blue — to'liq yashil karta: yashil tuslar sekin oqadi (12 s); o'ng tomonda girih (sakkiz qirrali yulduz) naqshi
+   matn tomonga so'nadi va sekin siljiydi, burchakda yorug' dog'; hover'da shisha nuri o'tadi, havola bo'lsa 3 px ko'tariladi.
+   .live-btn — yashil gradient tugma. .live-active — tanlangan filtr / sahifa. Sinf nomlari o'zgarmagan (17 ta fayl).
    components qatlamida — Tailwind utilitalari (absolute, rounded…) ustun turadi. */
 @layer components {
   .live-blue {
-    --live-a: #1258c8;
-    --live-b: #1e74dc;
-    --live-c: #138bc4;
+    --live-a: #04342c;
+    --live-b: #0b5a43;
+    --live-c: #0f6e56;
     position: relative;
     isolation: isolate;
     overflow: hidden;
     color: #fff;
-    background-color: var(--live-a);
+    background-color: var(--live-b);
     background-image: linear-gradient(120deg, var(--live-a), var(--live-b), var(--live-c), var(--live-a));
     background-size: 300% 300%;
     animation: live-flow 12s ease-in-out infinite;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
   }
+  /* Girih naqshi (o'ng tomonda, chapga so'nadi) + yuqori o'ng burchakdagi yorug' dog' */
   .live-blue::before {
     content: '';
     position: absolute;
     z-index: -1;
-    top: -35%;
-    right: -12%;
-    width: min(60%, 340px);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 70%);
+    inset: 0 0 0 30%;
     pointer-events: none;
-    animation: live-float 9s ease-in-out infinite;
+    background:
+      radial-gradient(circle at 92% 0%, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 45%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' fill='none' stroke='%23fff' stroke-width='1'%3E%3Cpath d='M22 3l4.5 14.5L41 22l-14.5 4.5L22 41l-4.5-14.5L3 22l14.5-4.5z'/%3E%3Cpath d='M22 7.9L36.1 22 22 36.1 7.9 22z'/%3E%3Ccircle cx='22' cy='22' r='4'/%3E%3Cpath d='M0 0l9 9M44 0l-9 9M0 44l9-9M44 44l-9-9'/%3E%3C/svg%3E") 0 0 / 44px 44px repeat;
+    opacity: 0.9;
+    -webkit-mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.22) 55%, rgb(0 0 0 / 0.28));
+    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.22) 55%, rgb(0 0 0 / 0.28));
+    animation: girih-drift 40s linear infinite;
   }
   .live-blue:not(.shine)::after {
     content: '';
@@ -997,36 +1000,37 @@ html[data-scheme] [data-speaking] {
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.22) 50%, transparent 65%);
+    background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.18) 50%, transparent 65%);
     transform: translateX(-120%);
     transition: transform 0.9s ease;
   }
   .live-blue:hover::after { transform: translateX(120%); }
-  a.live-blue:hover { transform: translateY(-3px); box-shadow: 0 22px 44px -24px rgb(18 88 200 / 0.65); }
+  a.live-blue:hover { transform: translateY(-3px); box-shadow: 0 22px 44px -24px rgb(11 90 67 / 0.65); }
 
   .live-btn {
     color: #fff;
-    background-color: #1258c8;
-    background-image: linear-gradient(120deg, #1258c8, #1e74dc, #138bc4);
+    background-color: #0b5a43;
+    background-image: linear-gradient(120deg, #04342c, #0b5a43, #0f6e56);
     background-size: 200% 200%;
     background-position: 0% 50%;
     transition: background-position 0.5s ease, transform 0.2s ease, box-shadow 0.2s ease;
   }
-  .live-btn:hover { background-position: 100% 50%; transform: translateY(-2px); box-shadow: 0 12px 26px -14px rgb(18 88 200 / 0.7); }
+  .live-btn:hover { background-position: 100% 50%; transform: translateY(-2px); box-shadow: 0 12px 26px -14px rgb(11 90 67 / 0.7); }
   .live-btn:hover > .iconify, .live-btn:hover > svg { animation: live-drop 0.6s ease; }
 
   .live-active {
     color: #fff;
     border-color: transparent;
-    background-color: #1258c8;
-    background-image: linear-gradient(120deg, #1258c8, #1e74dc, #138bc4);
-    box-shadow: 0 10px 22px -14px rgb(18 88 200 / 0.75);
+    background-color: #0b5a43;
+    background-image: linear-gradient(120deg, #04342c, #0b5a43, #0f6e56);
+    box-shadow: 0 10px 22px -14px rgb(11 90 67 / 0.75);
   }
 }
-/* Ko'k fonda yorliqlar: yorqin mint o'rniga yumshoqroq (o'qilishi uchun); qatlamsiz — utilitadan ustun */
+/* Yashil fonda yorliqlar: yorqin mint o'rniga yumshoqroq (o'qilishi uchun); qatlamsiz — utilitadan ustun */
 .live-blue .text-accent-400 { color: #c4fbe8; }
 @keyframes live-flow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 @keyframes live-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-28px, 22px); } }
+@keyframes girih-drift { to { background-position: 0 0, 88px 44px; } }
 @keyframes live-drop { 50% { transform: translateY(3px); } }
 @media (prefers-reduced-motion: reduce) {
   .live-blue, .live-blue::before { animation: none; }

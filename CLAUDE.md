@@ -8,7 +8,7 @@ Foydalanuvchi bilan **o‘zbekcha** gaplashing.
 
 ## Har o‘zgarishdan keyin (majburiy)
 1. **`docs/13-yangiliklar.md` ga yozuv qo‘shing** (bugungi sana ostida, toifa + qisqa matn + commit). Yangi kun bo‘lsa — yangi `## YYYY-MM-DD` sarlavha tepaga.
-2. Qo‘llanma bo‘limi o‘zgargan bo‘lsa (`docs/01…12`) — uni ham yangilang; kodga bog‘liq qismlar uchun: `cd backend && python manage.py build_docs`.
+2. Qo‘llanma bo‘limi o‘zgargan bo‘lsa (`docs/01…12`, `README`) — uni ham, **tarjimalarini ham** (`docs/ru/`, `docs/en/` — xuddi shu nomli fayl) yangilang. **Har push oldidan** (versiya o‘zgargach ham): `cd backend && python manage.py build_docs` — qo‘llanma, `reference.md` va **Swagger** (shartnoma nusxasi `backend/apps/api/contract/openapi.yaml` va versiya `contract/VERSION`) yangilanadi. API o‘zgarsa avval `frontend/docs/openapi.yaml` ni tahrirlang.
 3. Testlar: `cd backend && python manage.py test`; frontend/admin: `npm test`.
 4. Commit → `git push origin HEAD:azik` → `git ls-remote origin azik` bilan push borligini tekshiring → CI natijasini kuzating (`gh run list --branch azik`).
 5. Foydalanuvchiga hisobotda: nima o‘zgardi, push qilindimi (commit raqami), CI holati.

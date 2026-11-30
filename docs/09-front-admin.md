@@ -38,10 +38,13 @@ Marshrutlar va server endpointlari to‘liq ro‘yxati: [reference → Frontend]
 | `sitemap.xml`, `robots.txt` | `server/routes/` + `shared/utils/seo.ts`; yangi sahifa turi qo‘shilsa `sitemap.xml.ts` dagi `FIXED` yoki menyuga qo‘shing |
 | Menyu | `app/utils/navigation.ts` va backend `site` menyusi |
 | Interfeys matni (4 til) | `i18n/locales/{uz,ru,en,zh}.json` — **to‘rttasiga ham** qo‘shing |
+| Til almashtirish | `app/components/LangSwitcher.vue` (to‘liq sahifa yuklash + boshqa tillarni oldindan yuklash), `app/plugins/locale-guard.client.ts` (til = manzil prefiksi) |
+| Tashqi saytlar tili | `app/utils/externalLang.ts`, `app/plugins/external-lang.client.ts` — lex.uz, hemis, student, studyin havolalari joriy tilni oladi |
 | Bosh sahifa bloklari | `app/components/home/` |
 | Backend'dan ma’lumot oladigan endpoint | `server/api/<nom>.get.ts` → `server/utils/backend.ts` |
 | Ma’lumot turlari | `shared/types/api.ts` (va `frontend/docs/openapi.yaml` — ikkalasi bir xil bo‘lsin) |
 | Xodim kabineti | `app/components/cabinet/`, `server/api/me/` |
+| Fakultet sahifasi va dekanat | `app/pages/faculty/[slug]/index.vue`, `app/pages/faculty/[slug]/dekanat.vue` (HEMIS ma’lumoti) |
 
 ### Backend o‘chganda nima bo‘ladi
 
@@ -49,7 +52,7 @@ Marshrutlar va server endpointlari to‘liq ro‘yxati: [reference → Frontend]
 
 ### API shartnomasi o‘zgarsa
 
-`frontend/docs/openapi.yaml` — frontend va backend uchun **yagona shartnoma**. O‘zgartirsangiz: `shared/types/api.ts` ni moslang, backend nusxasini yangilang (`cp frontend/docs/openapi.yaml backend/apps/api/contract/openapi.yaml`) va `python manage.py test tests.api` ni ishga tushiring ([05-swagger](05-swagger.md)).
+`frontend/docs/openapi.yaml` — frontend va backend uchun **yagona shartnoma**. O‘zgartirsangiz: `shared/types/api.ts` ni moslang, backend nusxasini yangilang (`cd backend && python manage.py build_docs`) va `python manage.py test tests.api` ni ishga tushiring ([05-swagger](05-swagger.md)).
 
 ## Admin panel — `admin/` (Vue 3 + Vite)
 

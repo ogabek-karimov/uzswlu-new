@@ -855,7 +855,20 @@
     "leadership": "Leadership",
     "newsTitle": "Faculty news",
     "contact": "Contact",
-    "map": "View on map"
+    "map": "View on map",
+    "deaneryPage": {
+      "open": "Dean’s office page",
+      "lead": "Dean’s office of the {name}: the dean, deputy deans and office staff. The list is taken automatically from HEMIS.",
+      "deputies": "Deputy deans",
+      "staff": "Dean’s office staff",
+      "dean": "Dean",
+      "source": "Data from HEMIS",
+      "profile": "View profile",
+      "vacant": "Being updated in HEMIS",
+      "empty": "The dean’s office staff is taken from HEMIS and will appear here after synchronisation.",
+      "back": "Back to the faculty",
+      "workHours": "Working hours"
+    }
   },
   "admissionPage": {
     "eyebrow": "Admissions Committee",

@@ -94,7 +94,6 @@ SWAGGER_THEME=modern (sukut) | classic
   .resp { margin: 12px 0 0; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 11.5px; line-height: 1.5; color: #44506a; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
   .resp::before { content: attr(data-t); display: block; font: 600 10.5px var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
   .note { margin: 14px 2px 0; font-size: 13px; color: var(--muted); } .note b { color: var(--ink); }
-  .can { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; } .can span { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--ink); } .can span.no { color: var(--muted); text-decoration: line-through; }
   .term { position: relative; margin: 10px 0 0; background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 34px 14px 11px; font-size: 12.5px; line-height: 1.55; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
   .copy { position: absolute; top: 6px; right: 6px; font: 500 11px var(--sans); color: #c7cfdd; background: rgba(255,255,255,.08); border: 0; border-radius: 6px; padding: 4px 8px; cursor: pointer; }
   .copy:hover { background: rgba(255,255,255,.16); }
@@ -173,6 +172,27 @@ SWAGGER_THEME=modern (sukut) | classic
   .matrix th, .matrix td { border: 1px solid var(--line); padding: 5px 8px; text-align: center; }
   .matrix th:first-child, .matrix td:first-child { text-align: left; } .matrix thead th { background: var(--soft); }
   .matrix td.full { background: #ecfdf3; } .matrix td.part { background: #fffaeb; } .matrix td.none { color: #b9bec9; }
+  /* Rollar ko'payganda ham sig'adi: ixcham kartalar (avtomatik ustunlar), jadval o'z ichida suriladi */
+  /* Rollar 50+ bo'lsa ham sig'adi: qidiruv, kartalar 2 qatordan oshsa ichida suriladi, jadvalda ko'pi bilan 8 ustun (tanlangan rollar) */
+  .role-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .role-bar input { flex: 1 1 220px; max-width: 320px; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; font: inherit; font-size: 13.5px; background: var(--card); color: var(--ink); }
+  .role-bar .cnt { font-size: 12.5px; color: var(--muted); }
+  .role-bar button { height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font: inherit; font-size: 12.5px; cursor: pointer; color: var(--ink); }
+  .role-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); max-height: 172px; overflow: auto; padding: 2px; }
+  .role-card { min-width: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; background: var(--soft); border: 1px solid transparent; border-radius: 12px; padding: 9px 12px; }
+  .role-card:hover { border-color: var(--line); } .role-card[aria-pressed="true"] { border-color: var(--accent, #2563eb); background: var(--accent-soft); }
+  .role-card .nm { margin: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .role-card .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 5px; }
+  .role-card .meta code { font-size: 11px; }
+  .role-card .ds { margin: 4px 0 0; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Ixcham jadval: o'z balandligi cheklangan (sarlavha qotirilgan), ustunlar tor, to'liq ruxsat — ✓ */
+  #role-matrix .wrap { overflow: auto; max-height: 360px; margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; }
+  #role-matrix .matrix { width: auto; min-width: 100%; margin-top: 0; font-size: 11.5px; line-height: 1.3; white-space: nowrap; border-style: hidden; }
+  #role-matrix .matrix th, #role-matrix .matrix td { padding: 2px 6px; }
+  #role-matrix .matrix thead th { position: sticky; top: 0; z-index: 2; max-width: 84px; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  #role-matrix .matrix td:first-child { position: sticky; left: 0; z-index: 1; background: var(--card); max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+  #role-matrix .matrix thead th:first-child { left: 0; z-index: 3; }
+  #role-matrix .matrix td.full { color: #12805c; font-weight: 700; }
   #role-matrix .lg { font-size: 12.5px; color: var(--muted); margin: 8px 2px 0; }
 </style>
 {% endblock head %}
@@ -187,7 +207,7 @@ SWAGGER_THEME=modern (sukut) | classic
       <div class="stats">
         <div class="stat"><b id="c-ops">0</b><span>amal (endpoint)</span></div>
         <div class="stat"><b data-n="4">0</b><span>til: uz · ru · en · zh</span></div>
-        <div class="stat"><b data-n="5">0</b><span>foydalanuvchi roli</span></div>
+        <div class="stat"><b id="c-roles">—</b><span>foydalanuvchi roli</span></div>
       </div>
       <div class="links"><a href="{{ schema_url|default:'/api/schema/' }}?format=json">OpenAPI 3.1 (JSON)</a><a href="/api/redoc/">ReDoc</a></div>
     </div>
@@ -225,7 +245,7 @@ SWAGGER_THEME=modern (sukut) | classic
       <button type="button" id="lo">Chiqish</button></div>
     <span class="sp"></span>
     <label class="msg" for="rolesel">Sxema (rol bo‘yicha):</label>
-    <select id="rolesel"><option value="">hammasi</option><option>superadmin</option><option>editor</option><option>faculty</option><option>pages</option><option>sdg</option></select>
+    <select id="rolesel"><option value="">hammasi</option></select>
     <a class="msg" id="rolelink" href="#" target="_blank" rel="noopener" style="display:none">JSON ochish</a>
     <span class="msg" id="amsg" role="status"></span>
   </section>
@@ -391,15 +411,10 @@ SWAGGER_THEME=modern (sukut) | classic
     </div>
 
     <div class="panel" id="p-roles">
-      <div class="cards three">
-        <div class="card"><h4>superadmin <span class="pill">to‘liq</span></h4><p class="what">Hamma narsa.</p><div class="can"><span>hamma bo‘lim</span><span>o‘chirish</span><span>foydalanuvchilar</span><span>kirish tarixi</span><span>faollik jurnali</span></div></div>
-        <div class="card"><h4>editor <span class="pill g">kontent</span></h4><p class="what">Hamma postlar va media bilan ishlaydi, qolganini faqat ko‘radi.</p><div class="can"><span>postlar: yaratish/tahrir</span><span>media yuklash</span><span>postlarni o‘chirish</span><span class="no">boshqa bo‘limda o‘chirish</span><span class="no">sahifalar</span></div></div>
-        <div class="card"><h4>faculty <span class="pill g">fakultet</span></h4><p class="what">O‘z yozgan postlari va o‘z fakulteti/kafedrasi ma’lumoti.</p><div class="can"><span>o‘z postlari</span><span>fakultetni tahrirlash</span><span>kafedra va xodim</span><span class="no">sahifalar</span></div></div>
-        <div class="card"><h4>pages <span class="pill g">sahifalar</span></h4><p class="what">Sahifalar, hujjatlar, videolar va tuzilma.</p><div class="can"><span>sahifalar</span><span>hujjatlar</span><span>videolar</span><span>slaydlar</span><span>o‘z postlari</span></div></div>
-        <div class="card"><h4>sdg <span class="pill g">BRM</span></h4><p class="what">17 ta maqsad matni, rasmlari va hisobotlari.</p><div class="can"><span>BRM maqsadlari</span><span>media yuklash</span><span class="no">postlar</span></div></div>
-      </div>
+      <div class="role-bar"><input id="role-q" type="search" placeholder="Rol qidirish: nomi yoki slug…" aria-label="Rol qidirish" autocomplete="off"><span class="cnt" id="role-cnt"></span><button type="button" id="role-clear" hidden>Tanlovni tozalash</button></div>
+      <div class="role-grid" id="role-cards"><p class="note">Rollar yuklanmoqda…</p></div>
       <div id="role-matrix" aria-live="polite"></div>
-      <p class="note">Barcha rollar hamma bo‘limni <b>ko‘ra oladi</b> (kirish tarixi va faollik jurnalidan tashqari — ular faqat superadmin uchun). Har amalning tavsifida shu amalga ruxsat etilgan rollar jadvali bor.</p>
+      <p class="note">Rollar va ularning ruxsatlari <b>bazadan</b> olinadi (admin panel → Rollar, Ruxsatlar kutubxonasi) — superadmin rolni o‘zgartirsa yoki yangisini yaratsa, shu yerda darhol ko‘rinadi. Rolli xodim ochiq sayt ma’lumotlarini ko‘ra oladi (kirish tarixi, faollik jurnali, foydalanuvchilar — faqat superadmin). Har amalning tavsifida shu amalga ruxsat etilgan rollar bor.</p>
     </div>
     <div class="panel" id="p-handbook">
       <p class="note" style="margin-top:0">Loyihaning to‘liq qo‘llanmasi (qidiruv bilan): o‘rnatish, ruxsatlar, xavfsizlik, server, tez-tez uchraydigan muammolar. <a href="/api/docs/handbook/" target="_blank" rel="noopener">Alohida oynada ochish</a></p>
@@ -410,7 +425,7 @@ SWAGGER_THEME=modern (sukut) | classic
 {{ block.super }}
 <script>
   (function () {
-    var host = location.origin;
+    var host = '{{ swagger_server_url }}' || location.origin;   // production API (SWAGGER_SERVER_URL)
     document.querySelectorAll('.guide .term').forEach(function (t) {
       t.innerHTML = t.innerHTML.replace(/__HOST__/g, host);
     });
@@ -524,9 +539,45 @@ SWAGGER_THEME=modern (sukut) | classic
       }
     } catch (e) {}
 
+    // Rol kartalari va tanlov ro'yxati — bazadagi rollardan (`x-role-catalog`)
+    function escH(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function renderRoles(d) {
+      var cat = d['x-role-catalog'] || [], sel = $('rolesel');
+      while (sel.options.length > 1) sel.remove(1);
+      cat.forEach(function (r) { var o = document.createElement('option'); o.value = r.slug; o.textContent = r.name + ' (' + r.slug + ')'; sel.appendChild(o); });
+      if (!cat.length) { $('role-cards').innerHTML = '<p class="note">Rollar topilmadi.</p>'; return; }
+      drawRoles();
+    }
+    // Qidiruv va tanlov: kartani bosish — rol jadvalga ustun bo'lib tushadi (bir nechtasini tanlash mumkin)
+    var RS = { q: '', picked: [] }, MAXCOL = 8;
+    function shownRoles() {
+      var cat = (schema && schema['x-role-catalog']) || [], q = RS.q.trim().toLowerCase();
+      return q ? cat.filter(function (r) { return (r.name + ' ' + r.slug + ' ' + (r.description || '')).toLowerCase().indexOf(q) > -1; }) : cat;
+    }
+    function drawRoles() {
+      var list = shownRoles(), total = ((schema && schema['x-role-catalog']) || []).length;
+      $('role-cnt').textContent = (RS.q ? list.length + ' / ' : '') + total + ' ta rol' + (RS.picked.length ? ' · tanlangan: ' + RS.picked.length : '');
+      $('role-clear').hidden = !RS.picked.length;
+      $('role-cards').innerHTML = list.length ? list.map(function (r) {
+        var pills = '<code>' + escH(r.slug) + '</code>' + (r.system ? '<span class="pill">tizim · to‘liq</span>' : '<span class="pill g">' + r.sections.length + ' ta bo‘lim</span>') + (r.scoped ? '<span class="pill g">o‘z fakulteti</span>' : '');
+        return '<button type="button" class="role-card" data-slug="' + escH(r.slug) + '" aria-pressed="' + (RS.picked.indexOf(r.slug) > -1) + '" title="' + escH(r.name + (r.description ? ' — ' + r.description : '') + ' · bosing: jadvalda ko‘rsatish') + '"><p class="nm">' + escH(r.name) + '</p><div class="meta">' + pills + '</div>' + (r.description ? '<p class="ds">' + escH(r.description) + '</p>' : '') + '</button>';
+      }).join('') : '<p class="note">Bunday rol topilmadi.</p>';
+      if (schema) renderMatrix(schema);
+    }
+    $('role-q').addEventListener('input', function (e) { RS.q = e.target.value; drawRoles(); });
+    $('role-clear').addEventListener('click', function () { RS.picked = []; drawRoles(); });
+    $('role-cards').addEventListener('click', function (e) {
+      var b = e.target.closest('.role-card'); if (!b) return;
+      var s = b.getAttribute('data-slug'), i = RS.picked.indexOf(s);
+      if (i > -1) RS.picked.splice(i, 1); else RS.picked.push(s);
+      drawRoles();
+    });
+    loadSchema().then(renderRoles).catch(function () { $('role-cards').innerHTML = '<p class="note">Rollarni yuklab bo‘lmadi.</p>'; });
+
     // Rollar jadvali (sxemadagi x-roles dan): har kolleksiya × rol → ruxsat etilgan amallar
     function renderMatrix(d) {
-      var roles = ['superadmin', 'editor', 'faculty', 'pages', 'sdg'], rows = {};
+      var all = d['x-role-catalog'] || [], pool = RS.picked.length ? all.filter(function (r) { return RS.picked.indexOf(r.slug) > -1; }) : (RS.q ? shownRoles() : all);
+      var cat = pool.slice(0, MAXCOL), hiddenN = pool.length - cat.length, roles = cat.length ? cat.map(function (r) { return r.slug; }) : ['superadmin'], rows = {};
       Object.keys(d.paths).forEach(function (p) {
         var m = p.match(/^\/api\/cms\/([a-z-]+)(\/\{id\})?$/); if (!m || m[1] === 'globals' || m[1] === 'panel') return;
         var item = d.paths[p];
@@ -538,20 +589,22 @@ SWAGGER_THEME=modern (sukut) | classic
         });
       });
       var order = function (x) { return x.split('').sort(function (a, b) { return 'OYTU'.indexOf(a) - 'OYTU'.indexOf(b); }).join(''); };
-      var h = '<table class="matrix"><thead><tr><th>Bo‘lim</th>' + roles.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>';
+      var h = '<div class="wrap"><table class="matrix"><thead><tr><th>Bo‘lim</th>' + (cat.length ? cat.map(function (x) { return '<th title="' + escH(x.name) + '">' + escH(x.slug) + '</th>'; }) : roles.map(function (x) { return '<th>' + escH(x) + '</th>'; })).join('') + '</tr></thead><tbody>';
       Object.keys(rows).sort().forEach(function (k) {
         var any = d.paths['/api/cms/' + k] || {}, label = ((any.get || any.post || {}).summary || k).split(':')[0], full = order(rows[k]._all);
-        h += '<tr><td>' + label + ' <code>' + k + '</code></td>' + roles.map(function (role) {
-          var v = order(rows[k][role] || '');
-          return '<td class="' + (!v ? 'none' : v.length >= full.length ? 'full' : 'part') + '">' + (v || '—') + '</td>';
+        h += '<tr><td title="' + escH(label + ' · ' + k) + '">' + escH(label) + '</td>' + roles.map(function (role) {
+          var v = order(rows[k][role] || ''), all = v && v.length >= full.length;
+          return '<td class="' + (!v ? 'none' : all ? 'full' : 'part') + '" title="' + escH(role + ': ' + (v || 'ruxsat yo‘q')) + '">' + (!v ? '·' : all ? '✓' : v) + '</td>';
         }).join('') + '</tr>';
       });
-      $('role-matrix').innerHTML = h + '</tbody></table><div class="lg">O — o‘qish · Y — yaratish · T — o‘zgartirish · U — o‘chirish. Sariq — qisman. «Faqat o‘zi yozgan post» kabi yozuv darajasidagi qoidalar har amal tavsifida («Qoida») yozilgan. Jadval to‘g‘ridan-to‘g‘ri sxemadagi <code>x-roles</code> dan chiziladi — kod bilan doim mos.</div>';
+      var more = hiddenN > 0 ? '<b>Jadvalda ' + cat.length + ' ta rol, yana ' + hiddenN + ' ta — yuqorida qidiring yoki kartani bosib tanlang.</b> ' : '';
+      $('role-matrix').innerHTML = h + '</tbody></table></div><div class="lg">' + more + '✓ — hamma amal · O/Y/T/U — o‘qish/yaratish/o‘zgartirish/o‘chirish (qisman) · «·» — yo‘q. Katak ustiga olib boring — to‘liq yozuv. Yozuv darajasidagi qoidalar har amal tavsifida («Qoida»).</div>';
     }
     // Amallar soni — o'sha bitta sxemadan (ortiqcha so'rovsiz)
     loadSchema().then(function (d) {
       var n = 0; Object.values(d.paths || {}).forEach(function (p) { Object.keys(p).forEach(function (k) { if (['get', 'post', 'put', 'patch', 'delete'].indexOf(k) > -1) n++; }); });
       count($('c-ops'), n);
+      count($('c-roles'), (d['x-role-catalog'] || []).length);  // rollar soni ham bazadan
     }).catch(function () { $('c-ops').textContent = '170+'; });
   })();
 </script>

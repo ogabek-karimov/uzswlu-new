@@ -72,7 +72,7 @@ SEED = [
     },
     {
         "icon": "lucide:briefcase-business",
-        "url": "/career",
+        "url": "https://karyera.uzswlu.uz/",
         "title": {
             "uz": "Karyera markazi",
             "ru": "Центр карьеры",

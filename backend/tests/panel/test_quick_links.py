@@ -26,7 +26,7 @@ class QuickLinkValidationTests(PanelBase):
 class QuickLinkPanelTests(PanelBase):
     def test_seeded_cards_exist(self):
         self.assertGreaterEqual(QuickLink.objects.count(), 6)
-        self.assertTrue(any(q['url'] == '/career' for q in quick_links_out('uz')))
+        self.assertTrue(any(q['url'] == 'https://karyera.uzswlu.uz/' for q in quick_links_out('uz')))
 
     def test_seeded_cards_point_to_own_pages(self):
         urls = {q['url'] for q in quick_links_out('uz')}

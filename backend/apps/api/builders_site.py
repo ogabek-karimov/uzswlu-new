@@ -10,7 +10,7 @@ from django.db.models import Count
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
 
-from apps.api.builders_staff import department_staff_out, units_out
+from apps.api.builders_staff import department_staff_out, people_with_profiles, units_out
 from apps.content.models import (
     Document, DocCategory, HomeBanner, HomeVideoTour, Leader, Partner, UnitHead, QuickLink, Post, Slide, StateSymbol, TaughtLanguage, Video, VideoCategory, VideoPage,
 )
@@ -626,6 +626,10 @@ def faculty_out(f: Faculty, lang: str) -> dict:
     campus = (Campus.objects.filter(faculty=f).exclude(coords='').first()
               or Campus.objects.filter(faculty__isnull=True).exclude(coords='').first())
     map_addr = (tr(campus.address, 'uz') if campus else '') or tr(f.address, 'uz') or contact.get('address', '')
+    dean = _by_lang((h or {}).get('dean'), lang, {'name': '', 'role': ''})
+    linked = people_with_profiles([dean]) if dean.get('staffId') else []
+    if linked:  # dekan ham xodim profiliga bog'lanadi: o'z rasmi; e-pochta/telefon bo'sh bo'lsa — kabinetidan
+        dean = {**dean, 'photo': linked[0]['photo'], 'email': dean.get('email') or linked[0]['email'], 'phone': dean.get('phone') or linked[0]['phone']}
     return {
         'id': str(f.pk),
         'slug': f.slug,
@@ -634,13 +638,13 @@ def faculty_out(f: Faculty, lang: str) -> dict:
         'number': numbered.index(f.pk) + 1,
         'about': tr(f.about, lang) or _by_lang((h or {}).get('about'), lang, ''),
         'stats': (h or {}).get('stats') or {'students': 0, 'departments': 0, 'programs': 0, 'teachers': 0},
-        'dean': _by_lang((h or {}).get('dean'), lang, {'name': '', 'role': ''}),
+        'dean': dean,
         'programs': programs,
         'departments': [
             {'id': d['id'], 'name': tr(own[d['id']].name, lang) if d['id'] in own and own[d['id']].name else _by_lang(d.get('name'), lang, ''), 'head': d.get('head')}
             for d in (h or {}).get('departments', [])
         ],
-        'deanery': _by_lang((h or {}).get('deanery'), lang, []),
+        'deanery': people_with_profiles(_by_lang((h or {}).get('deanery'), lang, []) or [], tr(f.deanery_hours, lang)),
         'news': [post_summary(p, lang) for p in latest_posts(lang, 'news', 2)],
         'contact': {
             'address': tr(f.address, lang) or contact.get('address', ''),

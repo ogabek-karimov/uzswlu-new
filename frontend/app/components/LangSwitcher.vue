@@ -13,6 +13,46 @@ const { open, root } = useDropdown()
 const labels: Record<string, string> = { uz: 'UZ', ru: 'RU', en: 'EN', zh: '中文' }
 
 const current = computed(() => locales.value.find(l => l.code === locale.value))
+
+// Tez almashish: menyu ochilishi (yoki tugmaga sichqoncha kelishi) bilan boshqa tillardagi shu sahifa oldindan olinadi
+// (brauzer keshiga, server/nginx keshi ham isiydi); Chrome/Edge tilga sichqoncha kelganda sahifani butunlay oldindan chizadi
+// (prerender) — bosilganda darhol ochiladi. Qo'llamaydigan brauzerda oddiy to'liq yuklash.
+const warmed = new Set<string>()
+function warm() {
+  if (!import.meta.client) return
+  const urls = locales.value.filter(l => l.code !== locale.value).map(l => switchLocalePath(l.code)).filter(u => u && !warmed.has(u))
+  if (!urls.length) return
+  urls.forEach(u => warmed.add(u))
+  try {
+    if (HTMLScriptElement.supports?.('speculationrules')) {
+      const s = document.createElement('script')
+      s.type = 'speculationrules'
+      s.dataset.lang = 'switch'
+      s.textContent = JSON.stringify({
+        prefetch: [{ source: 'list', urls, eagerness: 'immediate' }],
+        prerender: [{ source: 'list', urls, eagerness: 'moderate' }],
+      })
+      document.head.appendChild(s)
+      return
+    }
+  }
+  catch {}
+  for (const u of urls) {
+    const l = document.createElement('link')
+    l.rel = 'prefetch'
+    l.as = 'document'
+    l.href = u
+    l.dataset.lang = 'switch'
+    document.head.appendChild(l)
+  }
+}
+// Sahifa (SPA) o'zgarsa — eski sahifaning tayyorlovlari olib tashlanadi
+const route = useRoute()
+watch(() => route.fullPath, () => {
+  warmed.clear()
+  if (import.meta.client) document.querySelectorAll('[data-lang="switch"]').forEach(e => e.remove())
+})
+watch(open, v => v && warm())
 </script>
 
 <template>
@@ -28,6 +68,8 @@ const current = computed(() => locales.value.find(l => l.code === locale.value))
       aria-controls="lang-menu"
       :aria-label="`${t('topbar.language')}: ${current?.name}`"
       @click="open = !open"
+      @pointerenter="warm"
+      @focus="warm"
     >
       <LangFlag :code="locale" :class="props.variant === 'dark' ? 'size-[18px]' : 'size-[22px]'" />
       {{ labels[locale] }}

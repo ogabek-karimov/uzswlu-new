@@ -11,7 +11,7 @@ from rest_framework.permissions import AllowAny, BasePermission
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.api.swagger import ALL_ROLES, filter_by_role
+from apps.api.swagger import filter_by_role, role_catalog
 from apps.core.docsgen import HANDBOOK
 from apps.core.throttles import ScopedThrottle
 from apps.panel.auth import PANEL_AUTH
@@ -41,21 +41,36 @@ _schema_cache: dict = {'at': 0.0, 'data': None}
 SCHEMA_TTL = 300  # soniya; sxema kodga bog'liq (viewerga emas), kod o'zgarsa — jarayon qayta ishga tushadi
 
 
+def _roles_version() -> tuple:
+    from django.db.models import Max
+    from apps.accounts.models import PermissionSet, Role
+    try:
+        return (Role.objects.count(), Role.objects.aggregate(m=Max('updated_at'))['m'], PermissionSet.objects.aggregate(m=Max('updated_at'))['m'])
+    except Exception:  # noqa: BLE001 — baza tayyor emas
+        return ()
+
+
 class SchemaView(_Limited, SpectacularAPIView):
     """Sxema generatsiyasi og'ir va parallel chaqiruvda xavfsiz emas: ketma-ket bajariladi, productionda xotirada keshlanadi."""
 
     def get(self, request, *args, **kwargs):
         with _schema_lock:
-            fresh = _schema_cache['data'] is not None and time.monotonic() - _schema_cache['at'] < SCHEMA_TTL
+            ver = _roles_version()  # rol yoki ruxsat to'plami o'zgarsa `x-roles` darhol qayta hisoblanadi
+            fresh = (_schema_cache['data'] is not None and time.monotonic() - _schema_cache['at'] < SCHEMA_TTL
+                     and _schema_cache.get('ver') == ver)
             if settings.DEBUG or not fresh or request.query_params.get('lang'):
                 response = super().get(request, *args, **kwargs)
                 if not settings.DEBUG and not request.query_params.get('lang') and isinstance(response.data, dict):
-                    _schema_cache.update(at=time.monotonic(), data=response.data)
+                    _schema_cache.update(at=time.monotonic(), data=response.data, ver=ver)
             else:
                 response = Response(_schema_cache['data'])
-        role = request.query_params.get('role')  # ?role=editor — faqat shu rolga ruxsat etilgan amallar
-        if role in ALL_ROLES and isinstance(response.data, dict):
-            response.data = filter_by_role(response.data, role)
+        if isinstance(response.data, dict):
+            # «Rollar» bo'limi bazadagi joriy rollardan (sxema keshidan tashqari — rol o'zgarsa darhol ko'rinadi)
+            catalog = role_catalog()
+            response.data = {**response.data, 'x-role-catalog': catalog}
+            role = request.query_params.get('role')  # ?role=editor — faqat shu rolga ruxsat etilgan amallar
+            if role and role in {r['slug'] for r in catalog}:
+                response.data = filter_by_role(response.data, role)
         return response
 
 
@@ -76,7 +91,11 @@ class HandbookView(_Limited, APIView):
 
 
 class SwaggerView(_Limited, SpectacularSwaggerView):
-    pass
+    def get(self, request, *args, **kwargs):
+        response = super().get(request, *args, **kwargs)
+        if isinstance(response.data, dict):   # curl misollaridagi manzil — production API
+            response.data['swagger_server_url'] = settings.SWAGGER_SERVER_URL
+        return response
 
 
 class RedocView(_Limited, SpectacularRedocView):

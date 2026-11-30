@@ -85,7 +85,7 @@ Superadmin yo‘qolgan bo‘lsa (masalan, hammasi o‘chib ketgan): foydalanuvch
 
 ## Yangi qo‘llanma sahifasi
 
-`docs/NN-nom.md` yozing → `docs/README.md` dagi «Hujjatlar xaritasi» ga qo‘shing → `cd backend && python manage.py build_docs`. Havolalar va fayl yo‘llari testda tekshiriladi.
+`docs/NN-nom.md` yozing, xuddi shu nomda tarjimasini `docs/ru/` va `docs/en/` ga qo‘ying → uchala `README.md` dagi «Hujjatlar xaritasi» ga qo‘shing → `cd backend && python manage.py build_docs`. Havolalar, fayl yo‘llari va tarjima borligi testda tekshiriladi. Qo‘llanmaning mavjud bo‘limini o‘zgartirsangiz — ru/en nusxasini ham yangilang.
 
 ## Keyingi qadam
 

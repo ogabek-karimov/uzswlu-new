@@ -855,7 +855,20 @@
     "leadership": "Rahbariyat",
     "newsTitle": "Fakultet yangiliklari",
     "contact": "Aloqa",
-    "map": "Xaritada köriş"
+    "map": "Xaritada köriş",
+    "deaneryPage": {
+      "open": "Dekanat sahifasi",
+      "lead": "{name} dekanati: dekan, uning örinbosarlari va dekanat xodimlari. Tarkib HEMIS tizimidan avtomatik olinadi.",
+      "deputies": "Dekan örinbosarlari",
+      "staff": "Dekanat xodimlari",
+      "dean": "Dekan",
+      "source": "Ma’lumotlar HEMIS tizimidan",
+      "profile": "Profilni köriş",
+      "vacant": "Ma’lumot HEMIS’da yangilanmoqda",
+      "empty": "Dekanat tarkibi HEMIS tizimidan olinadi — sinxronlashdan keyin shu yerda chiqadi.",
+      "back": "Fakultet sahifasiga",
+      "workHours": "Ish vaqti"
+    }
   },
   "admissionPage": {
     "eyebrow": "Qabul komissiyasi",

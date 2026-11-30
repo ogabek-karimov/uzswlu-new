@@ -19,6 +19,7 @@
 | 11 | `COOKIE_SECURE=true` (sukut), HTTPS ishlayapti | brauzerda qulf belgisi | cookie faqat HTTPS orqali |
 | 12 | `PUBLIC_SERVER_URL=https://api.sizning.uz` | `.env` | media havolalari to‘g‘ri chiqishi uchun |
 | 12a | **`NUXT_PUBLIC_SITE_URL=https://sizning.uz`** (`frontend/.env`) | `curl https://sizning.uz/sitemap.xml \| head` — manzillar `localhost` emas, domen bilan boshlansin | canonical, hreflang, sitemap va Telegram preview shundan; aks holda qidiruv tizimlariga `localhost` ko‘rsatiladi |
+| 12b | `SWAGGER_SERVER_URL=https://api.uzswlu.uz` (sukut) | Swagger → «Servers» ro‘yxati | «Try it out» va curl misollari doim production API'ga boradi ([05-swagger](05-swagger.md)) |
 | 13 | HEMIS: `HEMIS_API_URL`, `HEMIS_API_TOKEN` | [08-hemis-kesh](08-hemis-kesh.md) | bo‘sh bo‘lsa — namuna ma’lumot |
 | 14 | `pgdata`, `media`, `private`, `backups` — doimiy volume | `docker volume ls` | konteyner o‘chsa ma’lumot saqlansin |
 

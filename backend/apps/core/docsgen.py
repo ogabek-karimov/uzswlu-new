@@ -269,9 +269,12 @@ def inline(text: str, doc: str) -> str:
 
     def link(m):
         label, url = m.group(1), html.unescape(m.group(2))
-        md = re.match(r'^(?:\./)?(\d\d-[\w-]+|README|reference)\.md(?:#(.+))?$', url)
+        md = re.match(r'^(?:\./)?(\.\./)?(\d\d-[\w-]+|README|reference)\.md(?:#(.+))?$', url)
         if md:
-            target = 'doc-' + md.group(1).lower() + (f'--{md.group(2)}' if md.group(2) else '')
+            # docs/ru/, docs/en/ ichidagi havola — o'sha tildagi qo'llanmaga; `../` — o'zbekcha umumiy hujjatga (reference, yangiliklar)
+            lang = re.match(r'^doc-(ru|en)-', doc)
+            prefix = f'{lang.group(1)}-' if lang and not md.group(1) else ''
+            target = 'doc-' + prefix + md.group(2).lower() + (f'--{md.group(3)}' if md.group(3) else '')
             return f'<a href="#{target}">{label}</a>'
         if url.startswith('#'):
             return f'<a href="#{doc}--{url[1:]}">{label}</a>'
@@ -385,23 +388,72 @@ def doc_files() -> list[Path]:
     return sorted(DOCS.glob('*.md'), key=rank)
 
 
+# Qo'llanma tillari: o'zbekcha — docs/*.md; tarjimalar — docs/ru/, docs/en/ (README va 01…12, fayl nomlari bir xil).
+# «Yangiliklar» tarixi va koddan yig'iladigan ma'lumotnoma faqat o'zbekcha — hamma tilda ko'rinadi.
+DOC_LANGS = ('uz', 'ru', 'en')
+SHARED_DOCS = ('13-yangiliklar', 'reference')
+
+
+def lang_doc_files(lang: str) -> list[Path]:
+    if lang == 'uz':
+        return [p for p in doc_files() if p.stem not in SHARED_DOCS]
+    folder = DOCS / lang
+    rank = lambda p: (0 if p.stem.lower() == 'readme' else 1, p.name)
+    return sorted(folder.glob('*.md'), key=rank) if folder.is_dir() else []
+
+
 def doc_id(path: Path) -> str:
-    return 'doc-' + path.stem.lower()
+    lang = path.parent.name if path.parent != DOCS else ''
+    return 'doc-' + (f'{lang}-' if lang in DOC_LANGS else '') + path.stem.lower()
 
 
 def build_index() -> str:
-    sections, nav = [], []
-    for path in doc_files():
-        text = path.read_text(encoding='utf-8')
-        body, heads = md_to_html(text, doc_id(path))
+    """Bitta fayl, uch til: har bo'lim `data-lang` (uz/ru/en; umumiy o'zbekcha hujjatlar — `all`), menyu har til uchun alohida."""
+    sections, nav = [], {lang: [] for lang in DOC_LANGS}
+
+    def add(path: Path, lang: str):
+        body, heads = md_to_html(path.read_text(encoding='utf-8'), doc_id(path))
         title = next((h[2] for h in heads if h[0] == 1), path.stem)
-        sections.append(f'<section class="doc" id="sec-{doc_id(path)}" data-title="{html.escape(title)}">\n{body}\n</section>')
+        sections.append(f'<section class="doc" id="sec-{doc_id(path)}" data-lang="{lang}" data-title="{html.escape(title)}">\n{body}\n</section>')
         subs = ''.join(f'<li><a href="#{h[1]}">{html.escape(h[2])}</a></li>' for h in heads if h[0] == 2)
-        nav.append(f'<li><a class="top" href="#{doc_id(path)}">{html.escape(title)}</a><ul>{subs}</ul></li>')
-    return (INDEX_TEMPLATE.replace('{{NAV}}', '\n'.join(nav)).replace('{{CONTENT}}', '\n'.join(sections)))
+        cls = ' class="only-uz"' if lang == 'all' else ''
+        for target in (DOC_LANGS if lang == 'all' else (lang,)):
+            nav[target].append(f'<li{cls}><a class="top" href="#{doc_id(path)}">{html.escape(title)}</a><ul>{subs}</ul></li>')
+
+    for lang in DOC_LANGS:
+        for path in lang_doc_files(lang):
+            add(path, lang)
+    for path in doc_files():
+        if path.stem in SHARED_DOCS:
+            add(path, 'all')
+    nav_html = '\n'.join(f'<ul data-lang="{lang}">\n' + '\n'.join(items) + '\n</ul>' for lang, items in nav.items())
+    return INDEX_TEMPLATE.replace('{{NAV}}', nav_html).replace('{{CONTENT}}', '\n'.join(sections))
 
 
 INDEX_TEMPLATE = (Path(__file__).parent / 'docs_template.html').read_text(encoding='utf-8')
+
+# Swagger (`apps/api/swagger.py`) ochiq API tavsifini shu shartnomadan oladi. Manba — frontend/docs/openapi.yaml; serverdagi
+# backend image'ida frontend/ yo'q, shuning uchun build_docs uni backend ichiga ko'chiradi (aks holda serverdagi Swagger eskiradi).
+CONTRACT_SRC = REPO / 'frontend' / 'docs' / 'openapi.yaml'
+CONTRACT_COPY = Path(settings.BASE_DIR) / 'apps' / 'api' / 'contract' / 'openapi.yaml'
+# Swagger sarlavhasidagi versiya = loyiha versiyasi (admin panel pastidagi «Versiya X.Y.Z», admin/package.json)
+VERSION_SRC = REPO / 'admin' / 'package.json'
+VERSION_COPY = Path(settings.BASE_DIR) / 'apps' / 'api' / 'contract' / 'VERSION'
+
+
+def project_version() -> str | None:
+    import json
+    try:
+        return json.loads(VERSION_SRC.read_text(encoding='utf-8'))['version']
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def _sync(target: Path, new: str, name: str, stale: list[str], check: bool):
+    if not target.exists() or target.read_text(encoding='utf-8') != new:
+        stale.append(name)
+        if not check:
+            target.write_text(new, encoding='utf-8', newline='\n')
 
 
 def write_all(check: bool = False) -> list[str]:
@@ -429,4 +481,9 @@ def write_all(check: bool = False) -> list[str]:
         stale.append('backend/apps/api/handbook.html')
         if not check:
             HANDBOOK.write_text(new_idx, encoding='utf-8', newline='\n')
+    if CONTRACT_SRC.exists():
+        _sync(CONTRACT_COPY, CONTRACT_SRC.read_text(encoding='utf-8'), 'backend/apps/api/contract/openapi.yaml', stale, check)
+    version = project_version()
+    if version:
+        _sync(VERSION_COPY, version + '\n', 'backend/apps/api/contract/VERSION', stale, check)
     return stale

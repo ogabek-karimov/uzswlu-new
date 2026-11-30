@@ -1044,11 +1044,13 @@ class Faculties(Collection):
             'id': f.pk, 'slug': f.slug, 'name': i18n_out(f.name), 'logo': media_out(f.logo, depth) if f.logo_id else None,
             'cover': media_out(f.cover, depth) if f.cover_id else None, 'about': i18n_out(f.about), 'phone': f.phone or None,
             'email': f.email or None, 'address': i18n_out(f.address), 'mapUrl': f.map_url or None, 'order': f.order,
+            'deaneryHours': i18n_out(f.deanery_hours),
         }
 
     def write(self, f, data, request, creating):
         put(f, data, {'slug': ('slug', text), 'name': ('name', i18n_in), 'about': ('about', i18n_in), 'phone': ('phone', text),
-                      'email': ('email', text), 'address': ('address', i18n_in), 'mapUrl': ('map_url', text), 'order': ('order', num)})
+                      'email': ('email', text), 'address': ('address', i18n_in), 'mapUrl': ('map_url', text), 'order': ('order', num),
+                      'deaneryHours': ('deanery_hours', i18n_in)})
         for key in ('logo', 'cover'):
             if key in data:
                 setattr(f, key, media_ref(data[key]))

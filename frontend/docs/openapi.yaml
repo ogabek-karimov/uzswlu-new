@@ -156,11 +156,56 @@ paths:
       security: [{ userSession: [] }]
       responses:
         '200': { description: OK }
+  /me/logout:
+    post:
+      summary: Kabinetdan chiqish
+      description: Joriy xodim sessiyasi bazadan o'chiriladi (token qayta ishlamaydi). Sayt serveri `session` cookie'sini o'chiradi va bosh sahifaga qaytaradi (`GET /logout`).
+      security: [{ userSession: [] }]
+      responses:
+        '200': { description: OK }
+        '401': { description: Kirilmagan }
+  /me/notifications:
+    get:
+      summary: Bildirishnomalarim (kabinet qo'ng'iroqchasi)
+      description: |
+        Xodimning admin hisobi (HEMIS ID) bildirishnomalari — faqat o'ziniki (foydalanuvchi sessiyadan; ID bilan boshqasinikini olib bo'lmaydi).
+        Hisobi yo'q (rolsiz) xodimga bo'sh ro'yxat. `unread` — o'qilmaganlar soni, `docs` — oxirgi 20 tasi.
+      security: [{ userSession: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  unread: { type: integer }
+                  docs:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        kind: { type: string, enum: [role, post, application, security, system] }
+                        title: { type: string }
+                        body: { type: [string, 'null'] }
+                        link: { type: [string, 'null'], description: Admin panel sahifasi }
+                        read: { type: boolean }
+                        createdAt: { type: string, format: date-time }
+    post:
+      summary: O'qildi deb belgilash
+      security: [{ userSession: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { ids: { type: array, items: { type: integer }, description: "Bo'lmasa — hammasi" } } }
+      responses:
+        '200': { description: OK }
   /me/admin-link:
     get:
       summary: «Admin panel» tugmasi va profil menyusidagi «Mening bo'limlarim»
       description: |
-        Xodimning admin hisobi bo'lsa (yoki HEMIS lavozimi admin paneldagi rolga bog'langan bo'lsa) `available: true`, rol nomi,
+        Xodimning admin hisobi bo'lsa (superadmin rol va HEMIS ID bergan) `available: true`, rol nomi,
         rolga ruxsat etilgan bo'limlar (`sections`) va 60 soniyalik bir martalik `url` qaytaradi; brauzer shu manzilga o'tadi va
         admin panelga HEMIS'dan qayta kirmasdan tushadi. `list=1` — havolasiz (faqat ro'yxat); `next=<bo'lim kaliti>` — havola shu bo'limga
         olib boradi (rolda yo'q bo'lim — 404).
@@ -240,69 +285,6 @@ paths:
       responses:
         '200': { description: OK }
         '403': { description: Begona post yoki ruxsat yo'q }
-  /me/tasks:
-    get:
-      summary: Vazifalarim va berganlarim
-      description: |
-        mine — menga berilgan (va o'zim yozgan) vazifalar; given — men boshqalarga bergan; assignees — kimga topshiriq bera olaman
-        (dekan — dekanat xodimlariga va kafedra mudirlariga, kafedra mudiri — kafedra xodimlariga; HEMIS lavozimidan aniqlanadi). O'ziga hamma yoza oladi.
-      security: [{ userSession: [] }]
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  mine: { type: array, items: { $ref: '#/components/schemas/CabinetTask' } }
-                  given: { type: array, items: { $ref: '#/components/schemas/CabinetTask' } }
-                  assignees:
-                    type: array
-                    items:
-                      type: object
-                      properties: { id: { type: string }, name: { type: string }, position: { type: string } }
-    post:
-      summary: Vazifa yaratish (o'ziga yoki huquqi bor xodimga)
-      security: [{ userSession: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [title]
-              properties:
-                title: { type: string, maxLength: 200 }
-                note: { type: string, maxLength: 2000 }
-                due: { type: string, format: date }
-                assigneeId: { type: string, description: Bo'sh bo'lsa — o'ziga }
-      responses:
-        '201': { description: Yaratildi, content: { application/json: { schema: { $ref: '#/components/schemas/CabinetTask' } } } }
-        '400': { description: Nom/muddat noto'g'ri }
-        '403': { description: Bu xodimga topshiriq berish huquqi yo'q }
-  /me/tasks/{id}:
-    parameters:
-      - { name: id, in: path, required: true, schema: { type: integer } }
-    patch:
-      summary: Holatni o'zgartirish (faqat ijrochi)
-      security: [{ userSession: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { type: object, required: [status], properties: { status: { type: string, enum: [open, done] } } }
-      responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/CabinetTask' } } } }
-        '403': { description: Ijrochi emas }
-        '404': { description: Topilmadi yoki o'zinikimas }
-    delete:
-      summary: Vazifani o'chirish (faqat bergan odam)
-      security: [{ userSession: [] }]
-      responses:
-        '200': { description: OK }
-        '403': { description: Bergan odam emas }
-        '404': { description: Topilmadi yoki o'zinikimas }
   /me/documents/{section}:
     parameters:
       - { name: section, in: path, required: true, schema: { $ref: '#/components/schemas/CabinetDocSection' } }
@@ -1001,23 +983,6 @@ components:
                     url: { type: string, format: uri }
         cardImage: { type: [string, 'null'], format: uri, description: 'Server yaratgan vizitka rasmi (PNG), ixtiyoriy — bo''lmasa frontend o''zi chizadi' }
 
-    CabinetTask:
-      type: object
-      properties:
-        id: { type: integer }
-        title: { type: string }
-        note: { type: string }
-        status: { type: string, enum: [open, done] }
-        due: { type: [string, 'null'], format: date }
-        overdue: { type: boolean }
-        assigneeId: { type: string }
-        assigneeName: { type: string }
-        authorId: { type: string }
-        authorName: { type: string }
-        self: { type: boolean, description: O'ziga yozilgan vazifa }
-        createdAt: { type: string, format: date-time }
-        doneAt: { type: [string, 'null'], format: date-time }
-
     CabinetDocSection:
       type: string
       enum: [cv, books, presentations, articles, videos]
@@ -1424,6 +1389,9 @@ components:
         role: { type: string }
         degree: { type: [string, 'null'], description: 'Ilmiy daraja, unvon' }
         photo: { type: [string, 'null'], format: uri }
+        email: { type: [string, 'null'], description: 'Xodim kabinetidagi e-pochta' }
+        phone: { type: [string, 'null'], description: 'Ichki (ish) telefoni — kabinetdan; shaxsiy mobil hech qachon' }
+        hours: { type: [string, 'null'], description: 'Dekanat ish vaqti (fakultet sozlamasi), bir necha qator bo‘lishi mumkin' }
 
     FacultyProgram:
       type: object
