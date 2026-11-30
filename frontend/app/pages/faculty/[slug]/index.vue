@@ -36,7 +36,8 @@ useSeo({ title: () => faculty.value?.name ?? '', description: () => faculty.valu
 </script>
 
 <template>
-  <div v-if="faculty">
+  <!-- theme-green: shu sahifa va dekanat sahifasida yashil uslub (main.css) -->
+  <div v-if="faculty" class="theme-green">
     <section class="mx-auto max-w-7xl px-4 pt-7 sm:px-6 lg:px-8">
       <PageBreadcrumbs :items="[{ label: t('facultyList.title'), to: '/fakultetlar-va-kafedralar' }, { label: faculty.name }]" />
       <div id="about" class="mt-7 grid scroll-mt-40 gap-8 lg:grid-cols-[2fr_1fr]">

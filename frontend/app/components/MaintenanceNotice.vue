@@ -20,7 +20,7 @@ const reload = () => window.location.reload()
           <p class="mt-1 text-sm leading-relaxed text-white/85">{{ t('maintenance.text') }}</p>
         </div>
       </div>
-      <button type="button" class="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 self-start rounded-full bg-white px-5 text-sm font-semibold text-[#0b5a43] transition-transform hover:-translate-y-0.5 sm:self-auto" @click="reload">
+      <button type="button" class="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 self-start rounded-full bg-white px-5 text-sm font-semibold text-[#1258c8] transition-transform hover:-translate-y-0.5 sm:self-auto" @click="reload">
         <Icon name="lucide:rotate-cw" class="size-4" aria-hidden="true" />
         {{ t('maintenance.retry') }}
       </button>

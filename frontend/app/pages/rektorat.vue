@@ -18,7 +18,7 @@ useSeo({ title: () => t('leaders.title'), description: () => t('leaders.lead') }
     <PageIntro :crumbs="[{ label: t('menu.university.title') }, { label: t('leaders.title') }]" :title="t('leaders.title')" :lead="t('leaders.lead')" />
 
     <!-- Rektor -->
-    <section class="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+    <section class="theme-green mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8"><!-- rektor kartasi yashil (main.css: theme-green) -->
       <article class="relative flex flex-col gap-8 overflow-hidden rounded-[32px] live-blue p-6 text-white sm:p-10 md:flex-row md:items-center md:gap-10">
         <span class="decor pointer-events-none absolute -top-36 -right-28 size-[460px] rounded-full border-[48px] border-white/[0.04]" aria-hidden="true" />
         <div class="relative h-80 w-full shrink-0 overflow-hidden rounded-3xl bg-white/[0.08] sm:w-[260px]">

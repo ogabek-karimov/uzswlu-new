@@ -30,7 +30,7 @@ useSeo({
 </script>
 
 <template>
-  <div v-if="faculty" class="pb-24">
+  <div v-if="faculty" class="theme-green pb-24">
     <section class="mx-auto max-w-7xl px-4 pt-7 sm:px-6 lg:px-8">
       <PageBreadcrumbs
         :items="[
