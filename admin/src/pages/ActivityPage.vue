@@ -82,7 +82,7 @@ async function restore(v: Version) {
     <div class="card flex flex-wrap gap-1.5 px-4 py-3.5">
       <button
         v-for="k in [['all', 'Hammasi'], ['edit', 'Tahrir'], ['publish', 'Naşr'], ['hide', 'Yaşiriş'], ['delete', 'Öçiriş'], ['role', 'Rollar'], ['settings', 'Sozlamalar']]" :key="k[0]" type="button"
-        class="h-9 rounded-full px-3 text-[13px] font-semibold" :class="kind === k[0] ? 'bg-ink text-white' : 'border border-field bg-white text-[#3D3958]'"
+        class="h-9 rounded-full px-3 text-[13px] font-semibold" :class="kind === k[0] ? 'bg-mint text-ink' : 'border border-field bg-white text-[#3D3958]'"
         @click="kind = k[0]!; page = 1"
       >{{ k[1] }}</button>
     </div>

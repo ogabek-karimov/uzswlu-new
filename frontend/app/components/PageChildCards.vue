@@ -30,7 +30,7 @@ const TONES = [
         </h3>
         <ul v-if="c.attachments.length" class="mt-3 flex flex-wrap gap-1.5">
           <li v-for="doc in c.attachments" :key="doc.url">
-            <a :href="doc.url" target="_blank" rel="noopener" :title="`${c.title} — ${doc.title} (PDF)`" class="group/doc inline-flex items-center gap-1.5 rounded-xl border border-line bg-paper py-1.5 pr-3 pl-2 text-xs leading-none font-semibold text-ink transition duration-200 hover:-translate-y-0.5 hover:border-brand-800 hover:bg-brand-800 hover:text-white">
+            <a :href="doc.url" target="_blank" rel="noopener" :title="`${c.title} — ${doc.title} (PDF)`" class="group/doc inline-flex items-center gap-1.5 rounded-xl border border-line bg-paper py-1.5 pr-3 pl-2 text-xs leading-none font-semibold text-ink transition duration-200 hover:-translate-y-0.5 hover:border-brand-800 hover:bg-accent-400 hover:text-ink">
               <Icon name="lucide:file-text" class="text-sm text-red-600 group-hover/doc:text-current" />{{ doc.title }}
               <span class="sr-only">— {{ c.title }}, PDF ({{ t('page.ctaNewTab') }})</span>
             </a>

@@ -117,7 +117,7 @@ const empty = computed(() => !!data.value && !data.value.current.pageviews)
         <p class="mt-1.5 text-[15px] text-muted">Bepul va cookie’siz — şaxsiy ma’lumot yiğilmaydi, banner kerak emas.</p>
       </div>
       <div role="tablist" aria-label="Davr" class="flex gap-0.5 rounded-xl border border-line bg-white p-1">
-        <button v-for="r in RANGES" :key="r[0]" type="button" role="tab" :aria-selected="range === r[0]" class="h-[34px] rounded-[9px] px-3.5 text-[13px] font-semibold" :class="range === r[0] ? 'bg-ink text-white' : 'text-muted'" @click="range = r[0]">{{ r[1] }}</button>
+        <button v-for="r in RANGES" :key="r[0]" type="button" role="tab" :aria-selected="range === r[0]" class="h-[34px] rounded-[9px] px-3.5 text-[13px] font-semibold" :class="range === r[0] ? 'bg-mint text-ink' : 'text-muted'" @click="range = r[0]">{{ r[1] }}</button>
       </div>
     </div>
 

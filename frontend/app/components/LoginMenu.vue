@@ -101,14 +101,14 @@ const dashboards = computed(() => [
                 :is="d.to ? NuxtLinkComp : 'a'" :to="d.to" :href="d.href" :rel="d.href ? 'noopener' : undefined"
                 class="group flex items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-brand-50" @click="open = false"
               >
-                <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700 transition-colors group-hover:bg-brand-800 group-hover:text-accent-400"><Icon :name="d.icon" class="size-4" /></span>
+                <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700 transition-colors group-hover:bg-accent-400 group-hover:text-ink"><Icon :name="d.icon" class="size-4" /></span>
                 <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-ink">{{ d.label }}</span><span class="block truncate text-xs text-muted">{{ d.sub }}</span></span>
                 <Icon v-if="d.href" name="lucide:arrow-up-right" class="size-3.5 shrink-0 text-muted" />
               </component>
             </li>
             <li v-if="mine?.available">
               <button type="button" class="group flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors hover:bg-brand-50 disabled:opacity-60" :disabled="!!opening" @click="goPanel()">
-                <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-100 text-accent-700 transition-colors group-hover:bg-brand-800 group-hover:text-accent-400"><Icon name="lucide:shield-check" class="size-4" /></span>
+                <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-100 text-accent-700 transition-colors group-hover:bg-accent-400 group-hover:text-ink"><Icon name="lucide:shield-check" class="size-4" /></span>
                 <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-ink">{{ t('auth.dash.admin') }}</span><span class="block truncate text-xs text-muted">{{ mine.role }}</span></span>
                 <Icon name="lucide:arrow-up-right" class="size-3.5 shrink-0 text-muted" />
               </button>
@@ -157,7 +157,7 @@ const dashboards = computed(() => [
           <ul>
             <li v-for="item in group.items" :key="item.href">
               <a :href="item.href" rel="noopener" class="group flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-brand-50">
-                <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700 transition-colors group-hover:bg-brand-800 group-hover:text-accent-400">
+                <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700 transition-colors group-hover:bg-accent-400 group-hover:text-ink">
                   <Icon :name="item.icon" class="size-[18px]" />
                 </span>
                 <span class="min-w-0 flex-1">

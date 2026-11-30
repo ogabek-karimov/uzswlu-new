@@ -15,8 +15,8 @@ const emit = defineEmits<{ confirm: [] }>()
     <div class="mt-5 grid grid-cols-2 gap-2.5">
       <button
         type="button"
-        class="h-12 rounded-[14px] font-bold text-white transition-colors"
-        :class="danger ? 'bg-[#c62828] hover:bg-[#a51f1f]' : 'bg-brand-900 hover:bg-brand-800'"
+        class="h-12 rounded-[14px] font-bold transition-colors"
+        :class="danger ? 'bg-[#c62828] text-white hover:bg-[#a51f1f]' : 'bg-accent-400 text-ink hover:bg-accent-300'"
         @click="emit('confirm'); open = false"
       >
         {{ confirmLabel }}

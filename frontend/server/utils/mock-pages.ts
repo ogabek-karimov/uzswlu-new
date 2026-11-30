@@ -250,7 +250,6 @@ const lessonTitle: Record<Locale, (cat: string, n: number) => string> = {
 
 export function getMockVideos(lang: Locale): VideoList {
   return {
-    live: { isLive: false, url: `${CHANNEL}/live`, next: null },
     channelUrl: CHANNEL,
     categories: videoCategories.map(c => ({ id: c.id, title: c.title[lang], greeting: c.greeting, lang: c.id })),
     items: videoCategories.flatMap(c => [1, 2, 3, 4, 5, 6].map(n => ({

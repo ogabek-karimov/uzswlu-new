@@ -1641,18 +1641,8 @@ components:
 
     VideoList:
       type: object
-      required: [live, channelUrl, categories, items]
+      required: [channelUrl, categories, items]
       properties:
-        live:
-          type: object
-          required: [isLive, url]
-          properties:
-            isLive: { type: boolean }
-            url: { type: string, format: uri }
-            next:
-              type: [object, 'null']
-              required: [title, startsAt]
-              properties: { title: { type: string }, startsAt: { type: string, format: date-time } }
         channelUrl: { type: string, format: uri }
         categories:
           type: array

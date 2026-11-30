@@ -548,11 +548,6 @@ def videos_out(lang: str) -> dict:
     channel = page.channel_url or 'https://www.youtube.com'
     categories = list(VideoCategory.objects.all())
     return {
-        'live': {
-            'isLive': page.live,
-            'url': page.live_url or f"{channel.rstrip('/')}/live",
-            'next': {'title': tr(page.next_title, lang), 'startsAt': iso(page.next_at)} if page.next_at and page.next_at > timezone.now() else None,
-        },
         'channelUrl': channel,
         'categories': [{'id': c.key, 'title': tr(c.title, lang), 'greeting': c.greeting, 'lang': c.key} for c in categories],
         'items': [

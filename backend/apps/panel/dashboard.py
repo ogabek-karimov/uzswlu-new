@@ -21,6 +21,8 @@ from apps.content.models import Post
 from apps.core.models import Activity, Media
 from apps.hemis import get_client
 from apps.hemis.models import HemisSnapshot
+from apps.core.activity import log_activity
+from apps.pages import legacy_files
 
 from .auth import error
 from .collections import ALL, EDITORS, MEDIA_ROLES, SDG, SUPER, youtube_id
@@ -188,6 +190,37 @@ class HemisView(PanelView):
             'faculties': faculties, 'staff': staff,
             'staffDepartments': client.staff_departments('uz'),
         })
+
+
+class LegacyFilesView(PanelView):
+    """BRM hujjatlari: eski saytdan (uzswlu.uz) o'zimizning serverga ko'chirish. GET — nechta hujjat hali eski saytda va
+    jarayon holati; POST {action: start|stop} — fon jarayonini boshlash/to'xtatish (admin sahifasi holatni GET bilan kuzatadi)."""
+
+    @staticmethod
+    def allowed(request) -> bool:  # BRM'ni tahrirlay oladiganlar (superadmin yoki «sdg» bo'limida tahrirlash huquqi)
+        u = request.user
+        return bool(u and u.is_authenticated and u.status != 'disabled' and (u.role == 'superadmin' or rl.allows(u, 'sdg', 'update')))
+
+    @extend_schema(tags=TAG, summary='BRM: eski saytda qolgan hujjatlar soni va ko‘chirish holati', responses=OpenApiTypes.OBJECT)
+    def get(self, request):
+        if not self.allowed(request):
+            return error('Ruxsat yo‘q', 403)
+        return Response({**legacy_files.counts(), 'job': legacy_files.job_state()})
+
+    @extend_schema(tags=TAG, summary='BRM: eski saytdan ko‘chirishni boshlash yoki to‘xtatish', request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
+    def post(self, request):
+        if not self.allowed(request):
+            return error('Ruxsat yo‘q', 403)
+        action = request.data.get('action') if isinstance(request.data, dict) else None
+        if action == 'stop':
+            return Response({'job': legacy_files.stop_job()})
+        if action != 'start':
+            return error('action: start yoki stop', 400)
+        was = legacy_files.job_state().get('running')
+        job = legacy_files.start_job(by=getattr(request.user, 'name', '') or request.user.username)
+        if not was and job.get('running'):
+            log_activity(request, action='update', entity='sdg-goals', label=f"BRM hujjatlarini eski saytdan ko‘chirish boshlandi ({job['total']} ta)")
+        return Response({'job': job})
 
 
 class SdgCountsView(PanelView):

@@ -5,6 +5,7 @@ import { api, type I18n, type Paginated } from '@/lib/api'
 import { initials } from '@/lib/auth'
 import { LANGS, type Lang, SITE_URL } from '@/lib/constants'
 import { hemisBadge, useHemis } from '@/lib/hemis'
+import EditorBar from '@/components/EditorBar.vue'
 
 // Xodimlar: F.I.Sh., lavozim va bo'lim HEMIS'dan; bio (4 tilda), ilmiy profillar va saytda ko'rinishi — shu yerda
 type Profile = { id: number; hemisId: string; name?: string | null; bio?: I18n; orcid?: string | null; scholar?: string | null; scopus?: string | null; researchgate?: string | null; hidden?: boolean }
@@ -177,6 +178,10 @@ const color = (id: string) => COLORS[Number(id) % COLORS.length]
       </section>
 
       <form v-if="current" class="card flex min-w-0 flex-[1_1_360px] flex-col gap-3 px-5 py-[18px]" @submit.prevent="save">
+        <EditorBar submit :saving="saving" @close="sel = null">
+          <span class="text-sm font-bold">Xodim profili</span>
+          <template #actions><a :href="`${SITE_URL}/teacher/${current.id}`" target="_blank" rel="noopener" class="btn-ghost h-9! px-3! text-sm!">Saytda ↗</a></template>
+        </EditorBar>
         <div class="flex items-center gap-3">
           <span aria-hidden="true" class="grid size-14 shrink-0 place-items-center rounded-full font-bold text-white" :style="{ background: color(current.id) }">{{ initials(current.name) }}</span>
           <span class="leading-snug"><b class="block text-base">{{ current.name }}</b><span class="text-[13px] text-muted">{{ current.employments.map(e => e.position).join(', ') }}</span></span>
@@ -192,7 +197,7 @@ const color = (id: string) => COLORS[Number(id) % COLORS.length]
           <div class="mb-1.5 flex items-center justify-between gap-2">
             <span class="label mb-0!">Bio</span>
             <div role="tablist" aria-label="Til" class="flex gap-1">
-              <button v-for="l in LANGS" :key="l.code" type="button" role="tab" :aria-selected="lang === l.code" class="h-7 min-w-[38px] rounded-lg px-2 text-[11px] font-bold" :class="lang === l.code ? 'bg-ink text-white' : 'border border-field bg-white text-muted'" @click="lang = l.code">{{ l.short }}</button>
+              <button v-for="l in LANGS" :key="l.code" type="button" role="tab" :aria-selected="lang === l.code" class="h-7 min-w-[38px] rounded-lg px-2 text-[11px] font-bold" :class="lang === l.code ? 'bg-mint text-ink' : 'border border-field bg-white text-muted'" @click="lang = l.code">{{ l.short }}</button>
             </div>
           </div>
           <textarea v-model="form.bio[lang]" rows="4" class="field h-auto! py-2.5 leading-relaxed" :aria-label="`Bio · ${lang}`" />
@@ -207,10 +212,6 @@ const color = (id: string) => COLORS[Number(id) % COLORS.length]
         <p class="rounded-[10px] bg-brand-50 px-3 py-2.5 text-xs leading-normal text-brand-800">Xodim bularni öz kabinetidan ham töldiriši mumkin.</p>
         <p v-if="error" class="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-800">{{ error }}</p>
         <p v-else-if="saved" class="rounded-xl bg-[#DDFBF0] px-3.5 py-2.5 text-sm text-[#0B5A43]">Saqlandi — saytda yangilandi.</p>
-        <div class="flex gap-2">
-          <a :href="`${SITE_URL}/teacher/${current.id}`" target="_blank" rel="noopener" class="btn-ghost h-[42px]! flex-1">Saytda köriş ↗</a>
-          <button type="submit" class="btn-primary h-[42px]! flex-1" :disabled="saving">{{ saving ? 'Saqlanmoqda…' : 'Saqlaş' }}</button>
-        </div>
       </form>
     </div>
   </div>

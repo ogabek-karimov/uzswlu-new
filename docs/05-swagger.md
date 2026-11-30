@@ -30,7 +30,7 @@ Productionda `API_DOCS_PUBLIC=false`: hujjatni faqat admin panelga kirgan xodim 
 |---|---|---|
 | Ochiq sayt API'si (`/api/home`, `/api/posts`…) | **shartnoma** `frontend/docs/openapi.yaml` (Docker'da ulangan; bo‘lmasa `backend/apps/api/contract/openapi.yaml` nusxasi) | `apps/api/swagger.py: merge_contract` |
 | Admin API (`/api/cms/*`) | kolleksiya kodidan **avtomatik** (qo‘lda yozilgan ro‘yxat yo‘q) | `apps/api/swagger_fields.py`, `swagger.py: _expand_admin` |
-| Rollar (`x-roles`) va «Rollar» bo‘limi | **bazadagi rollardan** (admin → Rollar, Ruxsatlar kutubxonasi): har rol uchun haqiqiy `can()` tekshiriladi; yangi yoki o‘zgartirilgan rol darhol ko‘rinadi (`x-role-catalog`), `?role=` ham shu rollarni qabul qiladi | `swagger.py: _probe`, `_tag_roles` |
+| Rollar (`x-roles`) va «Rollar» bo‘limi | **bazadagi rollardan** (admin → Rollar va ruxsatlar: rollar va ruxsat to‘plamlari): har rol uchun haqiqiy `can()` tekshiriladi; yangi yoki o‘zgartirilgan rol darhol ko‘rinadi (`x-role-catalog`), `?role=` ham shu rollarni qabul qiladi | `swagger.py: _probe`, `_tag_roles` |
 | Rol filtri `?role=` | schema postprocessing | `swagger.py: filter_by_role` |
 | Sahifa dizayni va kirish paneli | `backend/apps/api/templates/api/swagger_modern.html` | — |
 

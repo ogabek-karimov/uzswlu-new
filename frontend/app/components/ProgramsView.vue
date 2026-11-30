@@ -84,12 +84,12 @@ useSeo({ title: () => t(`programs.${props.level}.title`), description: () => t(`
     </section>
 
     <section class="mx-auto max-w-7xl px-4 pt-10 pb-24 sm:px-6 lg:px-8">
-      <!-- Ta'lim şakli: segmentli tanlagiç — tanlangan tugma ostida töq «pill» silliq suriladi; son yozuv yonida kiçik indeks -->
+      <!-- Ta'lim şakli: segmentli tanlagiç — tanlangan tugma ostida och yashil «pill» silliq suriladi; son yozuv yonida kiçik indeks -->
       <span class="mb-2 block text-xs font-semibold tracking-[0.08em] text-muted uppercase" aria-hidden="true">{{ t('programs.forms.label') }}</span>
       <div ref="formBar" role="group" :aria-label="t('programs.forms.label')" class="relative isolate mb-6 flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-white p-1.5 shadow-[0_18px_40px_-30px_rgb(56_43_133/0.45)] sm:inline-flex">
         <span
           v-if="pill"
-          class="absolute inset-y-1.5 -z-10 rounded-full bg-[linear-gradient(135deg,#382b85,#13112f)] shadow-[0_10px_24px_-10px_rgb(56_43_133/0.9)] transition-[left,width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          class="absolute inset-y-1.5 -z-10 rounded-full bg-[linear-gradient(135deg,var(--color-accent-400),#3ee0a6)] shadow-[0_10px_24px_-12px_rgb(0_196_140/0.7)] transition-[left,width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
           :style="{ left: `${pill.left}px`, width: `${pill.width}px` }"
           aria-hidden="true"
         />
@@ -100,10 +100,10 @@ useSeo({ title: () => t(`programs.${props.level}.title`), description: () => t(`
           :data-form="f.id"
           :aria-pressed="form === f.id"
           class="inline-flex h-11 shrink-0 items-center rounded-full px-5 text-[15px] font-semibold tracking-[-0.01em] whitespace-nowrap transition-colors duration-300"
-          :class="form === f.id ? ['text-white', !pill && 'live-active'] : 'text-ink/70 hover:text-ink'"
+          :class="form === f.id ? ['text-ink', !pill && 'bg-accent-400'] : 'text-ink/70 hover:text-ink'"
           @click="form = f.id"
         >
-          <span>{{ f.title }}<sup class="relative -top-[0.35em] ml-1 align-baseline text-[11px] font-bold tabular-nums transition-colors" :class="form === f.id ? 'text-accent-400' : 'text-brand-600/70'">{{ f.count }}</sup></span>
+          <span>{{ f.title }}<sup class="relative -top-[0.35em] ml-1 align-baseline text-[11px] font-bold tabular-nums transition-colors" :class="form === f.id ? 'text-accent-700' : 'text-brand-600/70'">{{ f.count }}</sup></span>
         </button>
       </div>
       <span class="mb-2 block text-xs font-semibold tracking-[0.08em] text-muted uppercase" aria-hidden="true">{{ t('programs.groups') }}</span>

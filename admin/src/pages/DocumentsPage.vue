@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EditorBar from '@/components/EditorBar.vue'
 import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { api, type I18n, type MediaDoc, type Paginated, uploadMedia } from '@/lib/api'
 import { dateTime, fileSize } from '@/lib/format'
@@ -196,10 +197,10 @@ async function saveCat() {
 
       <div class="flex min-w-0 flex-[999_1_560px] flex-col gap-[18px]">
         <form v-if="editing !== null" ref="formEl" class="card border-2! border-brand-700! px-5 py-[18px]" :aria-label="editing === 'new' ? 'Yangi hujjat' : 'Hujjatni tahrirlaş'" @submit.prevent="save">
-          <div class="flex items-center justify-between gap-2.5">
+          <EditorBar submit :saving="saving" @close="editing = null">
             <h2 class="text-base font-bold">{{ editing === 'new' ? 'Yangi hujjat' : 'Hujjatni tahrirlaş' }}</h2>
-            <button type="button" aria-label="Yopiş" class="grid size-[34px] place-items-center rounded-full bg-canvas text-muted" @click="editing = null"><Icon name="x" :size="15" /></button>
-          </div>
+            <template v-if="editing !== 'new'" #actions><button type="button" class="btn-danger h-9! px-3! text-sm!" @click="remove">Öçiriş</button></template>
+          </EditorBar>
           <div class="mt-3.5"><I18nFields v-model="form.title" label="Nomi" required :placeholders="{ uz: 'Masalan: Ilmiy kengaş nizomi', ru: 'Положение об Учёном совете', en: 'Academic Council regulations', zh: '学术委员会章程' }" /></div>
           <div class="mt-3 grid gap-3 sm:grid-cols-2">
             <div><label for="dc-cat" class="label">Kategoriya</label><select id="dc-cat" v-model="form.category" class="field"><option v-for="c in cats" :key="c.id" :value="c.id">{{ c.title.uz }}</option></select></div>
@@ -223,7 +224,7 @@ async function saveCat() {
             <p class="mt-1.5 text-xs text-subtle">{{ DOC_MODES.find(m => m.value === form.display)?.note }}</p>
             <div v-if="form.display === 'embed'" class="mt-2 flex items-center gap-2 text-xs text-muted">
               Ramka balandligi:
-              <button v-for="h in [480, 680, 880]" :key="h" type="button" class="h-8 rounded-lg px-2.5 font-semibold" :class="form.height === h ? 'bg-ink text-white' : 'border border-field bg-white'" :aria-pressed="form.height === h" @click="form.height = h">{{ h }} px</button>
+              <button v-for="h in [480, 680, 880]" :key="h" type="button" class="h-8 rounded-lg px-2.5 font-semibold" :class="form.height === h ? 'bg-mint text-ink' : 'border border-field bg-white'" :aria-pressed="form.height === h" @click="form.height = h">{{ h }} px</button>
             </div>
           </div>
 
@@ -237,11 +238,6 @@ async function saveCat() {
           </div>
 
           <p v-if="error" class="mt-3 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-800">{{ error }}</p>
-          <div class="mt-3.5 flex flex-wrap justify-end gap-2">
-            <button v-if="editing !== 'new'" type="button" class="btn-danger mr-auto h-[42px]!" @click="remove">Öçiriş</button>
-            <button type="button" class="btn-ghost h-[42px]!" @click="editing = null">Bekor qiliş</button>
-            <button type="submit" class="btn-primary h-[42px]!" :disabled="saving">{{ saving ? 'Saqlanmoqda…' : 'Saqlaş' }}</button>
-          </div>
         </form>
 
         <section class="card overflow-hidden">

@@ -77,7 +77,7 @@ const langLabel = () => LANGS.find(l => l.code === props.lang)!.short
         Ramka balandligi:
         <button
           v-for="h in [480, 680, 880]" :key="h" type="button" :aria-pressed="(a.height ?? 680) === h"
-          class="h-7 rounded-full px-2.5 font-semibold" :class="(a.height ?? 680) === h ? 'bg-ink text-white' : 'border border-field bg-white text-[#3D3958]'"
+          class="h-7 rounded-full px-2.5 font-semibold" :class="(a.height ?? 680) === h ? 'bg-mint text-ink' : 'border border-field bg-white text-[#3D3958]'"
           @click="a.height = h"
         >{{ h }}px</button>
       </div>

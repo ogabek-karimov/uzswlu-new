@@ -37,7 +37,7 @@ const columns = computed(() => {
       <NuxtLink
         v-if="group.overview"
         :to="localePath(group.overview)"
-        class="group/ovb mt-5 inline-flex h-11 items-center gap-2 self-start rounded-full bg-brand-800 px-[18px] text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+        class="group/ovb mt-5 inline-flex h-11 items-center gap-2 self-start rounded-full bg-accent-400 px-[18px] text-sm font-semibold text-ink transition-colors hover:bg-accent-300"
       >
         {{ t('nav.overview') }}
         <Icon name="lucide:arrow-right" class="size-4 transition-transform group-hover/ovb:translate-x-1" />

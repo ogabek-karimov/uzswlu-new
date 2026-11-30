@@ -97,7 +97,7 @@ useSeo({ title: () => t('posts.title'), description: () => t('posts.lead') })
                 <option v-for="m in data?.months ?? []" :key="m" :value="m" :selected="m === month">{{ monthLabel(m) }}</option>
               </select>
             </label>
-            <button v-if="month" type="button" class="mr-1.5 grid size-9 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-800 transition-colors hover:bg-brand-800 hover:text-white" :aria-label="t('posts.allMonths')" @click="setFilters({ month: '' })">
+            <button v-if="month" type="button" class="mr-1.5 grid size-9 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-800 transition-colors hover:bg-accent-400 hover:text-ink" :aria-label="t('posts.allMonths')" @click="setFilters({ month: '' })">
               <Icon name="lucide:x" class="size-4" />
             </button>
             <Icon v-else name="lucide:chevron-down" class="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-brand-600" />
@@ -182,8 +182,8 @@ useSeo({ title: () => t('posts.title'), description: () => t('posts.lead') })
     <section class="mx-auto max-w-7xl px-4 pt-16 pb-24 sm:px-6 lg:px-8">
       <a href="https://t.me/UzSWLU" target="_blank" rel="noopener" class="group flex flex-wrap items-center justify-between gap-5 rounded-[28px] live-blue px-6 py-7 text-white sm:px-9 sm:py-8">
         <span class="flex items-center gap-4">
-          <span class="grid size-14 shrink-0 place-items-center rounded-full bg-accent-400 text-ink">
-            <Icon name="simple-icons:telegram" class="size-6" />
+          <span class="grid size-14 shrink-0 place-items-center rounded-full bg-white text-[#26A5E4]">
+            <Icon name="simple-icons:telegram" class="size-8" />
           </span>
           <span>
             <span class="block font-display text-2xl font-semibold sm:text-[26px]">{{ t('posts.telegram.title') }}</span>

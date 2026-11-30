@@ -46,7 +46,7 @@ const tel = (phone: string) => `tel:${phone.startsWith('+') ? '' : '+998'}${phon
           </li>
           <li v-if="c.email">
             <a :href="`mailto:${c.email}`" class="group/row flex min-w-0 items-center gap-2.5 font-medium text-ink transition-colors hover:text-brand-700">
-              <span class="grid size-8 shrink-0 place-items-center rounded-[10px] bg-brand-50 text-brand-700 transition-colors group-hover/row:bg-brand-800 group-hover/row:text-white" aria-hidden="true"><Icon name="lucide:mail" class="size-4" /></span>
+              <span class="grid size-8 shrink-0 place-items-center rounded-[10px] bg-brand-50 text-brand-700 transition-colors group-hover/row:bg-accent-400 group-hover/row:text-ink" aria-hidden="true"><Icon name="lucide:mail" class="size-4" /></span>
               <span class="min-w-0 break-all">{{ c.email }}</span>
             </a>
           </li>
@@ -56,15 +56,15 @@ const tel = (phone: string) => `tel:${phone.startsWith('+') ? '' : '+998'}${phon
           :href="c.mapUrl"
           target="_blank"
           rel="noopener"
-          class="group/route relative flex items-center gap-2.5 overflow-hidden rounded-full border border-brand-100 bg-brand-50/70 py-1.5 pr-4 pl-1.5 text-sm font-semibold text-brand-800 transition-colors duration-300 hover:border-transparent hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400"
+          class="group/route relative flex items-center gap-2.5 overflow-hidden rounded-full border border-brand-100 bg-brand-50/70 py-1.5 pr-4 pl-1.5 text-sm font-semibold text-brand-800 transition-colors duration-300 hover:border-transparent hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400"
         >
-          <!-- Kursor kelganda — indigo gradient chapdan to'ladi -->
-          <span class="absolute inset-0 origin-left scale-x-0 bg-[linear-gradient(120deg,#382b85,#13112f)] transition-transform duration-500 ease-out group-hover/route:scale-x-100" aria-hidden="true" />
-          <span class="relative grid size-8 shrink-0 place-items-center rounded-full bg-white text-brand-700 shadow-[0_4px_12px_-6px_rgb(56_43_133/0.6)] transition-colors group-hover/route:bg-accent-400 group-hover/route:text-ink" aria-hidden="true">
+          <!-- Kursor kelganda — och yashil gradient chapdan to'ladi -->
+          <span class="absolute inset-0 origin-left scale-x-0 bg-[linear-gradient(135deg,var(--color-accent-400),#3ee0a6)] transition-transform duration-500 ease-out group-hover/route:scale-x-100" aria-hidden="true" />
+          <span class="relative grid size-8 shrink-0 place-items-center rounded-full bg-white text-brand-700 shadow-[0_4px_12px_-6px_rgb(56_43_133/0.6)] transition-colors group-hover/route:bg-white group-hover/route:text-accent-700" aria-hidden="true">
             <Icon name="lucide:navigation" class="size-4" />
           </span>
           <span class="relative flex-1">{{ t('contact.route') }}</span>
-          <Icon name="lucide:arrow-up-right" class="relative size-4 transition-transform duration-300 group-hover/route:translate-x-0.5 group-hover/route:-translate-y-0.5 group-hover/route:text-accent-400" aria-hidden="true" />
+          <Icon name="lucide:arrow-up-right" class="relative size-4 transition-transform duration-300 group-hover/route:translate-x-0.5 group-hover/route:-translate-y-0.5 group-hover/route:text-accent-700" aria-hidden="true" />
         </a>
       </div>
     </li>

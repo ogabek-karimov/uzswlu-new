@@ -123,7 +123,7 @@ async function copyImage() {
           <button
             type="button"
             class="inline-flex h-11 items-center gap-2 rounded-[14px] px-[18px] text-sm font-semibold transition-colors"
-            :class="step >= 1 ? 'border border-line bg-white text-accent-600' : 'bg-ink text-white hover:bg-brand-800'"
+            :class="step >= 1 ? 'border border-line bg-white text-accent-600' : 'bg-accent-400 text-ink hover:bg-accent-300'"
             @click="copyLinks"
           >
             <Icon v-if="step >= 1" name="lucide:check" class="size-4" />
@@ -141,7 +141,7 @@ async function copyImage() {
           <button
             type="button"
             class="inline-flex h-11 items-center gap-2 rounded-[14px] px-[18px] text-sm font-semibold transition-colors"
-            :class="step >= 2 ? 'border border-line bg-white text-accent-600' : step === 1 ? 'bg-ink text-white hover:bg-brand-800' : 'border border-line bg-white text-ink hover:border-accent-500'"
+            :class="step >= 2 ? 'border border-line bg-white text-accent-600' : step === 1 ? 'bg-accent-400 text-ink hover:bg-accent-300' : 'border border-line bg-white text-ink hover:border-accent-500'"
             @click="copyImage"
           >
             <Icon v-if="step >= 2" name="lucide:check" class="size-4" />

@@ -72,7 +72,7 @@ function remove(s: InfoSection) {
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div role="tablist" aria-label="Til" class="flex gap-1">
-              <button v-for="l in LANGS" :key="l.code" type="button" role="tab" :aria-selected="lang === l.code" class="h-7 min-w-[38px] rounded-lg px-2 text-[11px] font-bold" :class="lang === l.code ? 'bg-ink text-white' : filled(s, l.code) ? 'border border-emerald-200 bg-emerald-50 text-emerald-700' : 'border border-field bg-white text-muted'" @click="lang = l.code">{{ l.short }}</button>
+              <button v-for="l in LANGS" :key="l.code" type="button" role="tab" :aria-selected="lang === l.code" class="h-7 min-w-[38px] rounded-lg px-2 text-[11px] font-bold" :class="lang === l.code ? 'bg-mint text-ink' : filled(s, l.code) ? 'border border-emerald-200 bg-emerald-50 text-emerald-700' : 'border border-field bg-white text-muted'" @click="lang = l.code">{{ l.short }}</button>
             </div>
             <button v-if="s.custom" type="button" class="text-xs font-semibold text-red-600 hover:underline" @click="remove(s)">Bölimni öçiriş</button>
           </div>

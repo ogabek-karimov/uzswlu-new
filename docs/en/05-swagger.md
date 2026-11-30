@@ -30,7 +30,7 @@ In production `API_DOCS_PUBLIC=false`: only staff signed in to the admin panel s
 |---|---|---|
 | Public site API (`/api/home`, `/api/posts`…) | **the contract** `frontend/docs/openapi.yaml` (mounted in Docker; otherwise the copy `backend/apps/api/contract/openapi.yaml`) | `apps/api/swagger.py: merge_contract` |
 | Admin API (`/api/cms/*`) | **generated** from the collection code (no hand-written list) | `apps/api/swagger_fields.py`, `swagger.py: _expand_admin` |
-| Roles (`x-roles`) and the “Rollar” section | **from the roles in the database** (admin → Roles, Permission library): the real `can()` is called for every role; a new or changed role shows up at once (`x-role-catalog`), and `?role=` accepts those roles | `swagger.py: _probe`, `_tag_roles` |
+| Roles (`x-roles`) and the “Rollar” section | **from the roles in the database** (admin → Roles and permissions: roles and permission sets): the real `can()` is called for every role; a new or changed role shows up at once (`x-role-catalog`), and `?role=` accepts those roles | `swagger.py: _probe`, `_tag_roles` |
 | Role filter `?role=` | schema postprocessing | `swagger.py: filter_by_role` |
 | Page design and sign-in panel | `backend/apps/api/templates/api/swagger_modern.html` | — |
 

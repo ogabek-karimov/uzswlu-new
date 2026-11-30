@@ -163,8 +163,8 @@ const typeLabel = (t: string) => POST_TYPES.find(p => p.value === t)?.label ?? t
     </section>
 
     <div role="tablist" aria-label="Profil bölimlari" class="flex gap-1 self-start rounded-2xl bg-white p-1 ring-1 ring-line">
-      <button type="button" role="tab" :aria-selected="tab === 'general'" class="h-10 rounded-xl px-4 text-sm font-semibold" :class="tab === 'general' ? 'bg-night text-white' : 'text-muted hover:text-ink'" @click="setTab('general')">Umumiy</button>
-      <button type="button" role="tab" :aria-selected="tab === 'security'" class="flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold" :class="tab === 'security' ? 'bg-night text-white' : 'text-muted hover:text-ink'" @click="setTab('security')">
+      <button type="button" role="tab" :aria-selected="tab === 'general'" class="h-10 rounded-xl px-4 text-sm font-semibold" :class="tab === 'general' ? 'bg-mint text-ink' : 'text-muted hover:text-ink'" @click="setTab('general')">Umumiy</button>
+      <button type="button" role="tab" :aria-selected="tab === 'security'" class="flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold" :class="tab === 'security' ? 'bg-mint text-ink' : 'text-muted hover:text-ink'" @click="setTab('security')">
         Xavfsizlik<span v-if="!me?.twoFactorEnabled" class="size-2 rounded-full bg-[#F79009]" aria-label="2FA öçiq" />
       </button>
     </div>

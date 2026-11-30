@@ -145,7 +145,7 @@ const menuClass = 'flex items-center gap-3 rounded-[14px] px-3.5 py-3 font-mediu
       <template v-if="error?.statusCode === 403">
         <h1 class="mt-6 text-2xl font-bold text-ink">{{ t('cabinet.noRole.title') }}</h1>
         <p class="mx-auto mt-3 max-w-xl leading-relaxed text-muted">{{ t('cabinet.noRole.text') }}</p>
-        <NuxtLink :to="localePath('/aloqa')" class="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-brand-800 px-6 font-semibold text-white hover:bg-brand-900">
+        <NuxtLink :to="localePath('/aloqa')" class="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-accent-400 px-6 font-semibold text-ink hover:bg-accent-300">
           {{ t('cabinet.support.link') }}<Icon name="lucide:arrow-up-right" class="size-4" />
         </NuxtLink>
       </template>
@@ -222,7 +222,7 @@ const menuClass = 'flex items-center gap-3 rounded-[14px] px-3.5 py-3 font-mediu
 
         <!-- Texnik yordam -->
         <div class="flex gap-4 rounded-3xl bg-[linear-gradient(135deg,var(--color-brand-50),var(--color-accent-100))] p-5">
-          <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-900 text-accent-400"><Icon name="lucide:headset" class="size-[22px]" /></span>
+          <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-white text-accent-700 ring-1 ring-accent-400/50"><Icon name="lucide:headset" class="size-[22px]" /></span>
           <span>
             <b class="block text-ink">{{ t('cabinet.support.title') }}</b>
             <span class="mt-1 block text-sm leading-relaxed text-muted">{{ t('cabinet.support.text') }}</span>

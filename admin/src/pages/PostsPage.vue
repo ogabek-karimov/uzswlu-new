@@ -261,7 +261,7 @@ const authorName = (p: Post) => (p.author && typeof p.author === 'object' ? p.au
         <nav aria-label="Sahifalar" class="flex gap-1">
           <button
             v-for="n in result.totalPages" :key="n" type="button" :aria-current="n === page ? 'page' : undefined"
-            class="grid h-[34px] min-w-[34px] place-items-center rounded-[9px] px-2 font-semibold" :class="n === page ? 'bg-brand-800 text-white' : 'border border-field text-ink'"
+            class="grid h-[34px] min-w-[34px] place-items-center rounded-[9px] px-2 font-semibold" :class="n === page ? 'bg-mint text-ink' : 'border border-field text-ink'"
             @click="page = n"
           >{{ n }}</button>
         </nav>

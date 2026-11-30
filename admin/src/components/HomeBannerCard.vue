@@ -51,6 +51,8 @@ async function toggleVisible() {
         <h2 class="text-base font-bold">Bayram banneri</h2>
         <p class="mt-1 text-[13px] text-muted">Boş sahifada «Biz bilan bog‘laniş» va «Davlat ramzlari» orasida. Faqat bitta rasm — yangisi eskisining örniga turadi.</p>
       </div>
+      <div class="flex flex-wrap items-center gap-2">
+      <button type="button" class="btn-primary h-10! px-4! text-sm!" :disabled="saving" @click="save()">{{ saving ? 'Saqlanmoqda…' : 'Saqlaş' }}</button>
       <button
         type="button"
         class="inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors"
@@ -63,6 +65,7 @@ async function toggleVisible() {
         <Icon :name="form.visible ? 'eye' : 'eyeOff'" :size="18" />
         {{ form.visible ? 'Saytda körinadi' : 'Yaşirilgan' }}
       </button>
+      </div>
     </div>
 
     <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -79,8 +82,5 @@ async function toggleVisible() {
     </div>
 
     <p v-if="message" class="rounded-xl px-3.5 py-2.5 text-sm" :class="failed ? 'bg-red-50 text-red-800' : 'bg-[#DDFBF0] text-[#0B5A43]'">{{ message }}</p>
-    <div>
-      <button type="button" class="btn-primary h-[46px] px-5" :disabled="saving" @click="save()">{{ saving ? 'Saqlanmoqda…' : 'Bannerni saqlaş' }}</button>
-    </div>
   </section>
 </template>

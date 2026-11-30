@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Ma'lumot bo'limlari (qolib: backend `apps/structure/info.py`) — fakultet va kafedra sahifasida. HEMIS'da yo'q ma'lumot
 // (tarix, faoliyat, hamkorlik, yutuqlar…), admin → Fakultetlar / Kafedralar. Ixcham: yig'iladigan bloklar, 2 ustun;
-// bo'limlar ko'p bo'lsa hammasi yopiq, 1–2 ta bo'lsa birinchisi ochiq.
+// sahifaga kirganda hamma bo'lim doim yopiq (bosilganda ochiladi).
 import type { InfoSection } from '#shared/types/api'
 
 const props = defineProps<{ sections: InfoSection[] }>()
@@ -14,7 +14,7 @@ const ICONS: Record<string, string> = {
 }
 
 const open = ref<boolean[]>([])
-watch(() => props.sections, list => { open.value = list.map((_, i) => list.length <= 2 && i === 0) }, { immediate: true })
+watch(() => props.sections, list => { open.value = list.map(() => false) }, { immediate: true })
 const allOpen = computed(() => open.value.length > 0 && open.value.every(Boolean))
 function toggleAll() {
   const next = !allOpen.value

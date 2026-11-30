@@ -273,11 +273,11 @@ html[data-scheme] [data-speaking] {
 .tab-btn:hover:not(.is-active) .tab-num { background: var(--color-accent-400); color: var(--color-ink); transform: rotate(-8deg); }
 .tab-btn.is-active {
   border-color: transparent;
-  background: linear-gradient(135deg, var(--color-brand-900), var(--color-brand-700));
-  color: #fff;
-  box-shadow: 0 18px 34px -20px rgb(28 21 72 / 0.75);
+  background: linear-gradient(135deg, var(--color-accent-400), #3ee0a6);
+  color: var(--color-ink);
+  box-shadow: 0 18px 34px -20px rgb(0 196 140 / 0.7);
 }
-.tab-btn.is-active .tab-num { background: var(--color-accent-400); color: var(--color-ink); }
+.tab-btn.is-active .tab-num { background: #fff; color: var(--color-accent-700); }
 
 .tab-pill {
   display: inline-flex;

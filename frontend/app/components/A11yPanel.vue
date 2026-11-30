@@ -82,7 +82,7 @@ function toggleVoice() {
           type="button"
           :aria-pressed="a11y.voice.value"
           class="flex h-10 items-center gap-1.5 rounded-xl border-2 px-3 text-[13px] font-bold transition-colors"
-          :class="a11y.voice.value ? 'border-brand-800 bg-brand-800 text-white' : 'border-line bg-white text-ink hover:bg-brand-50'"
+          :class="a11y.voice.value ? 'border-accent-400 bg-accent-400 text-ink' : 'border-line bg-white text-ink hover:bg-brand-50'"
           @click="toggleVoice"
         >
           <Icon :name="a11y.voice.value ? 'lucide:volume-2' : 'lucide:volume-x'" class="size-[18px]" />

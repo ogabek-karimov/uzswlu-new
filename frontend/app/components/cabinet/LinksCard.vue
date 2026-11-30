@@ -114,7 +114,7 @@ function saveRow(id: number) {
           <button
             type="button"
             class="flex h-12 shrink-0 items-center gap-1.5 rounded-[14px] px-4 text-sm font-bold transition-colors"
-            :class="row.saved ? 'bg-accent-100 text-accent-700' : 'bg-brand-900 text-white hover:bg-brand-800'"
+            :class="row.saved ? 'bg-accent-100 text-accent-700' : 'bg-accent-400 text-ink hover:bg-accent-300'"
             @click="saveRow(row.id)"
           >
             <Icon v-if="row.saved" name="lucide:check" class="size-4" />

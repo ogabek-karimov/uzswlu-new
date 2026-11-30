@@ -38,7 +38,7 @@ useSeo({ title: () => t('facultyList.title'), description: () => t('faculties.te
               <span class="mt-1 block text-[17px] leading-snug font-semibold [overflow-wrap:anywhere] sm:text-[19px]">{{ f.name }}</span>
               <span class="mt-2 block text-[13px] text-muted">{{ t('facultyList.meta', { departments: f.departments, programs: f.programs }) }}</span>
             </span>
-            <span class="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-800 transition-colors group-hover:bg-brand-800 group-hover:text-white" aria-hidden="true">
+            <span class="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-800 transition-colors group-hover:bg-accent-400 group-hover:text-ink" aria-hidden="true">
               <Icon name="lucide:arrow-right" class="size-4" />
             </span>
           </NuxtLink>

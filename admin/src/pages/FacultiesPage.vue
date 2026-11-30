@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { api, type I18n, type MediaDoc, type Paginated, uploadMedia } from '@/lib/api'
 import { LANGS, type Lang, SITE_URL } from '@/lib/constants'
+import Icon from '@/components/Icon.vue'
 import { hemisBadge, useHemis } from '@/lib/hemis'
 import { mediaUrl } from '@/lib/posts'
 import { useSortable } from '@/lib/sortable'
@@ -145,7 +146,13 @@ const idx = computed(() => list.value.findIndex(f => f.id === sel.value))
               <h2 class="text-[22px] font-bold [overflow-wrap:anywhere]">{{ form.name.uz || current.name.uz }}</h2>
               <p class="mt-1 text-[13px] text-muted">/faculty/{{ current.slug }}</p>
             </div>
-            <a :href="`${SITE_URL}/faculty/${current.slug}`" target="_blank" rel="noopener" class="btn-ghost mb-1 h-10!">Saytda köriş ↗</a>
+            <div class="mb-1 flex flex-wrap items-center gap-1.5">
+              <span v-if="error" class="text-sm text-red-600" role="alert">{{ error }}</span>
+              <span v-else-if="saved" class="text-sm text-[#0B5A43]">Saqlandi ✓</span>
+              <a :href="`${SITE_URL}/faculty/${current.slug}`" target="_blank" rel="noopener" class="btn-ghost h-10! px-3!">Saytda ↗</a>
+              <button type="button" class="btn-primary h-10! px-4!" :disabled="saving" @click="save">{{ saving ? 'Saqlanmoqda…' : 'Saqlaş' }}</button>
+              <button type="button" class="btn-ghost h-10! gap-1 px-3!" @click="pick(null)"><Icon name="x" :size="15" /> Yopiş</button>
+            </div>
           </div>
         </section>
 
@@ -157,7 +164,7 @@ const idx = computed(() => list.value.findIndex(f => f.id === sel.value))
               <div class="mb-1.5 flex items-center justify-between gap-2">
                 <span class="label mb-0!">Fakultet haqida va manzil</span>
                 <div role="tablist" aria-label="Til" class="flex gap-1">
-                  <button v-for="l in LANGS" :key="l.code" type="button" role="tab" :aria-selected="lang === l.code" class="h-7 min-w-[38px] rounded-lg px-2 text-[11px] font-bold" :class="lang === l.code ? 'bg-ink text-white' : 'border border-field bg-white text-muted'" @click="lang = l.code">{{ l.short }}</button>
+                  <button v-for="l in LANGS" :key="l.code" type="button" role="tab" :aria-selected="lang === l.code" class="h-7 min-w-[38px] rounded-lg px-2 text-[11px] font-bold" :class="lang === l.code ? 'bg-mint text-ink' : 'border border-field bg-white text-muted'" @click="lang = l.code">{{ l.short }}</button>
                 </div>
               </div>
               <textarea v-model="form.about[lang]" rows="5" class="field h-auto! py-2.5 leading-relaxed" :aria-label="`Fakultet haqida · ${lang}`" placeholder="Böş qolsa, saytda HEMIS’dagi / namunaviy matn körinadi" />
@@ -172,7 +179,6 @@ const idx = computed(() => list.value.findIndex(f => f.id === sel.value))
             <div><label for="fc-map" class="label">Xarita havolasi <span class="font-normal">(Google Maps, ixtiyoriy)</span></label><input id="fc-map" v-model="form.mapUrl" class="field" type="url"></div>
             <p v-if="error" class="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-800">{{ error }}</p>
             <p v-else-if="saved" class="rounded-xl bg-[#DDFBF0] px-3.5 py-2.5 text-sm text-[#0B5A43]">Saqlandi — saytda yangilandi.</p>
-            <div class="flex justify-end"><button type="submit" class="btn-primary h-[42px]!" :disabled="saving">{{ saving ? 'Saqlanmoqda…' : 'Saqlaş' }}</button></div>
           </form>
 
           <section class="card flex min-w-0 flex-[1_1_320px] flex-col gap-3 px-5 py-[18px]">

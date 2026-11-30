@@ -46,7 +46,7 @@ useSeoMeta({ title: () => (notFound.value ? t('notFound.title') : maintenance.va
               <Icon name="lucide:search" class="size-5" />
             </button>
             <input id="nf-q" v-model="query" type="search" autocomplete="off" :placeholder="t('notFound.placeholder')" class="h-full min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-muted">
-            <button type="submit" class="h-11 rounded-xl bg-ink px-[18px] text-sm font-semibold text-white">{{ t('search.submit') }}</button>
+            <button type="submit" class="h-11 rounded-xl bg-accent-400 px-[18px] text-sm font-semibold text-ink hover:bg-accent-300">{{ t('search.submit') }}</button>
           </div>
         </form>
         <div class="mt-[22px] flex flex-wrap justify-center gap-2.5 text-[15px] font-semibold">

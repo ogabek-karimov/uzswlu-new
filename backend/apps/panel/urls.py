@@ -27,6 +27,7 @@ urlpatterns = [
     path('panel/hemis', dashboard.HemisView.as_view()),
     path('panel/info-templates', dashboard.InfoTemplatesView.as_view()),
     path('panel/sdg-counts', dashboard.SdgCountsView.as_view()),
+    path('panel/legacy-files', dashboard.LegacyFilesView.as_view()),
     path('panel/notifications', dashboard.NotificationsView.as_view()),
 
     path('globals/<slug:slug>', v.GlobalView.as_view()),

@@ -6,6 +6,7 @@ import { ACTIONS, SECTIONS } from '@/lib/roles'
 // Ruxsatlar jadvali: har bo'lim × amal (ko'rish / qo'shish / tahrirlash / o'chirish). Yozish amali belgilansa — ko'rish ham avtomatik;
 // ko'rish olib tashlansa — bo'lim butunlay yopiladi. Qator boshidagi belgi — shu bo'limning hammasi, ustun sarlavhasi — shu amal hamma bo'limda.
 // `inherited` — rolga to'plamlardan kelgan amallar (kulrang, o'chirib bo'lmaydi: to'plamni olib tashlash kerak).
+// Ixcham ko'rinish: bo'limlar guruh ichida 2–3 ustunda, har birida 4 ta kichik tugma (K · Q · T · Ö); tepada — «hamma bo'limda» tugmalari.
 const model = defineModel<Record<string, Action[]>>({ required: true })
 const props = defineProps<{ disabled?: boolean; inherited?: Record<string, Action[]> }>()
 const groups = computed(() => [...new Set(SECTIONS.map(s => s.group))]) // bo'limlar serverdan keladi
@@ -40,41 +41,45 @@ function toggleCol(a: Action) {
   }
 }
 const total = computed(() => Object.keys(model.value).length)
+const letter = (a: Action) => ({ read: 'K', create: 'Q', update: 'T', delete: 'Ö' } as Record<Action, string>)[a]
 </script>
 
 <template>
-  <div class="overflow-x-auto rounded-2xl border border-line">
-    <table class="w-full min-w-[560px] border-collapse text-sm">
-      <thead>
-        <tr class="bg-[#FAF9FD] text-xs text-muted">
-          <th class="px-3.5 py-2.5 text-left font-semibold">Bölim <span class="font-normal text-subtle">· {{ total }} ta</span></th>
-          <th v-for="a in ACTIONS" :key="a.key" class="w-[92px] px-1 py-2.5 text-center font-semibold">
-            <button type="button" class="rounded-lg px-2 py-1 hover:bg-brand-50 hover:text-brand-700 disabled:hover:bg-transparent" :disabled="disabled" :title="`${a.label}: hamma bölimda yoqiş/öçiriş`" @click="toggleCol(a.key)">{{ a.label }}</button>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <template v-for="g in groups" :key="g">
-          <tr><td :colspan="ACTIONS.length + 1" class="bg-white px-3.5 pt-3 pb-1 text-[11px] font-bold tracking-[0.14em] text-muted uppercase">{{ g }}</td></tr>
-          <tr v-for="s in SECTIONS.filter(x => x.group === g)" :key="s.key" class="border-t border-[#F0EEF6] hover:bg-[#FBFAFE]">
-            <td class="px-3.5 py-2">
-              <label class="flex cursor-pointer items-center gap-2.5 font-medium" :class="disabled && 'cursor-default'">
-                <input type="checkbox" class="size-4 accent-brand-800" :checked="allRow(s.key)" :disabled="disabled" :aria-label="`${s.label}: hammasi`" @change="toggleRow(s.key)">
-                {{ s.label }}
-              </label>
-            </td>
-            <td v-for="a in ACTIONS" :key="a.key" class="px-1 py-2 text-center">
+  <div class="rounded-2xl border border-line">
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-t-2xl border-b border-line bg-[#FAF9FD] px-3.5 py-2 text-xs text-muted">
+      <span class="font-semibold">Bölimlar <span class="font-normal text-subtle">· {{ total }} ta tanlangan</span></span>
+      <div class="flex flex-wrap items-center gap-1">
+        <span class="mr-1">Hamma bölimda:</span>
+        <button
+          v-for="a in ACTIONS" :key="a.key" type="button" :disabled="disabled" :aria-pressed="allCol(a.key)" :title="`${a.label}: hamma bölimda yoqiş/öçiriş`"
+          class="inline-flex h-7 items-center gap-1 rounded-full border px-2.5 font-semibold transition-colors disabled:opacity-60"
+          :class="allCol(a.key) ? 'border-mint bg-mint text-ink' : 'border-line bg-white text-ink hover:border-brand-700'"
+          @click="toggleCol(a.key)"
+        ><b class="text-[11px]">{{ letter(a.key) }}</b>{{ a.label }}</button>
+      </div>
+    </div>
+    <div class="grid gap-3 p-3">
+      <div v-for="g in groups" :key="g">
+        <p class="px-1.5 pb-1 text-[11px] font-bold tracking-[0.14em] text-muted uppercase">{{ g }}</p>
+        <ul class="grid gap-x-3 gap-y-0.5 sm:grid-cols-2 xl:grid-cols-3">
+          <li v-for="s in SECTIONS.filter(x => x.group === g)" :key="s.key" class="flex items-center justify-between gap-2 rounded-lg px-1.5 py-1 hover:bg-[#FBFAFE]">
+            <label class="flex min-w-0 cursor-pointer items-center gap-2 text-[13px] font-medium" :class="disabled && 'cursor-default'" :title="s.label">
+              <input type="checkbox" class="size-3.5 shrink-0 accent-[#0b5a43]" :checked="allRow(s.key)" :disabled="disabled" :aria-label="`${s.label}: hammasi`" @change="toggleRow(s.key)">
+              <span class="truncate">{{ s.label }}</span>
+            </label>
+            <div class="flex shrink-0 gap-1">
               <button
+                v-for="a in ACTIONS" :key="a.key"
                 type="button" role="checkbox" :aria-checked="has(s.key, a.key)" :aria-label="`${s.label} — ${a.label}`" :disabled="disabled"
-                class="mx-auto grid size-8 place-items-center rounded-lg border text-[13px] font-bold transition-colors"
-                :class="has(s.key, a.key) ? 'border-brand-700 bg-brand-700 text-white' : fromSet(s.key, a.key) ? 'border-dashed border-brand-300 bg-brand-50 text-brand-400' : 'border-field bg-white text-transparent hover:border-brand-700'"
-                :title="fromSet(s.key, a.key) ? 'Ruxsat töplamidan keladi' : a.label"
+                class="grid size-6 place-items-center rounded-md border text-[11px] font-bold transition-colors"
+                :class="has(s.key, a.key) ? 'border-mint bg-mint text-ink' : fromSet(s.key, a.key) ? 'border-dashed border-brand-300 bg-brand-50 text-brand-400' : 'border-field bg-white text-subtle hover:border-brand-700'"
+                :title="fromSet(s.key, a.key) ? `${a.label} — ruxsat töplamidan keladi` : a.label"
                 @click="toggle(s.key, a.key)"
-              >✓</button>
-            </td>
-          </tr>
-        </template>
-      </tbody>
-    </table>
+              >{{ letter(a.key) }}</button>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
   </div>
 </template>

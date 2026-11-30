@@ -205,6 +205,8 @@ const currentHidden = computed(() => hiddenGroups.value.some(isCurrent))
         : 'border-transparent bg-paper'"
     @mouseleave="scheduleClose"
   >
+    <!-- Qishki bezak: qor parchalari menyu yozuvlari va ikonkalar ustiga qo'nadi (faqat qishda, brauzerda) -->
+    <HeaderSnow />
     <!-- 1-qator: logo, qidiruv, amallar -->
     <div class="mx-auto flex h-[72px] max-w-7xl items-center gap-2 px-3 min-[380px]:px-4 sm:gap-4 sm:px-6 lg:px-8" @mouseenter="scheduleClose">
       <NuxtLink :to="localePath('/')" class="flex shrink-0 items-center gap-3" :aria-label="t('university.name')" @click="toTop">

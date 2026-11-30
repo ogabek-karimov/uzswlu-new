@@ -134,7 +134,7 @@ function flash(text: string) {
     </div>
 
     <div role="tablist" aria-label="Sozlamalar bölimlari" class="card flex flex-wrap gap-1 p-1">
-      <button v-for="t in TABS" :key="t[0]" type="button" role="tab" :aria-selected="tab === t[0]" class="h-10 rounded-[10px] px-4 text-sm font-semibold" :class="tab === t[0] ? 'bg-ink text-white' : 'text-muted'" @click="tab = t[0]">{{ t[1] }}</button>
+      <button v-for="t in TABS" :key="t[0]" type="button" role="tab" :aria-selected="tab === t[0]" class="h-10 rounded-[10px] px-4 text-sm font-semibold" :class="tab === t[0] ? 'bg-mint text-ink' : 'text-muted'" @click="tab = t[0]">{{ t[1] }}</button>
     </div>
 
     <!-- Umumiy -->
@@ -260,7 +260,7 @@ function flash(text: string) {
           <div>
             <span class="label">Qaysi sahifalarda</span>
             <div class="flex flex-wrap gap-1.5">
-              <button v-for="p in PAGES" :key="p[0]" type="button" :aria-pressed="form.support.pages.includes(p[0])" class="h-[34px] rounded-full px-3 text-xs font-semibold" :class="form.support.pages.includes(p[0]) ? 'bg-ink text-white' : 'border border-field bg-white text-[#3D3958]'" @click="togglePage(p[0])">{{ p[1] }}</button>
+              <button v-for="p in PAGES" :key="p[0]" type="button" :aria-pressed="form.support.pages.includes(p[0])" class="h-[34px] rounded-full px-3 text-xs font-semibold" :class="form.support.pages.includes(p[0]) ? 'bg-mint text-ink' : 'border border-field bg-white text-[#3D3958]'" @click="togglePage(p[0])">{{ p[1] }}</button>
             </div>
           </div>
           <div>

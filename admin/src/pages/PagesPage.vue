@@ -301,6 +301,7 @@ const LANG_LABEL = computed(() => LANGS.find(l => l.code === lang.value)?.label)
               <button type="button" class="btn-ghost h-10! px-3!" title="Barça bölimlarni yoyiş" @click="setAllCollapsed(false)">Yoyiş</button>
               <a v-if="siteUrl && sel !== null" :href="siteUrl" target="_blank" rel="noopener" class="btn-ghost h-10!">Saytda köriş ↗</a>
               <button type="submit" class="btn-primary h-10!" :disabled="saving">{{ saving ? 'Saqlanmoqda…' : 'Saqlaş' }}</button>
+              <button type="button" class="btn-ghost h-10! gap-1 px-3!" @click="editorOpen = false; sel = null"><Icon name="x" :size="15" /> Yopiş</button>
             </div>
           </div>
           <div class="mt-[18px]"><I18nFields v-model="form.title" label="Nomi" required :placeholders="{ zh: '中文名称' }" /></div>
@@ -394,7 +395,7 @@ const LANG_LABEL = computed(() => LANGS.find(l => l.code === lang.value)?.label)
           <Collapsible id="page-content" title="Sahifa mazmuni" body-class="flex flex-col gap-3.5">
             <template #actions>
               <div role="tablist" aria-label="Til" class="flex gap-1">
-                <button v-for="l in LANGS" :key="l.code" type="button" role="tab" :aria-selected="lang === l.code" class="h-7 min-w-[38px] rounded-lg px-2 text-[11px] font-bold" :class="lang === l.code ? 'bg-ink text-white' : 'border border-field bg-white text-muted'" @click="lang = l.code">{{ l.short }}</button>
+                <button v-for="l in LANGS" :key="l.code" type="button" role="tab" :aria-selected="lang === l.code" class="h-7 min-w-[38px] rounded-lg px-2 text-[11px] font-bold" :class="lang === l.code ? 'bg-mint text-ink' : 'border border-field bg-white text-muted'" @click="lang = l.code">{{ l.short }}</button>
               </div>
             </template>
             <div><label for="pg-lead" class="label">Kirish matni · {{ LANG_LABEL }} <span class="font-normal">(sarlavha ostida)</span></label><textarea id="pg-lead" v-model="form.lead[lang]" rows="2" class="field h-auto! py-2.5 leading-relaxed" /></div>

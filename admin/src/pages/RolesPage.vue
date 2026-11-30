@@ -1,12 +1,24 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import Icon from '@/components/Icon.vue'
 import PermissionMatrix from '@/components/PermissionMatrix.vue'
+import PermissionSetsPanel from '@/components/PermissionSetsPanel.vue'
 import { type Action, api, ApiError, type Paginated } from '@/lib/api'
 import { actionsLabel, type PermissionSetDoc, type RoleDoc, SECTIONS } from '@/lib/roles'
 
 // Superadmin rol yaratadi: har bo'lim uchun amallar (ko'rish / qo'shish / tahrirlash / o'chirish) va ruxsatlar kutubxonasidan to'plamlar.
 // Rolning yakuniy ruxsati — o'z belgilari + to'plamlar yig'indisi (server ham shunday hisoblaydi).
+// Ikki tab: «Rollar» va «Ruxsat to'plamlari» (avvalgi alohida «Ruxsatlar kutubxonasi» sahifasi; eski /ruxsatlar shu yerga yo'naltiriladi).
+const route = useRoute()
+const router = useRouter()
+const tab = computed<'roles' | 'sets'>(() => route.query.tab === 'toplamlar' ? 'sets' : 'roles')
+const setTab = (t: 'roles' | 'sets') => router.replace({ query: t === 'sets' ? { tab: 'toplamlar' } : {} })
+const panel = ref<InstanceType<typeof PermissionSetsPanel>>()
+function goNewSet() {
+  setTab('sets')
+  setTimeout(() => panel.value?.pick(null))
+}
 const roles = ref<RoleDoc[]>([])
 const sets = ref<PermissionSetDoc[]>([])
 const editing = ref<number | 'new' | null>(null)
@@ -87,7 +99,7 @@ function flash(text: string) {
 const eff = (r: RoleDoc) => r.effective ?? r.permissions
 const count = (r: RoleDoc) => Object.keys(eff(r)).length
 const setNames = (r: RoleDoc) => sets.value.filter(s => r.permissionSets?.includes(s.id)).map(s => s.name)
-const preview = (r: RoleDoc) => SECTIONS.filter(s => eff(r)[s.key]).slice(0, 3).map(s => `${s.label}: ${actionsLabel(eff(r)[s.key])}`)
+const sectionList = (r: RoleDoc) => SECTIONS.filter(s => eff(r)[s.key]).map(s => `${s.label} (${actionsLabel(eff(r)[s.key])})`).join(', ')
 </script>
 
 <template>
@@ -95,19 +107,36 @@ const preview = (r: RoleDoc) => SECTIONS.filter(s => eff(r)[s.key]).slice(0, 3).
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 class="text-[28px] font-bold tracking-tight">Rollar va ruxsatlar</h1>
-        <p class="mt-1.5 max-w-[720px] text-[15px] leading-relaxed text-muted">Har rol uçun har bölimda nima qiliş mumkinligini belgilang: körish, qöşiş, tahrirlaş, öçiriş. Tayyor töplamlarni <RouterLink to="/ruxsatlar" class="font-semibold text-brand-700 underline">Ruxsatlar</RouterLink> sahifasida yarating va rolga biriktiring.</p>
+        <p class="mt-1.5 max-w-[720px] text-[15px] leading-relaxed text-muted">Har rol uçun har bölimda nima qiliş mumkinligini belgilang: köriş, qöşiş, tahrirlaş, öçiriş. Tayyor ruxsat töplamlarini bir marta yarating va istalgan rolga biriktiring — töplam özgarsa, rollar ham darhol özgaradi.</p>
       </div>
-      <button type="button" class="btn-primary h-[46px]" @click="pick(null)"><Icon name="plus" :size="16" />Yangi rol</button>
+      <button v-if="tab === 'roles'" type="button" class="btn-primary h-[46px]" @click="pick(null)"><Icon name="plus" :size="16" />Yangi rol</button>
+      <button v-else type="button" class="btn-primary h-[46px]" @click="panel?.pick(null)"><Icon name="plus" :size="16" />Yangi töplam</button>
     </div>
+
+    <div class="flex gap-1.5" role="tablist" aria-label="Rollar va ruxsat töplamlari">
+      <button
+        v-for="t in ([['roles', 'Rollar', roles.length], ['sets', 'Ruxsat töplamlari', sets.length]] as const)" :key="t[0]"
+        type="button" role="tab" :aria-selected="tab === t[0]"
+        class="inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors"
+        :class="tab === t[0] ? 'bg-mint text-ink' : 'border border-line bg-white text-muted hover:text-ink'"
+        @click="setTab(t[0])"
+      >{{ t[1] }} <span class="rounded-full bg-white/70 px-1.5 text-xs">{{ t[2] }}</span></button>
+    </div>
+
+    <PermissionSetsPanel v-if="tab === 'sets'" ref="panel" :sets="sets" @changed="load" />
+    <template v-else>
 
     <p v-if="message" role="status" class="rounded-xl bg-mint/20 px-3.5 py-2.5 text-sm font-semibold">{{ message }}</p>
 
     <section v-if="editing !== null" class="card overflow-hidden border-2! border-brand-700!">
       <div class="flex items-center justify-between gap-3 bg-brand-50 px-5 py-4">
         <h2 class="text-base font-bold">{{ editing === 'new' ? 'Yangi rol' : current?.name }}</h2>
-        <button type="button" aria-label="Yopiş" class="grid size-9 place-items-center rounded-full bg-white text-muted" @click="editing = null"><Icon name="x" :size="16" /></button>
+        <div class="flex items-center gap-1.5">
+          <button type="submit" form="role-form" class="btn-primary h-9! px-4! text-sm!" :disabled="saving">Saqlaş</button>
+          <button type="button" class="btn-ghost h-9! gap-1 bg-white px-3! text-sm!" @click="editing = null"><Icon name="x" :size="15" /> Yopiş</button>
+        </div>
       </div>
-      <form class="grid gap-4 p-5" @submit.prevent="save">
+      <form id="role-form" class="grid gap-4 p-5" @submit.prevent="save">
         <div class="grid gap-3.5 sm:grid-cols-2">
           <div><label for="r-name" class="label">Nomi *</label><input id="r-name" v-model="form.name" class="field" required placeholder="Masalan: Matbuot xizmati"></div>
           <div><label for="r-desc" class="label">Izoh</label><input id="r-desc" v-model="form.description" class="field" placeholder="Bu rol nima qiladi"></div>
@@ -120,11 +149,11 @@ const preview = (r: RoleDoc) => SECTIONS.filter(s => eff(r)[s.key]).slice(0, 3).
             <button
               v-for="s in sets" :key="s.id" type="button" :aria-pressed="form.permissionSets.includes(s.id)" :title="s.description || ''"
               class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors"
-              :class="form.permissionSets.includes(s.id) ? 'border-brand-700 bg-brand-700 text-white' : 'border-line bg-white text-ink hover:border-brand-700'"
+              :class="form.permissionSets.includes(s.id) ? 'border-mint bg-mint text-ink' : 'border-line bg-white text-ink hover:border-brand-700'"
               @click="toggleSet(s.id)"
             >{{ form.permissionSets.includes(s.id) ? '✓ ' : '+ ' }}{{ s.name }}</button>
           </div>
-          <p v-else class="text-[13px] text-muted">Hali töplam yöq — <RouterLink to="/ruxsatlar" class="font-semibold text-brand-700 underline">Ruxsatlar</RouterLink> sahifasida yarating.</p>
+          <p v-else class="text-[13px] text-muted">Hali töplam yöq — <button type="button" class="font-semibold text-brand-700 underline" @click="goNewSet">«Ruxsat töplamlari»</button> tabida yarating.</p>
         </div>
 
         <div>
@@ -135,33 +164,23 @@ const preview = (r: RoleDoc) => SECTIONS.filter(s => eff(r)[s.key]).slice(0, 3).
         <label v-if="!locked" class="flex items-center gap-2.5 text-sm"><input v-model="form.scoped" type="checkbox" class="size-4">Faqat öz fakulteti/kafedrasi bilan çegaralansin (foydalanuvçida «qamrov» belgilanadi)</label>
         <label v-if="!locked" class="flex items-center gap-2.5 text-sm"><input v-model="form.editAll" type="checkbox" class="size-4">Boshqalarning yangilik, e’lon va tadbirlarini ham tahrirlay va öçira olsin (belgilanmasa — faqat özi yozganini)</label>
         <p v-if="error" class="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-800">{{ error }}</p>
-        <div class="flex justify-end gap-2.5">
-          <button type="button" class="btn-ghost" @click="editing = null">Bekor qiliş</button>
-          <button type="submit" class="btn-primary" :disabled="saving">Saqlaş</button>
-        </div>
       </form>
     </section>
 
-    <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-      <article v-for="r in roles" :key="r.id" class="card flex flex-col gap-2 p-4">
-        <div class="flex items-start justify-between gap-2">
-          <b class="text-base">{{ r.name }}</b>
-          <div class="flex shrink-0 items-center gap-1.5">
-            <span v-if="r.system" class="rounded-full bg-[#F1F0F5] px-2 py-0.5 text-[11px] font-semibold text-muted">tizim</span>
-            <button type="button" class="grid size-8 place-items-center rounded-lg border border-line text-muted hover:border-brand-700 hover:text-brand-700" :aria-label="`${r.name} — tahrirlaş`" title="Tahrirlaş" @click="pick(r)"><Icon name="edit" :size="14" /></button>
-          </div>
+    <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+      <article v-for="r in roles" :key="r.id" class="card flex flex-col gap-1 px-3.5 py-3">
+        <div class="flex items-center gap-1.5">
+          <b class="min-w-0 flex-1 truncate text-[15px]" :title="r.name">{{ r.name }}</b>
+          <span v-if="r.system" class="rounded-full bg-[#F1F0F5] px-2 py-0.5 text-[11px] font-semibold text-muted">tizim</span>
+          <button type="button" class="grid size-7 shrink-0 place-items-center rounded-lg text-muted hover:bg-brand-50 hover:text-brand-700" :aria-label="`${r.name} — tahrirlaş`" title="Tahrirlaş" @click="pick(r)"><Icon name="edit" :size="14" /></button>
+          <button v-if="!r.system" type="button" class="grid size-7 shrink-0 place-items-center rounded-lg text-subtle hover:bg-red-50 hover:text-red-700" :aria-label="`${r.name} — öçiriş`" title="Öçiriş" @click="remove(r)"><Icon name="trash" :size="14" /></button>
         </div>
-        <p class="text-[13px] leading-snug text-muted">{{ r.description || '—' }}</p>
-        <ul class="flex flex-col gap-0.5 text-xs text-muted">
-          <li v-for="line in preview(r)" :key="line">{{ line }}</li>
-          <li v-if="count(r) > 3">… yana {{ count(r) - 3 }} ta bölim</li>
-        </ul>
-        <div v-if="setNames(r).length" class="flex flex-wrap gap-1"><span v-for="n in setNames(r)" :key="n" class="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">{{ n }}</span></div>
+        <p class="truncate text-[13px] text-muted" :title="r.description || ''">{{ r.description || '—' }}</p>
+        <p class="truncate text-xs text-subtle" :title="sectionList(r)">{{ sectionList(r) || 'Bölim yöq' }}</p>
+        <div v-if="setNames(r).length" class="flex flex-wrap gap-1"><span v-for="n in setNames(r)" :key="n" class="rounded-full bg-mint/25 px-2 py-0.5 text-[11px] font-semibold text-[#0b5a43]">{{ n }}</span></div>
         <p class="text-xs text-muted">{{ count(r) }} ta bölim · {{ r.users }} foydalanuvçi<span v-if="r.scoped"> · çegaralangan</span></p>
-        <div class="mt-auto flex gap-2 pt-2">
-          <button v-if="!r.system" type="button" class="btn-ghost h-9" @click="remove(r)">Öçirish</button>
-        </div>
       </article>
     </div>
+    </template>
   </div>
 </template>

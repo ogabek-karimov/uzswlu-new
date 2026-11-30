@@ -9,7 +9,12 @@ const SEASONS = [
   { key: 'summer', icon: 'lucide:sun', bg: 'from-amber-400 to-orange-500' },
   { key: 'autumn', icon: 'lucide:leaf', bg: 'from-orange-400 to-orange-600' },
 ] as const
-const season = computed(() => SEASONS[Math.floor(((new Date().getMonth() + 1) % 12) / 3)]!)
+// Oy — Toshkent vaqti bo'yicha (server UTC'da, sahifa keshlanadi): serverda hisoblangan oy gidratatsiyada olinadi, so'ng brauzerda
+// qayta hisoblanadi — fasl almashsa matn, ikonka va rang birga yangilanadi (avval faqat matn o'zgarib, ikonka eski fasldan qolardi).
+const tashkentMonth = () => Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tashkent', month: 'numeric' }).format(new Date())) - 1
+const month = useState('season-month', tashkentMonth)
+onMounted(() => { month.value = tashkentMonth() })
+const season = computed(() => SEASONS[Math.floor(((month.value + 1) % 12) / 3)]!)
 const spin = ref(false)
 let spinTimer: ReturnType<typeof setTimeout> | undefined
 function burst() {

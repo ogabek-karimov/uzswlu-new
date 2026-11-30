@@ -54,10 +54,10 @@ onMounted(async () => {
     </p>
 
     <div v-if="data" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <div class="card border-night! bg-night! p-5 text-white">
-        <p class="text-[13px] text-white/60">Şu oy naşr qilingan</p>
-        <p class="mt-2.5 text-4xl leading-none font-bold">{{ data.posts.month.news + data.posts.month.announcements + data.posts.month.events }}</p>
-        <p class="mt-2 text-[13px] text-white/60">{{ data.posts.month.news }} yangilik · {{ data.posts.month.announcements }} e’lon · {{ data.posts.month.events }} tadbir</p>
+      <div class="card border-[#BDEFD9]! bg-[linear-gradient(135deg,#E6FBF3,#F4FDF9)]! p-5">
+        <p class="text-[13px] font-semibold text-[#0B5A43]">Şu oy naşr qilingan</p>
+        <p class="mt-2.5 text-4xl leading-none font-bold text-[#0B5A43]">{{ data.posts.month.news + data.posts.month.announcements + data.posts.month.events }}</p>
+        <p class="mt-2 text-[13px] text-[#0B5A43]/70">{{ data.posts.month.news }} yangilik · {{ data.posts.month.announcements }} e’lon · {{ data.posts.month.events }} tadbir</p>
       </div>
       <div class="card p-5">
         <p class="text-[13px] text-muted">Qoralama va rejada</p>
@@ -70,10 +70,9 @@ onMounted(async () => {
         <p class="mt-2 text-[13px] text-muted">jami {{ data.posts.total }} ta post</p>
       </div>
       <div v-if="data.logins" class="card p-5">
-        <p class="text-[13px] text-muted">Bugungi kirişlar</p>
+        <p class="flex items-center justify-between gap-2 text-[13px] text-muted">Bugungi kirişlar <RouterLink to="/kirish-tarixi" class="font-semibold text-brand-700">Kiriş tarixi →</RouterLink></p>
         <p class="mt-2.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1.5"><span class="text-4xl leading-none font-bold">{{ data.logins.today }}</span>
           <span v-if="data.logins.failed24h" class="chip bg-red-50 text-red-700">{{ data.logins.failed24h }} xato uriniş</span></p>
-        <RouterLink to="/kirish-tarixi" class="mt-2 inline-block text-[13px] font-semibold text-brand-700">Kiriş tarixi →</RouterLink>
       </div>
     </div>
 

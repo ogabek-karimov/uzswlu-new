@@ -67,9 +67,14 @@ async function save() {
       <div class="flex items-center gap-2.5 rounded-[14px] border border-line bg-white py-1.5 pr-1.5 pl-3.5">
         <span class="text-[13px] font-semibold text-muted">Tahrirlaş tili</span>
         <div role="tablist" aria-label="Til" class="flex gap-1">
-          <button v-for="l in LANGS" :key="l.code" type="button" role="tab" :aria-selected="lang === l.code" class="h-[30px] min-w-10 rounded-lg px-2 text-xs font-bold" :class="lang === l.code ? 'bg-ink text-white' : 'border border-field bg-white text-muted'" @click="lang = l.code">{{ l.short }}</button>
+          <button v-for="l in LANGS" :key="l.code" type="button" role="tab" :aria-selected="lang === l.code" class="h-[30px] min-w-10 rounded-lg px-2 text-xs font-bold" :class="lang === l.code ? 'bg-mint text-ink' : 'border border-field bg-white text-muted'" @click="lang = l.code">{{ l.short }}</button>
         </div>
       </div>
+    </div>
+    <div class="sticky top-[72px] z-10 -my-2 flex items-center justify-end gap-3 bg-canvas/90 py-2 backdrop-blur">
+      <span v-if="error" class="text-sm text-red-700">{{ error }}</span>
+      <span v-else-if="saved" class="text-sm font-semibold text-mint-text">Saqlandi — saytda yangilandi ✓</span>
+      <button type="submit" class="btn-primary h-[42px] px-[22px]" :disabled="saving || loading">{{ saving ? 'Saqlanmoqda…' : 'Saqlaş' }}</button>
     </div>
 
     <div v-if="!loading" class="card flex flex-wrap items-center justify-between gap-3 p-[18px]">
@@ -106,12 +111,6 @@ async function save() {
           <div><label :for="`${key}-s`" class="label">Manba</label><input :id="`${key}-s`" v-model="form[key].source" class="field" placeholder="archive.uz"></div>
         </div>
       </section>
-    </div>
-
-    <div class="flex items-center justify-end gap-3">
-      <span v-if="error" class="text-sm text-red-700">{{ error }}</span>
-      <span v-else-if="saved" class="text-sm font-semibold text-mint-text">Saqlandi — saytda yangilandi ✓</span>
-      <button type="submit" class="btn-primary h-[46px] px-[22px]" :disabled="saving || loading">{{ saving ? 'Saqlanmoqda…' : 'Saqlaş' }}</button>
     </div>
   </form>
 </template>

@@ -13,7 +13,7 @@ const MARK = { 1: ['✓', 'bg-[#DDFBF0] text-[#0B5A43]', 'töldirilgan'], 0.5: [
     <button
       v-for="l in LANGS" :key="l.code" type="button" role="tab" :aria-selected="modelValue === l.code"
       :class="compact
-        ? ['h-7 min-w-[38px] rounded-lg px-2 text-[11px] font-bold', modelValue === l.code ? 'bg-ink text-white' : 'border border-field bg-white text-muted']
+        ? ['h-7 min-w-[38px] rounded-lg px-2 text-[11px] font-bold', modelValue === l.code ? 'bg-mint text-ink' : 'border border-field bg-white text-muted']
         : ['-mb-px flex h-[46px] items-center gap-2 rounded-t-xl px-4 text-sm font-semibold', modelValue === l.code ? 'bg-white text-ink shadow-[inset_0_3px_0_var(--color-brand-700),1px_0_0_var(--color-line),-1px_0_0_var(--color-line)]' : 'text-muted']"
       @click="$emit('update:modelValue', l.code)"
     >

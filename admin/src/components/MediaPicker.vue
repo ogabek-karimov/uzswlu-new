@@ -88,7 +88,7 @@ function choose() {
             <input v-model="q" aria-label="Fayl qidiriş" placeholder="Fayl nomi böyiça qidiriş…" class="min-w-0 flex-1 bg-transparent text-[13px] outline-none">
           </label>
           <div role="tablist" aria-label="Fayl turi" class="flex gap-1">
-            <button v-for="f in ([['all', 'Hammasi'], ['pdf', 'PDF'], ['doc', 'Word / Excel'], ['image', 'Rasmlar']] as const)" :key="f[0]" type="button" role="tab" :aria-selected="filter === f[0]" class="h-9 rounded-full px-3 text-xs font-semibold" :class="filter === f[0] ? 'bg-ink text-white' : 'border border-field text-[#3D3958]'" @click="filter = f[0]">{{ f[1] }}</button>
+            <button v-for="f in ([['all', 'Hammasi'], ['pdf', 'PDF'], ['doc', 'Word / Excel'], ['image', 'Rasmlar']] as const)" :key="f[0]" type="button" role="tab" :aria-selected="filter === f[0]" class="h-9 rounded-full px-3 text-xs font-semibold" :class="filter === f[0] ? 'bg-mint text-ink' : 'border border-field text-[#3D3958]'" @click="filter = f[0]">{{ f[1] }}</button>
           </div>
           <input ref="input" type="file" multiple class="hidden" :accept="filter === 'pdf' ? 'application/pdf' : filter === 'doc' ? DOC_ACCEPT : filter === 'image' ? 'image/*' : `${DOC_ACCEPT},image/*`" @change="onFile">
           <button type="button" class="h-9 rounded-[10px] border border-dashed border-[#C9C2F0] px-3 text-xs font-semibold text-brand-700" :disabled="uploading" @click="input?.click()">{{ uploading ? 'Yuklanmoqda…' : '+ Kompyuterdan yuklaş' }}</button>

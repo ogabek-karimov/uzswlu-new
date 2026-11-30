@@ -30,7 +30,7 @@
 |---|---|---|
 | Открытое API сайта (`/api/home`, `/api/posts`…) | **контракт** `frontend/docs/openapi.yaml` (подключён в Docker; иначе копия `backend/apps/api/contract/openapi.yaml`) | `apps/api/swagger.py: merge_contract` |
 | API админки (`/api/cms/*`) | **автоматически** из кода коллекций (ручного списка нет) | `apps/api/swagger_fields.py`, `swagger.py: _expand_admin` |
-| Роли (`x-roles`) и раздел «Rollar» | **из ролей в базе** (админка → Роли, Библиотека прав): для каждой роли вызывается настоящий `can()`; новая или изменённая роль видна сразу (`x-role-catalog`), `?role=` принимает эти же роли | `swagger.py: _probe`, `_tag_roles` |
+| Роли (`x-roles`) и раздел «Rollar» | **из ролей в базе** (админка → Роли и права: роли и наборы прав): для каждой роли вызывается настоящий `can()`; новая или изменённая роль видна сразу (`x-role-catalog`), `?role=` принимает эти же роли | `swagger.py: _probe`, `_tag_roles` |
 | Фильтр роли `?role=` | postprocessing схемы | `swagger.py: filter_by_role` |
 | Оформление страницы и панель входа | `backend/apps/api/templates/api/swagger_modern.html` | — |
 

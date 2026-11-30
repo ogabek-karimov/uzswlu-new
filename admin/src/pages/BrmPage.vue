@@ -6,6 +6,7 @@ import { LANGS, type Lang, PDF_MODES, SDG_COLORS, SITE_URL } from '@/lib/constan
 import { fileSize } from '@/lib/format'
 import { mediaUrl } from '@/lib/posts'
 import Icon from '@/components/Icon.vue'
+import LegacyFilesCard from '@/components/LegacyFilesCard.vue'
 import MediaPicker from '@/components/MediaPicker.vue'
 import RichEditor from '@/components/RichEditor.vue'
 
@@ -30,6 +31,7 @@ const blank = () => ({ title: {} as I18n, subtitle: {} as I18n, impactRank: '', 
 const form = reactive(blank())
 const current = computed(() => goals.value.find(g => g.n === sel.value) ?? null)
 const obj = (v: unknown) => (v && typeof v === 'object' ? v as MediaDoc : null)
+const isLegacy = (u?: string | null) => !!u?.startsWith('https://uzswlu.uz/backend/web/')
 
 async function load() {
   const [g, c, page] = await Promise.all([
@@ -160,14 +162,20 @@ function addLink() {
       </ul>
     </section>
 
+    <LegacyFilesCard @changed="load" />
+
     <form v-if="current" class="flex flex-col gap-[18px]" @submit.prevent="save">
-      <section class="card flex flex-wrap items-center gap-4 overflow-hidden p-0!">
+      <section class="card sticky top-[72px] z-10 flex flex-wrap items-center gap-4 overflow-hidden p-0!">
         <span class="grid size-[92px] shrink-0 place-items-center text-[40px] font-extrabold text-white" :style="{ background: SDG_COLORS[current.n - 1] }">{{ current.n }}</span>
         <div class="min-w-0 flex-1 py-3">
           <p class="text-xs text-muted">Maqsad {{ current.n }} · {{ current.url }}</p>
           <h2 class="text-xl font-bold">{{ form.title.uz }}</h2>
         </div>
-        <a :href="`${SITE_URL}${current.url}`" target="_blank" rel="noopener" class="btn-ghost mr-5 h-10!">Saytda köriş ↗</a>
+        <div class="mr-5 flex flex-wrap items-center gap-1.5 py-2">
+          <a :href="`${SITE_URL}${current.url}`" target="_blank" rel="noopener" class="btn-ghost h-9! px-3! text-sm!">Saytda ↗</a>
+          <button type="submit" class="btn-primary h-9! px-4! text-sm!" :disabled="saving">{{ saving ? 'Saqlanmoqda…' : `BRM ${current.n} ni saqlaş` }}</button>
+          <button type="button" class="btn-ghost h-9! gap-1 px-3! text-sm!" @click="sel = null"><Icon name="x" :size="15" /> Yopiş</button>
+        </div>
       </section>
 
       <div class="flex flex-wrap items-start gap-[18px]">
@@ -177,7 +185,7 @@ function addLink() {
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-base font-bold">Matnlar</h3>
               <div role="tablist" aria-label="Til" class="flex gap-1">
-                <button v-for="l in LANGS" :key="l.code" type="button" role="tab" :aria-selected="lang === l.code" class="h-7 min-w-[38px] rounded-lg px-2 text-[11px] font-bold" :class="lang === l.code ? 'bg-ink text-white' : 'border border-field bg-white text-muted'" @click="lang = l.code">{{ l.short }}</button>
+                <button v-for="l in LANGS" :key="l.code" type="button" role="tab" :aria-selected="lang === l.code" class="h-7 min-w-[38px] rounded-lg px-2 text-[11px] font-bold" :class="lang === l.code ? 'bg-mint text-ink' : 'border border-field bg-white text-muted'" @click="lang = l.code">{{ l.short }}</button>
               </div>
             </div>
             <div><label for="sdg-t" class="label">Nomi · {{ LANGS.find(l => l.code === lang)?.label }}</label><input id="sdg-t" v-model="form.title[lang]" class="field" :required="lang === 'uz'"></div>
@@ -246,6 +254,7 @@ function addLink() {
                     <option v-for="s in form.sections.filter(x => x.key)" :key="s.key!" :value="s.key">Bölim: {{ s.title.uz }}</option>
                   </select>
                   <input v-if="!obj(r.file)" v-model="r.url" class="field sm:col-span-2" type="url" aria-label="Havola" placeholder="https://…">
+                  <p v-if="!obj(r.file) && isLegacy(r.url)" class="text-xs text-[#8A5A00] sm:col-span-2">Fayl hali eski saytda (uzswlu.uz) — yuqoridagi «Serverimizga köçiriş» bilan köçiring.</p>
                   <p v-else class="text-xs text-subtle sm:col-span-2">{{ obj(r.file)?.filename }} · {{ fileSize(obj(r.file)?.filesize) }}</p>
                 </div>
                 <button type="button" class="grid size-8 shrink-0 place-items-center rounded-lg text-subtle hover:bg-red-50 hover:text-red-700" aria-label="Hisobotni olib taşlaş" @click="form.reports.splice(i, 1)"><Icon name="trash" :size="14" /></button>
@@ -256,7 +265,7 @@ function addLink() {
                 </div>
                 <div v-if="r.display === 'embed'" class="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted">
                   Ramka balandligi:
-                  <button v-for="z in [[480, 'Kiçik'], [680, 'Örta'], [880, 'Katta']] as const" :key="z[0]" type="button" class="h-7 rounded-full px-2.5 font-semibold" :class="r.height === z[0] ? 'bg-ink text-white' : 'border border-field bg-white'" :aria-pressed="r.height === z[0]" @click="r.height = z[0]">{{ z[1] }} · {{ z[0] }}px</button>
+                  <button v-for="z in [[480, 'Kiçik'], [680, 'Örta'], [880, 'Katta']] as const" :key="z[0]" type="button" class="h-7 rounded-full px-2.5 font-semibold" :class="r.height === z[0] ? 'bg-mint text-ink' : 'border border-field bg-white'" :aria-pressed="r.height === z[0]" @click="r.height = z[0]">{{ z[1] }} · {{ z[0] }}px</button>
                 </div>
                 <p class="mt-1.5 text-xs text-subtle">{{ DOC_MODES.find(m => m.value === r.display)?.note }}</p>
               </div>
@@ -287,10 +296,9 @@ function addLink() {
             <RouterLink v-if="auth.can('news', 'write')" :to="{ path: '/postlar/news', query: { sdg: String(current.n) } }" class="btn-ghost h-10!">Postlar röyxatida köriş</RouterLink>
           </section>
 
-          <div class="sticky bottom-4 flex flex-col gap-2">
+          <div v-if="error || saved" class="sticky bottom-4">
             <p v-if="error" class="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-800">{{ error }}</p>
-            <p v-else-if="saved" class="rounded-xl bg-[#DDFBF0] px-3.5 py-2.5 text-sm text-[#0B5A43]">Saqlandi — saytda yangilandi.</p>
-            <button type="submit" class="btn-primary h-[46px]" :disabled="saving">{{ saving ? 'Saqlanmoqda…' : `BRM ${current.n} ni saqlaş` }}</button>
+            <p v-else class="rounded-xl bg-[#DDFBF0] px-3.5 py-2.5 text-sm text-[#0B5A43]">Saqlandi — saytda yangilandi.</p>
           </div>
         </div>
       </div>

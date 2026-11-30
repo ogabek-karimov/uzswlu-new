@@ -129,13 +129,13 @@ async function remove(w: Word) {
           <input v-model="query" type="search" class="field h-10 w-full sm:w-64" placeholder="Qidiriş">
         </div>
         <div class="mt-3 flex flex-wrap gap-2">
-          <button type="button" class="h-9 rounded-full px-4 text-sm font-semibold transition" :class="filter === 'all' ? 'bg-brand-800 text-white' : 'bg-[#F1F0F5] text-muted'" @click="filter = 'all'">Hammasi · {{ items.length }}</button>
+          <button type="button" class="h-9 rounded-full px-4 text-sm font-semibold transition" :class="filter === 'all' ? 'bg-mint text-ink' : 'bg-[#F1F0F5] text-muted'" @click="filter = 'all'">Hammasi · {{ items.length }}</button>
           <button
             v-for="l in LANGS"
             :key="l.key"
             type="button"
             class="h-9 rounded-full px-4 text-sm font-semibold transition"
-            :class="filter === l.key ? 'bg-brand-800 text-white' : 'bg-[#F1F0F5] text-muted'"
+            :class="filter === l.key ? 'bg-mint text-ink' : 'bg-[#F1F0F5] text-muted'"
             @click="filter = l.key"
           >{{ l.label }} · {{ counts[l.key] }}</button>
         </div>

@@ -301,6 +301,7 @@ Batafsil parametr va javoblar — Swagger: `http://localhost:8000/api/docs/`. Pa
 | `/api/cms/globals/<slug:slug>` | `GlobalView` | `apps/panel/views.py` |  |
 | `/api/cms/panel/hemis` | `HemisView` | `apps/panel/dashboard.py` |  |
 | `/api/cms/panel/info-templates` | `InfoTemplatesView` | `apps/panel/dashboard.py` |  |
+| `/api/cms/panel/legacy-files` | `LegacyFilesView` | `apps/panel/dashboard.py` |  |
 | `/api/cms/panel/media-stats` | `MediaStatsView` | `apps/panel/dashboard.py` |  |
 | `/api/cms/panel/media-usage/<int:pk>` | `MediaUsageView` | `apps/panel/dashboard.py` |  |
 | `/api/cms/panel/media-used` | `MediaUsedView` | `apps/panel/dashboard.py` |  |
@@ -356,7 +357,6 @@ Marshrut → fayl → kim ko‘radi (`admin/src/router.ts`; server tomonidagi ru
 | `/postlar/:type(news\|announcements\|events)/:id(\\d+)` | `admin/src/pages/PostEditPage.vue` | hamma kirgan xodim |
 | `/foydalanuvchilar` | `admin/src/pages/UsersPage.vue` | faqat `superadmin` |
 | `/rollar` | `admin/src/pages/RolesPage.vue` | faqat `superadmin` |
-| `/ruxsatlar` | `admin/src/pages/PermissionSetsPage.vue` | faqat `superadmin` |
 | `/kirish-tarixi` | `admin/src/pages/LoginHistoryPage.vue` | faqat `superadmin` |
 | `/faollik` | `admin/src/pages/ActivityPage.vue` | faqat `superadmin` |
 | `/sozlamalar` | `admin/src/pages/SettingsPage.vue` | faqat `superadmin` |
@@ -519,6 +519,7 @@ Har faylning boshidagi izohdan olinadi.
 | `backend/apps/hemis/views.py` | HEMIS orqali kirish (OAuth2): xodim universitet login-paroli bilan kiradi. |
 | `backend/apps/pages/activity_seed.py` | «Faoliyat» bölimi sahifalari eski saytdan (seed_data/activity_pages_*.json): sahifalar, kartalar va PDF hujjatlar. |
 | `backend/apps/pages/admission_seed.py` | Qabul bo'limi eski saytdan (uzswlu.uz/qabul-20262027): «Qabul bo'yicha ma'lumotlar» sahifasi va uning ichki sahifalari — |
+| `backend/apps/pages/legacy_files.py` | Eski saytdagi (uzswlu.uz) hujjatlarni o'zimizning serverga ko'chirish — admin panel → BRM → «Saytimizga ko'chirish». |
 | `backend/apps/pages/models.py` | — |
 | `backend/apps/pages/structure_seed.py` | «Tuzilma» sahifasi eski saytdan (uzswlu.uz/tuzilma): kirish matni (4 tilda) va 2 ta PDF — sayt ichida («Ichi ko'rinadi»). |
 | `backend/apps/panel/auth.py` | Vue admin panel kirishi: Django sessiyasi + Payload'dagi kabi Origin tekshiruvi, bloklash va kirish tarixi. |
@@ -543,7 +544,7 @@ Har faylning boshidagi izohdan olinadi.
 | `backend/config/settings_test.py` | Test sozlamalari — `python manage.py test` avtomatik shuni ishlatadi (manage.py). |
 | `backend/config/urls.py` | — |
 
-### Backend testlari xaritasi (478 ta test)
+### Backend testlari xaritasi (483 ta test)
 
 Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl: `python manage.py test tests.security.test_files`.
 
@@ -579,6 +580,7 @@ Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl:
 | `backend/tests/hemis/test_sync_subjects.py` | 3 | HEMIS sinxronlash: fakultetda o'qitiladigan fanlar o'quv rejalaridan (faqat so'nggi o'quv yili, takrorlanmasdan). |
 | `backend/tests/panel/test_cabinet_cms.py` | 8 | Kabinet → panel ko'prigi: sayt ichidagi kabinetdan yangilik/e'lon/tadbir yozish (rol ruxsatlari admin paneldagi bilan bir xil). |
 | `backend/tests/panel/test_collections.py` | 13 | Admin panel API (`/api/cms/*`): har bir kolleksiya uchun o'qish → o'zini PATCH → nusxa yaratish → o'chirish aylanishi, · `slow` |
+| `backend/tests/panel/test_legacy_files.py` | 5 | BRM: eski saytdagi hujjatlarni admin panel orqali serverga ko'chirish (`apps.pages.legacy_files`, /api/cms/panel/legacy-files). |
 | `backend/tests/panel/test_notifications.py` | 7 | Bildirishnomalar: hodisalar (post boshqa odam tomonidan o'zgardi/o'chdi, rol o'zgardi), faqat egasiga ko'rinishi |
 | `backend/tests/panel/test_pagination.py` | 5 | Sahifalash: har bir kolleksiyada barcha sahifalarni aylanib chiqqanda yozuvlar yo'qolmaydi va takrorlanmaydi; · `slow` |
 | `backend/tests/panel/test_permission_actions.py` | 4 | Amallar bo'yicha ruxsat (ko'rish / qo'shish / tahrirlash / o'chirish) va ruxsatlar kutubxonasi (PermissionSet). |

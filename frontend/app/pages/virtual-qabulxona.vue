@@ -22,7 +22,7 @@ useSeo({ title: () => t('reception.title'), description: () => t('reception.lead
         <h2 id="rq-steps" class="font-display text-[28px] leading-tight font-semibold sm:text-[32px]">{{ t('reception.stepsTitle') }}</h2>
         <ol class="mt-5 grid gap-3.5 sm:grid-cols-2">
           <li v-for="(s, i) in steps" :key="i" class="lift-card grad-border group rounded-[22px] p-5">
-            <span class="grid size-9 place-items-center rounded-full bg-brand-50 font-display text-base font-semibold text-brand-800 transition-colors duration-300 group-hover:bg-brand-800 group-hover:text-white">{{ i + 1 }}</span>
+            <span class="grid size-9 place-items-center rounded-full bg-brand-50 font-display text-base font-semibold text-brand-800 transition-colors duration-300 group-hover:bg-accent-400 group-hover:text-ink">{{ i + 1 }}</span>
             <h3 class="mt-3 text-[17px] font-semibold">{{ s.title }}</h3>
             <p class="mt-1 text-[14px] leading-relaxed text-muted">{{ s.text }}</p>
           </li>

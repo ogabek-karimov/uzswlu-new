@@ -4,6 +4,8 @@ import { api, type I18n, type Paginated } from '@/lib/api'
 import { SITE_URL } from '@/lib/constants'
 import { useSortable } from '@/lib/sortable'
 import I18nFields from '@/components/I18nFields.vue'
+import EditorBar from '@/components/EditorBar.vue'
+import Icon from '@/components/Icon.vue'
 import ToggleSwitch from '@/components/ToggleSwitch.vue'
 
 // Bosh sahifadagi «Tezkor xizmatlar»: kartalar shu yerda qöşiladi, tartiblanadi va yashiriladi
@@ -116,10 +118,10 @@ const external = (u: string) => /^https?:/i.test(u)
 
     <div class="flex flex-wrap items-start gap-[18px]">
       <form v-if="editing !== null" ref="formEl" class="card min-w-0 flex-[999_1_460px] px-5 py-[18px]" @submit.prevent="save">
-        <div class="flex items-center justify-between gap-2">
+        <EditorBar submit :saving="saving" @close="close">
           <h2 class="text-base font-bold">{{ editing === 'new' ? 'Karta qöşiş' : 'Kartani tahrirlaş' }}</h2>
-          <button type="button" class="btn-ghost h-10 gap-1.5 text-sm" @click="close"><Icon name="x" :size="16" /> Yopiş</button>
-        </div>
+          <template v-if="editing !== 'new'" #actions><button type="button" class="btn-ghost h-9! px-3! text-sm! text-[#C5192D]" @click="remove">Öçiriş</button></template>
+        </EditorBar>
         <div class="mt-3.5 grid gap-3.5">
           <div>
             <label for="ql-url" class="label">Havola</label>
@@ -139,10 +141,6 @@ const external = (u: string) => /^https?:/i.test(u)
           <ToggleSwitch v-model="form.visible" label="Saytda körinadi" />
         </div>
         <p v-if="error" class="mt-3 text-sm font-semibold text-[#C5192D]" role="alert">{{ error }}</p>
-        <div class="mt-4 flex flex-wrap gap-2">
-          <button class="btn-primary h-[46px]" :disabled="saving">{{ saving ? 'Saqlanmoqda…' : 'Saqlaş' }}</button>
-          <button v-if="editing !== 'new'" type="button" class="btn-ghost h-[46px] text-[#C5192D]" @click="remove">Öçirış</button>
-        </div>
       </form>
 
       <section class="card min-w-0 flex-[1_1_360px] px-5 py-[18px]">

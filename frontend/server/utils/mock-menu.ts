@@ -110,10 +110,8 @@ const menu: Group[] = [
       { sdg: 15, url: '/brm-15-quruqlikdagi-ekotizimlarni-asrash', t: { uz: 'Quruqlikdagi ekotizimlarni asraş', ru: 'Сохранение экосистем суши', en: 'Life on Land', zh: '陆地生物' } },
       { sdg: 16, url: '/brm-16-tinchlik-adolat-va-samarali-boshqaruv', t: { uz: 'Tinçlik, adolat va samarali boşqaruv', ru: 'Мир, правосудие и эффективные институты', en: 'Peace, Justice and Strong Institutions', zh: '和平、正义与强大机构' } },
       { sdg: 17, url: '/brm-17-barqaror-rivojlanish-yolida-hamkorlik', t: { uz: 'Barqaror rivojlaniş yölida hamkorlik', ru: 'Партнёрство во имя устойчивого развития', en: 'Partnerships for the Goals', zh: '促进目标实现的伙伴关系' } },
-      { url: '/greenmetrics', t: { uz: 'Greenmetrics', ru: 'GreenMetric', en: 'GreenMetric', zh: 'GreenMetric' } },
       { url: '/sdg-report', t: { uz: 'SDG report', ru: 'Отчёт по ЦУР', en: 'SDG Report', zh: 'SDG报告' } },
       { url: '/talim-va-barqarorlik', t: { uz: 'Ta’lim va barqarorlik', ru: 'Образование и устойчивость', en: 'Education and Sustainability', zh: '教育与可持续发展' } },
-      { url: '/greenmetrics-2025', t: { uz: 'Greenmetrics 2025', ru: 'GreenMetric 2025', en: 'GreenMetric 2025', zh: 'GreenMetric 2025' } },
     ],
   },
   {

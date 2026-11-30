@@ -115,7 +115,7 @@ onMounted(load)
         <div class="flex flex-wrap items-center justify-between gap-2">
           <label :for="`cam-desc-${lang}`" class="label mb-0!">Saytdagi qisqa tavsif <span class="font-normal">— kameralar ustida körinadi</span></label>
           <div role="tablist" aria-label="Til" class="flex gap-1">
-            <button v-for="l in LANGS" :key="l.code" type="button" role="tab" :aria-selected="lang === l.code" class="h-7 min-w-[38px] rounded-lg px-2 text-[11px] font-bold" :class="lang === l.code ? 'bg-ink text-white' : 'border border-field bg-white text-muted'" @click="lang = l.code">{{ l.short }}<span v-if="!(desc[l.code] ?? '').trim()" class="ml-0.5 text-orange-500" aria-label="böş">•</span></button>
+            <button v-for="l in LANGS" :key="l.code" type="button" role="tab" :aria-selected="lang === l.code" class="h-7 min-w-[38px] rounded-lg px-2 text-[11px] font-bold" :class="lang === l.code ? 'bg-mint text-ink' : 'border border-field bg-white text-muted'" @click="lang = l.code">{{ l.short }}<span v-if="!(desc[l.code] ?? '').trim()" class="ml-0.5 text-orange-500" aria-label="böş">•</span></button>
           </div>
         </div>
         <textarea :id="`cam-desc-${lang}`" v-model="desc[lang]" rows="3" class="field mt-2.5 h-auto! py-2.5 leading-relaxed" :placeholder="`Masalan: Auditoriyalardagi darslarni onlayn kuzatiş… (${lang})`" />

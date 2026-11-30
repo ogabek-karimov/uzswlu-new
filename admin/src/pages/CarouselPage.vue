@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EditorBar from '@/components/EditorBar.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { api, type I18n, type MediaDoc, type Paginated } from '@/lib/api'
 import { dateTime, fromInputs, toInputs } from '@/lib/format'
@@ -176,8 +177,11 @@ const LINKS = ['/qabul-20262027', '/yangiliklar', '/fakultetlar-va-kafedralar', 
       </section>
 
       <!-- Tanlangan slayd -->
-      <form class="card flex min-w-0 flex-[1_1_380px] flex-col gap-3.5 px-5 py-[18px]" @submit.prevent="save">
-        <h2 class="text-base font-bold">{{ sel === 'new' ? 'Yangi slayd' : current?.name }}</h2>
+      <form v-if="sel !== null" class="card flex min-w-0 flex-[1_1_380px] flex-col gap-3.5 px-5 py-[18px]" @submit.prevent="save">
+        <EditorBar submit :saving="saving" @close="sel = null">
+          <h2 class="text-base font-bold">{{ sel === 'new' ? 'Yangi slayd' : current?.name }}</h2>
+          <template v-if="sel !== 'new'" #actions><button type="button" class="btn-danger h-9! px-3! text-sm!" @click="remove">Olib taşlaş</button></template>
+        </EditorBar>
         <div><label for="cr-name" class="label">Nomi <span class="font-normal">(faqat admin panelda körinadi)</span></label><input id="cr-name" v-model="form.name" class="field" required placeholder="Masalan: Qabul – 2026/2027"></div>
         <div>
           <span class="label">Rasm <span class="font-normal">· 1920 × 1080 (16:9)</span></span>
@@ -201,11 +205,6 @@ const LINKS = ['/qabul-20262027', '/yangiliklar', '/fakultetlar-va-kafedralar', 
         </div>
         <p v-if="error" class="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-800">{{ error }}</p>
         <p v-else-if="saved" class="rounded-xl bg-[#DDFBF0] px-3.5 py-2.5 text-sm text-[#0B5A43]">Saqlandi — saytda yangilandi.</p>
-        <div class="mt-1 flex gap-2">
-          <button type="submit" class="btn-primary flex-1" :disabled="saving">{{ saving ? 'Saqlanmoqda…' : 'Saqlaş' }}</button>
-          <button v-if="sel !== 'new'" type="button" class="btn-danger" @click="remove">Olib taşlaş</button>
-          <button v-else type="button" class="btn-ghost" @click="slides[0] ? pick(slides[0].id) : (sel = null)">Bekor qiliş</button>
-        </div>
       </form>
     </div>
 

@@ -845,7 +845,6 @@ export interface SdgGoal extends SdgGoalSummary {
 
 /** GET /videos?lang= — video darsliklar */
 export interface VideoList {
-  live: { isLive: boolean; url: string; next?: { title: string; startsAt: string } | null }
   channelUrl: string
   /** greeting — kartadagi bezak so'z ("Hello", "你好"), lang — uning tili */
   categories: { id: string; title: string; greeting: string; lang: string }[]

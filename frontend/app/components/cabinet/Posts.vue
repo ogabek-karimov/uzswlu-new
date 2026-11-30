@@ -190,7 +190,7 @@ const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString(undefined,
         <h2 class="font-display text-[28px] font-semibold text-ink">{{ t('cabinet.posts.title') }}</h2>
         <p class="mt-1 text-[15px] text-muted">{{ t('cabinet.posts.desc') }}</p>
       </div>
-      <button v-if="!editing && may('create')" type="button" class="inline-flex items-center gap-1.5 rounded-full bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-900" :disabled="openingNew" @click="addInAdmin">
+      <button v-if="!editing && may('create')" type="button" class="inline-flex items-center gap-1.5 rounded-full bg-accent-400 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-accent-300" :disabled="openingNew" @click="addInAdmin">
         <Icon name="lucide:plus" class="size-4" />{{ t(`cabinet.posts.add.${tab}`) }}<Icon name="lucide:arrow-up-right" class="size-4" />
       </button>
     </div>
@@ -208,7 +208,7 @@ const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString(undefined,
     <form v-if="editing" class="mt-4 grid gap-4 rounded-2xl bg-brand-50 p-4" @submit.prevent="save">
       <div role="tablist" class="inline-flex w-fit rounded-full bg-white p-1">
         <button v-for="l in LANGS" :key="l" type="button" role="tab" :aria-selected="lang === l" class="rounded-full px-3.5 py-1 text-sm font-semibold uppercase transition-colors"
-                :class="lang === l ? 'bg-brand-700 text-white' : 'text-muted'" @click="lang = l">
+                :class="lang === l ? 'bg-accent-400 text-ink' : 'text-muted'" @click="lang = l">
           {{ l }}<span v-if="l === 'uz'" aria-hidden="true"> *</span>
         </button>
       </div>
@@ -258,7 +258,7 @@ const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString(undefined,
 
       <div class="flex justify-end gap-2">
         <button type="button" class="rounded-full px-4 py-2 text-sm font-semibold text-muted hover:bg-white" @click="editing = null">{{ t('cabinet.posts.cancel') }}</button>
-        <button type="submit" :disabled="busy || uploading" class="rounded-full bg-brand-700 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-900 disabled:opacity-60">{{ t('cabinet.posts.save') }}</button>
+        <button type="submit" :disabled="busy || uploading" class="rounded-full bg-accent-400 px-5 py-2 text-sm font-semibold text-ink hover:bg-accent-300 disabled:opacity-60">{{ t('cabinet.posts.save') }}</button>
       </div>
     </form>
 

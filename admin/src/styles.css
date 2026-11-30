@@ -57,7 +57,7 @@
   .card { @apply rounded-[20px] border border-line bg-white; }
   .field { @apply h-11 w-full rounded-xl border border-field bg-white px-3 text-sm text-ink outline-none transition focus:border-brand-700 focus:ring-4 focus:ring-brand-700/12; }
   .label { @apply mb-1.5 block text-xs font-semibold text-muted; }
-  .btn-primary { @apply btn bg-brand-800 text-white hover:bg-brand-900; }
+  .btn-primary { @apply btn bg-mint text-ink hover:bg-[#5cfdd0]; }
   .btn-ghost { @apply btn border border-field bg-white text-ink hover:border-brand-700; }
   .btn-danger { @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50; }
   .chip { @apply inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold; }

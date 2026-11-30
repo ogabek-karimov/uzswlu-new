@@ -42,7 +42,7 @@ useSeo({ title: () => t('admission.title', { year: data.value?.year ?? '' }), de
         <span class="absolute -right-32 -bottom-48 size-[38rem] rounded-full bg-brand-400/35 blur-3xl" />
       </div>
       <span class="decor pointer-events-none absolute -top-52 -right-40 size-[620px] rounded-full border-[60px] border-white/[0.05]" aria-hidden="true" />
-      <div class="relative mx-auto max-w-7xl px-4 pt-8 pb-20 sm:px-6 lg:px-8 lg:pb-22">
+      <div class="relative mx-auto max-w-6xl px-4 pt-5 pb-12 sm:px-6 lg:px-8 lg:pb-14">
         <PageBreadcrumbs dark :items="[{ label: t('menu.applicants.title') }, { label: t('admission.title', { year: data.year }) }]" />
         <!-- Arxiv yili: ogohlantirish — joriy qabulga havola -->
         <NuxtLink v-if="data.archived" :to="localePath(ADMISSION_PATH)" class="mt-5 inline-flex items-center gap-2.5 rounded-2xl border border-amber-300/50 bg-amber-300/15 px-4 py-2.5 text-sm font-semibold text-amber-100 backdrop-blur transition-colors hover:bg-amber-300/25">
@@ -50,10 +50,10 @@ useSeo({ title: () => t('admission.title', { year: data.value?.year ?? '' }), de
           {{ t('admission.archiveNote', { year: data.year }) }}
           <Icon name="lucide:arrow-right" class="size-4 shrink-0" />
         </NuxtLink>
-        <div class="mt-6 grid items-end gap-12 lg:grid-cols-[1.4fr_1fr]">
-          <div class="min-w-0">
-            <h1 class="font-display text-5xl leading-none font-semibold sm:text-[76px]">{{ t('admissionPage.title') }} <span class="text-accent-400 italic">{{ data.year }}</span></h1>
-            <p class="mt-6 max-w-xl text-[19px] leading-relaxed text-white/72">{{ t('admissionPage.lead') }}</p>
+        <div class="mt-3 grid items-stretch gap-8 lg:grid-cols-[1fr_auto] lg:gap-12">
+          <div class="flex min-w-0 flex-col lg:pt-2">
+            <h1 class="font-display text-[60px] leading-[0.95] font-semibold sm:text-[96px] xl:text-[104px]">{{ t('admissionPage.title') }} <span class="text-accent-400 italic">{{ data.year }}</span></h1>
+            <p class="mt-10 max-w-xl text-[18px] leading-relaxed text-white/72 lg:mt-auto lg:pt-10">{{ t('admissionPage.lead') }}</p>
             <div class="mt-8 flex flex-wrap gap-3">
               <a :href="data.applyUrl" target="_blank" rel="noopener" @click="trackEvent('“Ariza topşiriş” bosildi')" class="inline-flex h-14 items-center gap-2 rounded-full bg-accent-400 px-7 font-semibold text-ink transition-colors hover:bg-accent-300">
                 {{ t('admissionPage.apply') }}
@@ -62,12 +62,12 @@ useSeo({ title: () => t('admission.title', { year: data.value?.year ?? '' }), de
               <a href="#contact" class="inline-flex h-14 items-center rounded-full border border-white/25 px-7 font-semibold transition-colors hover:bg-white hover:text-ink">{{ t('admissionPage.contact') }}</a>
             </div>
           </div>
-          <div class="shine rounded-[28px] border border-white/20 bg-white/10 p-7 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)] backdrop-blur-xl" style="--shine-delay: 0.6s">
+          <div class="shine w-full rounded-[28px] border border-white/20 bg-white/10 p-6 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)] lg:w-[360px] backdrop-blur-xl" style="--shine-delay: 0.6s">
             <!-- «Tört qadamda talaba böling»: 4 qator, raqamlar orasida ingichka yo'l chizig'i -->
             <h2 class="text-[13px] font-semibold tracking-[0.14em] text-white/60 uppercase">{{ t('admissionPage.stepsTitle') }}</h2>
-            <ol class="relative mt-5">
+            <ol class="relative mt-3">
               <span class="pointer-events-none absolute top-6 bottom-6 left-[19px] w-px bg-[linear-gradient(180deg,rgb(0_252_180/0.7),rgb(255_255_255/0.25))]" aria-hidden="true" />
-              <li v-for="n in 4" :key="n" class="group relative flex gap-4 border-b border-white/10 py-3.5 last:border-0">
+              <li v-for="n in 4" :key="n" class="group relative flex gap-4 border-b border-white/10 py-3 last:border-0">
                 <span class="relative grid size-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,var(--color-brand-500),var(--color-accent-500))] font-display text-[17px] font-semibold text-white shadow-[0_10px_22px_-12px_rgb(0_0_0/0.7)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 motion-reduce:transition-none">{{ String(n).padStart(2, '0') }}</span>
                 <span class="flex-1">
                   <span class="block font-semibold">{{ t(`admission.steps.s${n}.title`) }}</span>
@@ -189,21 +189,21 @@ useSeo({ title: () => t('admission.title', { year: data.value?.year ?? '' }), de
 
     <!-- Qabul komissiyasi -->
     <section id="contact" class="mx-auto max-w-7xl scroll-mt-32 px-4 py-24 sm:px-6 lg:px-8">
-      <!-- Fon: asosiy bino surati; universitet yozuvi matn va tugmalar orasidagi bo'shliq markazida (o'sha joyda qatlam ochiq), chapda matn, o'ngda tugmalar uchun ko'k -->
-      <div class="shine relative isolate flex flex-wrap items-center justify-between gap-8 overflow-hidden rounded-[32px] bg-[#1258c8] p-7 text-white shadow-[0_34px_70px_-34px_rgb(18_88_200/0.55)] sm:p-12">
+      <!-- Fon: asosiy bino surati, ustida och ko'k qatlam (yonlari yengil — bino ko'rinadi); chapda matn, o'ngda tugmalar -->
+      <div class="shine relative isolate flex flex-wrap items-center justify-between gap-8 overflow-hidden rounded-[32px] bg-[#3d8ee6] p-7 text-white shadow-[0_34px_70px_-34px_rgb(61_142_230/0.55)] sm:p-12">
         <img src="/images/admission-building.webp" alt="" width="1727" height="521" loading="lazy" decoding="async" class="decor pointer-events-none absolute inset-y-0 left-[-5%] -z-20 h-full w-[116%] max-w-none object-cover object-[center_35%]">
-        <span class="decor pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(18_88_200/0.94)_0%,rgb(30_116_220/0.86)_36%,rgb(30_116_220/0.2)_44%,rgb(30_116_220/0.15)_62%,rgb(19_139_196/0.55)_72%,rgb(18_88_200/0.75)_100%)]" aria-hidden="true" />
+        <span class="decor pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(52_131_224/0.82)_0%,rgb(66_146_232/0.62)_36%,rgb(66_146_232/0.12)_46%,rgb(66_146_232/0.1)_62%,rgb(60_150_225/0.45)_72%,rgb(52_131_224/0.62)_100%)]" aria-hidden="true" />
         <div class="max-w-md">
-          <h2 class="font-display text-4xl leading-tight font-semibold sm:text-[40px]">{{ t('admissionPage.commission') }}</h2>
-          <p class="mt-3 leading-relaxed text-white/80">{{ data.contact.address }} · {{ data.contact.hours }}</p>
+          <h2 class="font-display text-4xl leading-tight font-semibold [text-shadow:0_2px_12px_rgb(20_60_120/0.4)] sm:text-[40px]">{{ t('admissionPage.commission') }}</h2>
+          <p class="mt-3 leading-relaxed text-white/90 [text-shadow:0_1px_8px_rgb(20_60_120/0.45)]">{{ data.contact.address }} · {{ data.contact.hours }}</p>
         </div>
         <div class="flex flex-wrap gap-3">
           <a :href="tel(data.contact.phone)" class="inline-flex h-14 items-center gap-2.5 rounded-full bg-accent-400 px-6 font-semibold text-ink transition-colors hover:bg-accent-300">
             <Icon name="lucide:phone" class="size-[18px]" />
             {{ data.contact.phone }}
           </a>
-          <a :href="data.contact.telegram" target="_blank" rel="noopener" class="inline-flex h-14 items-center gap-2.5 rounded-full border border-white/40 bg-white/15 px-6 font-semibold backdrop-blur-md transition-colors hover:bg-white hover:text-ink">
-            <Icon name="simple-icons:telegram" class="size-[18px]" />
+          <a :href="data.contact.telegram" target="_blank" rel="noopener" class="inline-flex h-14 items-center gap-2.5 rounded-full border border-line bg-white px-6 font-semibold text-ink transition-colors hover:border-[#26A5E4]">
+            <Icon name="simple-icons:telegram" class="size-5 text-[#26A5E4]" />
             Telegram
           </a>
         </div>

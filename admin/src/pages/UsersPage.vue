@@ -128,9 +128,12 @@ const locked = (u: User) => !!u.lockUntil && new Date(u.lockUntil).getTime() > D
     <section v-if="open" class="card overflow-hidden border-2! border-brand-700!">
       <div class="flex items-center justify-between gap-3 bg-brand-50 px-5 py-4">
         <h2 class="text-base font-bold">Yangi admin</h2>
-        <button type="button" aria-label="Yopiş" class="grid size-9 place-items-center rounded-full bg-white text-muted" @click="open = false"><Icon name="x" :size="16" /></button>
+        <div class="flex items-center gap-1.5">
+          <button type="submit" form="user-form" class="btn-primary h-9! px-4! text-sm!">Saqlaş</button>
+          <button type="button" class="btn-ghost h-9! gap-1 bg-white px-3! text-sm!" @click="open = false"><Icon name="x" :size="15" /> Yopiş</button>
+        </div>
       </div>
-      <form class="grid gap-3.5 p-5 sm:grid-cols-2" @submit.prevent="create">
+      <form id="user-form" class="grid gap-3.5 p-5 sm:grid-cols-2" @submit.prevent="create">
         <div><label for="u-name" class="label">F.I.Ş. *</label><input id="u-name" v-model="form.name" class="field" required placeholder="Masalan: Karimova Dilnoza"></div>
         <div><label for="u-pos" class="label">Lavozim</label><input id="u-pos" v-model="form.position" class="field" placeholder="Masalan: Matbuot xizmati"></div>
         <div><label for="u-login" class="label">Login *</label><input id="u-login" v-model="form.username" class="field" required autocomplete="off" pattern="[A-Za-z0-9._-]{3,40}" title="Lotin harflari, raqam, nuqta va çiziqça"></div>
@@ -158,10 +161,6 @@ const locked = (u: User) => !!u.lockUntil && new Date(u.lockUntil).getTime() > D
         </div>
         <div v-if="roleOf(form.role)?.scoped" class="sm:col-span-2"><label for="u-scope" class="label">Qaysi fakultet?</label><input id="u-scope" v-model="form.scope" class="field" placeholder="Masalan: Ingliz filologiyasi fakulteti"></div>
         <p v-if="error" class="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-800 sm:col-span-2">{{ error }}</p>
-        <div class="flex justify-end gap-2.5 sm:col-span-2">
-          <button type="button" class="btn-ghost" @click="open = false">Bekor qiliş</button>
-          <button type="submit" class="btn-primary">Saqlaş</button>
-        </div>
       </form>
     </section>
 
