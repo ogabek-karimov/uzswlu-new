@@ -69,6 +69,7 @@ Docker'da: `docker compose exec backend python manage.py <buyruq>`. Parametrlar:
 |---|---|---|
 | `python manage.py backup` | Baza va yuklangan fayllarning zaxira nusxasini olish / tekshirish / ro‘yxati | `apps/core/management/commands/backup.py` |
 | `python manage.py build_docs` | Qo‘llanmani yig‘ish: docs/reference.md (koddan avtomatik) va docs/index.html (qidiriladigan bitta fayl) | `apps/core/management/commands/build_docs.py` |
+| `python manage.py fill_department_info` | Eski saytdagi fakultet/kafedra ma’lumotini bo‘sh bo‘limlarga qo‘yadi (bir martalik) | `apps/structure/management/commands/fill_department_info.py` |
 | `python manage.py import_accreditation` | Eski saytdan «Xalqaro akkreditatsiya» bo'limi hujjatlarini (PDF, Word, Excel) sahifalarga import qiladi | `apps/pages/management/commands/import_accreditation.py` |
 | `python manage.py import_payload` | Payload CMS bazasidagi ma’lumot va fayllarni shu backend’ga ko‘chiradi | `apps/core/management/commands/import_payload.py` |
 | `python manage.py issue_staff_session` | Xodim kabineti uchun sessiya tokenini yaratadi | `apps/core/management/commands/issue_staff_session.py` |
@@ -232,6 +233,7 @@ Batafsil parametr va javoblar — Swagger: `http://localhost:8000/api/docs/`. Pa
 | `/api/documents/<int:pk>/file` | `DocumentFileView` | `apps/api/views.py` | `open` |
 | `/api/documents` | `DocumentsView` | `apps/api/views.py` | `public` |
 | `/api/events` | `EventsView` | `apps/api/views.py` | `public` |
+| `/api/faculties/<slug:slug>/departments/<str:dep_id>` | `DepartmentDetailView` | `apps/api/views.py` | `public` |
 | `/api/faculties/<slug:slug>` | `FacultyDetailView` | `apps/api/views.py` | `public` |
 | `/api/faculties` | `FacultyListView` | `apps/api/views.py` | `public` |
 | `/api/hit` | `HitView` | `apps/api/views.py` | `hit` |
@@ -265,6 +267,7 @@ Batafsil parametr va javoblar — Swagger: `http://localhost:8000/api/docs/`. Pa
 | `/api/site/documents/<int:pk>/file` | `DocumentFileView` | `apps/api/views.py` | `open` |
 | `/api/site/documents` | `DocumentsView` | `apps/api/views.py` | `public` |
 | `/api/site/events` | `EventsView` | `apps/api/views.py` | `public` |
+| `/api/site/faculties/<slug:slug>/departments/<str:dep_id>` | `DepartmentDetailView` | `apps/api/views.py` | `public` |
 | `/api/site/faculties/<slug:slug>` | `FacultyDetailView` | `apps/api/views.py` | `public` |
 | `/api/site/faculties` | `FacultyListView` | `apps/api/views.py` | `public` |
 | `/api/site/hit` | `HitView` | `apps/api/views.py` | `hit` |
@@ -297,6 +300,7 @@ Batafsil parametr va javoblar — Swagger: `http://localhost:8000/api/docs/`. Pa
 | `/api/cms/globals/<slug:slug>/versions` | `GlobalVersionsView` | `apps/panel/views.py` |  |
 | `/api/cms/globals/<slug:slug>` | `GlobalView` | `apps/panel/views.py` |  |
 | `/api/cms/panel/hemis` | `HemisView` | `apps/panel/dashboard.py` |  |
+| `/api/cms/panel/info-templates` | `InfoTemplatesView` | `apps/panel/dashboard.py` |  |
 | `/api/cms/panel/media-stats` | `MediaStatsView` | `apps/panel/dashboard.py` |  |
 | `/api/cms/panel/media-usage/<int:pk>` | `MediaUsageView` | `apps/panel/dashboard.py` |  |
 | `/api/cms/panel/media-used` | `MediaUsedView` | `apps/panel/dashboard.py` |  |
@@ -395,6 +399,7 @@ Marshrut → fayl → kim ko‘radi (`admin/src/router.ts`; server tomonidagi ru
 | `/events` | `frontend/app/pages/events/index.vue` |
 | `/faculty/:slug/dekanat` | `frontend/app/pages/faculty/[slug]/dekanat.vue` |
 | `/faculty/:slug` | `frontend/app/pages/faculty/[slug]/index.vue` |
+| `/faculty/:slug/kafedra/:id` | `frontend/app/pages/faculty/[slug]/kafedra/[id].vue` |
 | `/fakultetlar-va-kafedralar` | `frontend/app/pages/fakultetlar-va-kafedralar.vue` |
 | `/` | `frontend/app/pages/index.vue` |
 | `/korporativ-pochta` | `frontend/app/pages/korporativ-pochta.vue` |
@@ -424,6 +429,7 @@ Marshrut → fayl → kim ko‘radi (`admin/src/router.ts`; server tomonidagi ru
 | `GET /api/dev-login` | `frontend/server/api/dev-login.get.ts` |
 | `GET /api/documents` | `frontend/server/api/documents.get.ts` |
 | `GET /api/events` | `frontend/server/api/events.get.ts` |
+| `GET /api/faculties/:slug/departments/:id` | `frontend/server/api/faculties/[slug]/departments/[id].get.ts` |
 | `GET /api/faculties/:slug` | `frontend/server/api/faculties/[slug].get.ts` |
 | `GET /api/faculties` | `frontend/server/api/faculties/index.get.ts` |
 | `POST /api/hit` | `frontend/server/api/hit.post.ts` |
@@ -529,13 +535,15 @@ Har faylning boshidagi izohdan olinadi.
 | `backend/apps/panel/urls.py` | Vue admin panel API'si: /api/cms/* (Payload REST bilan bir xil manzillar va javoblar). |
 | `backend/apps/panel/usage.py` | Media fayli qayerda ishlatilgan: "Qayerda ishlatilgan" ro'yxati va ishlatilayotgan faylni o'chirishdan himoya. |
 | `backend/apps/panel/views.py` | Vue admin panel API'si (/api/cms/*): kolleksiyalar, globallar, versiyalar — Payload REST bilan bir xil shakl. |
+| `backend/apps/structure/info.py` | Fakultet va kafedra haqidagi HEMIS'da yo'q ma'lumot — qolib bo'limlari. |
+| `backend/apps/structure/info_seed.py` | Eski saytdagi (uzswlu.uz) fakultet va kafedra ma'lumotlari → qolib bo'limlari (bir martalik, bo'sh joyga). |
 | `backend/apps/structure/maps.py` | Bino xaritasi: koordinatani matndan yoki Yandex/Google Maps havolasidan ajratish va xarita manzillarini qurish. |
 | `backend/apps/structure/models.py` | — |
 | `backend/config/settings.py` | ÖzDJTU sayti — backend (Django + DRF) sozlamalari. Hamma narsa .env orqali boshqariladi. |
 | `backend/config/settings_test.py` | Test sozlamalari — `python manage.py test` avtomatik shuni ishlatadi (manage.py). |
 | `backend/config/urls.py` | — |
 
-### Backend testlari xaritasi (462 ta test)
+### Backend testlari xaritasi (478 ta test)
 
 Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl: `python manage.py test tests.security.test_files`.
 
@@ -548,6 +556,7 @@ Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl:
 | `backend/tests/api/test_docs_tabs.py` | 6 | Office hujjatlari (Word, Excel, PowerPoint) sahifa hujjati sifatida, tugmali menyu (tab) va akkreditatsiya importi. |
 | `backend/tests/api/test_edge_refresh.py` | 7 | Kontent o'zgarganda Nuxt/nginx keshini yangilash (apps/api/edge.py). |
 | `backend/tests/api/test_flows.py` | 14 | Ochiq API oqimlari (demo ma'lumot bilan): sanoqlar, eski /api/site/* manzillari, API token, xodim kabineti, murojaat, statistika. |
+| `backend/tests/api/test_info_sections.py` | 7 | Fakultet va kafedra ma'lumot bo'limlari (qolib), eski saytdan to'ldirish va kafedra sahifasi API'si. |
 | `backend/tests/api/test_link_buttons.py` | 5 |  |
 | `backend/tests/api/test_maps.py` | 8 |  |
 | `backend/tests/api/test_page_staff.py` | 12 | Sahifadagi bo'lim xodimlari (masalan, «Axborot-resurs markazi»): HEMIS'dan avtomatik, admin zaxirasi, karta kontaktlari. |
@@ -564,8 +573,10 @@ Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl:
 | `backend/tests/core/test_resilient_cache.py` | 9 | Redis o'chganda backend keshi (apps/core/cache.py): xato tashlamaydi, zaxira keshga o'tadi, Redis'ni so'rov ichida qayta urmaydi. |
 | `backend/tests/hemis/test_admin_access.py` | 9 | HEMIS orqali kirish → admin bergan hisob: rolni faqat admin beradi (Foydalanuvchilar → rol + HEMIS ID). |
 | `backend/tests/hemis/test_dev_login.py` | 3 | Lokal sinov kirishi: faqat DEBUG + STAFF_DEV_LOGIN + HEMIS ulanmagan bo'lganda ishlaydi. |
+| `backend/tests/hemis/test_hemis_priority.py` | 6 | Fakultet, kafedra va ta'lim yo'nalishlari HEMIS'dan; nom HEMIS'da bo'lsa — admin kiritgan boshqa nomdan ustuvor. |
 | `backend/tests/hemis/test_load_control.py` | 25 | HEMIS'ga va serverga bosim: tinch oyna, qulf, so'rov byudjeti, ketma-ket xatoda to'xtash, kechki jadval. |
 | `backend/tests/hemis/test_sync_deanery.py` | 1 | HEMIS sinxronlash: fakultet dekanati HEMIS'dagi fakultet xodimlaridan olinadi (saytda qo'lda kiritilmaydi). |
+| `backend/tests/hemis/test_sync_subjects.py` | 3 | HEMIS sinxronlash: fakultetda o'qitiladigan fanlar o'quv rejalaridan (faqat so'nggi o'quv yili, takrorlanmasdan). |
 | `backend/tests/panel/test_cabinet_cms.py` | 8 | Kabinet → panel ko'prigi: sayt ichidagi kabinetdan yangilik/e'lon/tadbir yozish (rol ruxsatlari admin paneldagi bilan bir xil). |
 | `backend/tests/panel/test_collections.py` | 13 | Admin panel API (`/api/cms/*`): har bir kolleksiya uchun o'qish → o'zini PATCH → nusxa yaratish → o'chirish aylanishi, · `slow` |
 | `backend/tests/panel/test_notifications.py` | 7 | Bildirishnomalar: hodisalar (post boshqa odam tomonidan o'zgardi/o'chdi, rol o'zgardi), faqat egasiga ko'rinishi |

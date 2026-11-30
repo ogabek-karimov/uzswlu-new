@@ -23,6 +23,7 @@ from apps.content.quick_links import ICON_NAMES, valid_url
 from apps.core.fields import LANGS
 from apps.core.models import Activity, Media
 from apps.pages.models import Page, PageAttachment, PageFact, PageTimeline, SdgGoal, SdgGoalReport, SdgSection
+from apps.structure.info import sections_admin
 from apps.structure.models import Application, AdmissionDate, AdmissionFaq, AdmissionYear, Department, Faculty, PhoneEntry, Program, RudeWord, StaffProfile
 
 from .models import LoginEvent
@@ -55,6 +56,11 @@ def in_scope(user, value: str | None) -> bool:
 def i18n_out(value) -> dict:
     value = value if isinstance(value, dict) else {}
     return {lang: (value.get(lang) or None) for lang in LANGS}
+
+
+def sections_in(value) -> list:
+    """Qolib bo'limlari: model `save()` da tekshiriladi va tozalanadi (`apps/structure/info.clean_sections`)."""
+    return value if isinstance(value, list) else []
 
 
 def i18n_in(value) -> dict:
@@ -1044,13 +1050,13 @@ class Faculties(Collection):
             'id': f.pk, 'slug': f.slug, 'name': i18n_out(f.name), 'logo': media_out(f.logo, depth) if f.logo_id else None,
             'cover': media_out(f.cover, depth) if f.cover_id else None, 'about': i18n_out(f.about), 'phone': f.phone or None,
             'email': f.email or None, 'address': i18n_out(f.address), 'mapUrl': f.map_url or None, 'order': f.order,
-            'deaneryHours': i18n_out(f.deanery_hours),
+            'deaneryHours': i18n_out(f.deanery_hours), 'sections': sections_admin(f.sections, 'faculty'),
         }
 
     def write(self, f, data, request, creating):
         put(f, data, {'slug': ('slug', text), 'name': ('name', i18n_in), 'about': ('about', i18n_in), 'phone': ('phone', text),
                       'email': ('email', text), 'address': ('address', i18n_in), 'mapUrl': ('map_url', text), 'order': ('order', num),
-                      'deaneryHours': ('deanery_hours', i18n_in)})
+                      'deaneryHours': ('deanery_hours', i18n_in), 'sections': ('sections', sections_in)})
         for key in ('logo', 'cover'):
             if key in data:
                 setattr(f, key, media_ref(data[key]))
@@ -1084,12 +1090,14 @@ class Departments(Collection):
         return {
             'id': d.pk, 'hemisId': d.hemis_id, 'faculty': d.faculty_slug or None, 'name': i18n_out(d.name),
             'image': media_out(d.image, depth) if d.image_id else None, 'about': i18n_out(d.about), 'room': d.room or None,
-            'ext': d.ext or None, 'showStaff': d.show_staff,
+            'ext': d.ext or None, 'email': d.email or None, 'showStaff': d.show_staff,
+            'sections': sections_admin(d.sections, 'department'),
         }
 
     def write(self, d, data, request, creating):
         put(d, data, {'hemisId': ('hemis_id', text), 'faculty': ('faculty_slug', text), 'name': ('name', i18n_in),
-                      'about': ('about', i18n_in), 'room': ('room', text), 'ext': ('ext', text), 'showStaff': ('show_staff', flag)})
+                      'about': ('about', i18n_in), 'room': ('room', text), 'ext': ('ext', text), 'email': ('email', text),
+                      'showStaff': ('show_staff', flag), 'sections': ('sections', sections_in)})
         if 'image' in data:
             d.image = media_ref(data['image'])
         if not in_scope(request.user, d.faculty_slug):

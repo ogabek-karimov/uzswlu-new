@@ -19,7 +19,7 @@
    },
    "stats": {
     "students": 1850,
-    "departments": 5,
+    "departments": 4,
     "programs": 6,
     "teachers": 96
    },
@@ -298,50 +298,40 @@
      "id": "english-philology-1",
      "head": null,
      "name": {
-      "uz": "Ingliz tili leksikologiyasi kafedrasi",
-      "ru": "Кафедра лексикологии английского языка",
-      "en": "Department of English Lexicology",
-      "zh": "英语词汇学教研室"
+      "uz": "Ingliz tili funksional leksika kafedrasi",
+      "ru": "Кафедра функциональной лексики английского языка",
+      "en": "Department of English functional lexicon",
+      "zh": "Department of English functional lexicon"
      }
     },
     {
      "id": "english-philology-2",
      "head": null,
      "name": {
-      "uz": "Ingliz tili grammatikasi kafedrasi",
-      "ru": "Кафедра грамматики английского языка",
-      "en": "Department of English Grammar",
-      "zh": "英语语法教研室"
+      "uz": "Ingliz tili amaliy aspektlari kafedrasi",
+      "ru": "Кафедра практических аспектов английского языка",
+      "en": "Department of applied aspects of English language",
+      "zh": "Department of applied aspects of English language"
      }
     },
     {
      "id": "english-philology-3",
      "head": null,
      "name": {
-      "uz": "Ingliz tili stilistikasi kafedrasi",
-      "ru": "Кафедра стилистики английского языка",
-      "en": "Department of English Stylistics",
-      "zh": "英语文体学教研室"
+      "uz": "Ingliz tilini o‘qitish metodikasi va ta‘lim texnologiyalari kafedrasi",
+      "ru": "Кафедра методики преподавания английского языка и образовательных технологий",
+      "en": "Department of English language teaching methodology and educational technologies",
+      "zh": "Department of English language teaching methodology and educational technologies"
      }
     },
     {
      "id": "english-philology-4",
      "head": null,
      "name": {
-      "uz": "Ingliz adabiyoti kafedrasi",
-      "ru": "Кафедра английской литературы",
-      "en": "Department of English Literature",
-      "zh": "英国文学教研室"
-     }
-    },
-    {
-     "id": "english-philology-5",
-     "head": null,
-     "name": {
-      "uz": "Ingliz tili öqitiş metodikasi kafedrasi",
-      "ru": "Кафедра методики преподавания английского языка",
-      "en": "Department of English Teaching Methodology",
-      "zh": "英语教学法教研室"
+      "uz": "Ingliz tili nazariy fanlar kafedrasi",
+      "ru": "Кафедра теоретических наук английского языка",
+      "en": "Department of theoretical sciences of English",
+      "zh": "Department of theoretical sciences of English"
      }
     }
    ],
@@ -390,7 +380,7 @@
    },
    "stats": {
     "students": 1850,
-    "departments": 4,
+    "departments": 6,
     "programs": 3,
     "teachers": 96
    },
@@ -669,40 +659,60 @@
      "id": "english-1-1",
      "head": null,
      "name": {
-      "uz": "Ingliz tili leksikologiyasi kafedrasi",
-      "ru": "Кафедра лексикологии английского языка",
-      "en": "Department of English Lexicology",
-      "zh": "英语词汇学教研室"
+      "uz": "Ingliz tilini o‘qitish metodikasi №1 kafedrasi",
+      "ru": "Кафедра методики обучения английского языка №1",
+      "en": "Teaching English methodology department №1",
+      "zh": "Teaching English methodology department №1"
      }
     },
     {
      "id": "english-1-2",
      "head": null,
      "name": {
-      "uz": "Ingliz tili grammatikasi kafedrasi",
-      "ru": "Кафедра грамматики английского языка",
-      "en": "Department of English Grammar",
-      "zh": "英语语法教研室"
+      "uz": "Ingliz tili amaliy fanlar №1 kafedrasi",
+      "ru": "Кафедра прикладных дисциплин английского языка №1",
+      "en": "Department of English Applied Disciplines №1",
+      "zh": "Department of English Applied Disciplines №1"
      }
     },
     {
      "id": "english-1-3",
      "head": null,
      "name": {
-      "uz": "Ingliz tili stilistikasi kafedrasi",
-      "ru": "Кафедра стилистики английского языка",
-      "en": "Department of English Stylistics",
-      "zh": "英语文体学教研室"
+      "uz": "Ingliz tili integrallashgan kursi №1 kafedrasi",
+      "ru": "Кафедра интегрированного курса английского языка №1",
+      "en": "Department of integrated course of English №1",
+      "zh": "Department of integrated course of English №1"
      }
     },
     {
      "id": "english-1-4",
      "head": null,
      "name": {
-      "uz": "Ingliz adabiyoti kafedrasi",
-      "ru": "Кафедра английской литературы",
-      "en": "Department of English Literature",
-      "zh": "英国文学教研室"
+      "uz": "Ingliz tili nazariy aspektlari №1 kafedrasi",
+      "ru": "Кафедра теоретических аспектов английского языка №1",
+      "en": "Department of theoretical aspects of English language №1",
+      "zh": "Department of theoretical aspects of English language №1"
+     }
+    },
+    {
+     "id": "english-1-5",
+     "head": null,
+     "name": {
+      "uz": "Umumiy tilshunoslik kafedrasi",
+      "ru": "Кафедра общего языкознания",
+      "en": "Department of general linguistics",
+      "zh": "Department of general linguistics"
+     }
+    },
+    {
+     "id": "english-1-6",
+     "head": null,
+     "name": {
+      "uz": "Pedagogika va psixologiya kafedrasi",
+      "ru": "Кафедра педагогики и психологии",
+      "en": "Pedagogy and psychology Department",
+      "zh": "Pedagogy and psychology Department"
      }
     }
    ],
@@ -751,7 +761,7 @@
    },
    "stats": {
     "students": 1850,
-    "departments": 4,
+    "departments": 6,
     "programs": 3,
     "teachers": 96
    },
@@ -1030,40 +1040,60 @@
      "id": "english-2-1",
      "head": null,
      "name": {
-      "uz": "Ingliz tili leksikologiyasi kafedrasi",
-      "ru": "Кафедра лексикологии английского языка",
-      "en": "Department of English Lexicology",
-      "zh": "英语词汇学教研室"
+      "uz": "Ingliz tili amaliy fanlar №2 kafedrasi",
+      "ru": "Кафедра прикладных наук английского языка №2",
+      "en": "Department of Applied Sciences of English language №2",
+      "zh": "Department of Applied Sciences of English language №2"
      }
     },
     {
      "id": "english-2-2",
      "head": null,
      "name": {
-      "uz": "Ingliz tili grammatikasi kafedrasi",
-      "ru": "Кафедра грамматики английского языка",
-      "en": "Department of English Grammar",
-      "zh": "英语语法教研室"
+      "uz": "Ingliz tili integrallashgan kursi №2 kafedrasi",
+      "ru": "Кафедра интегрированного курса английского языка №2",
+      "en": "Department of Integrated Course of English language №2",
+      "zh": "Department of Integrated Course of English language №2"
      }
     },
     {
      "id": "english-2-3",
      "head": null,
      "name": {
-      "uz": "Ingliz tili stilistikasi kafedrasi",
-      "ru": "Кафедра стилистики английского языка",
-      "en": "Department of English Stylistics",
-      "zh": "英语文体学教研室"
+      "uz": "Ingliz tili nazariy aspektlari №2 kafedrasi",
+      "ru": "Кафедра теоретических аспектов английского языка №2",
+      "en": "Department of Theoretical Aspects of English language №2",
+      "zh": "Department of Theoretical Aspects of English language №2"
      }
     },
     {
      "id": "english-2-4",
      "head": null,
      "name": {
-      "uz": "Ingliz adabiyoti kafedrasi",
-      "ru": "Кафедра английской литературы",
-      "en": "Department of English Literature",
-      "zh": "英国文学教研室"
+      "uz": "Ingliz tilini o‘qitish metodikasi №2 kafedrasi",
+      "ru": "Кафедра методики преподавания английского языка №2",
+      "en": "Department of English language teaching methodology №2",
+      "zh": "Department of English language teaching methodology №2"
+     }
+    },
+    {
+     "id": "english-2-5",
+     "head": null,
+     "name": {
+      "uz": "Jismoniy madaniyat va sport kafedrasi",
+      "ru": "Кафедра физической культуры и спорта",
+      "en": "Department of Physical Culture and Sports",
+      "zh": "Department of Physical Culture and Sports"
+     }
+    },
+    {
+     "id": "english-2-6",
+     "head": null,
+     "name": {
+      "uz": "O‘zbek tili va adabiyoti kafedrasi",
+      "ru": "Кафедра узбекского языка и литературы",
+      "en": "Department of Uzbek language and literature",
+      "zh": "Department of Uzbek language and literature"
      }
     }
    ],
@@ -1112,7 +1142,7 @@
    },
    "stats": {
     "students": 1850,
-    "departments": 4,
+    "departments": 6,
     "programs": 3,
     "teachers": 96
    },
@@ -1391,40 +1421,60 @@
      "id": "english-3-1",
      "head": null,
      "name": {
-      "uz": "Ingliz tili leksikologiyasi kafedrasi",
-      "ru": "Кафедра лексикологии английского языка",
-      "en": "Department of English Lexicology",
-      "zh": "英语词汇学教研室"
+      "uz": "Ingliz tili nazariy aspektlari №3 kafedrasi",
+      "ru": "Кафедра теоретических аспектов английского языка №3",
+      "en": "Department of theoretical aspects of English language №3",
+      "zh": "Department of theoretical aspects of English language №3"
      }
     },
     {
      "id": "english-3-2",
      "head": null,
      "name": {
-      "uz": "Ingliz tili grammatikasi kafedrasi",
-      "ru": "Кафедра грамматики английского языка",
-      "en": "Department of English Grammar",
-      "zh": "英语语法教研室"
+      "uz": "Ingliz tili amaliy fanlar №3 kafedrasi",
+      "ru": "Кафедра прикладных наук английского языка №3",
+      "en": "English language department of applied disciplines №3",
+      "zh": "English language department of applied disciplines №3"
      }
     },
     {
      "id": "english-3-3",
      "head": null,
      "name": {
-      "uz": "Ingliz tili stilistikasi kafedrasi",
-      "ru": "Кафедра стилистики английского языка",
-      "en": "Department of English Stylistics",
-      "zh": "英语文体学教研室"
+      "uz": "Ingliz tili integrallashgan kursi №3 kafedrasi",
+      "ru": "Кафедра интегрированного курса английского языка №3",
+      "en": "Department of integrated course of English №3",
+      "zh": "Department of integrated course of English №3"
      }
     },
     {
      "id": "english-3-4",
      "head": null,
      "name": {
-      "uz": "Ingliz adabiyoti kafedrasi",
-      "ru": "Кафедра английской литературы",
-      "en": "Department of English Literature",
-      "zh": "英国文学教研室"
+      "uz": "Ingliz tilini o‘qitish metodikasi №3 kafedrasi",
+      "ru": "Кафедра методики обучения английского языка №3",
+      "en": "Department of English Language Teaching Methodology No. 3",
+      "zh": "Department of English Language Teaching Methodology No. 3"
+     }
+    },
+    {
+     "id": "english-3-5",
+     "head": null,
+     "name": {
+      "uz": "Jahon adabiyoti kafedrasi",
+      "ru": "Кафедра мировой литературы",
+      "en": "Department of World Literature",
+      "zh": "Department of World Literature"
+     }
+    },
+    {
+     "id": "english-3-6",
+     "head": null,
+     "name": {
+      "uz": "Ikkinchi chet tili kafedrasi",
+      "ru": "Кафедра второго иностранного языка",
+      "en": "Second Foreign Language department",
+      "zh": "Second Foreign Language department"
      }
     }
    ],
@@ -1473,7 +1523,7 @@
    },
    "stats": {
     "students": 1850,
-    "departments": 4,
+    "departments": 2,
     "programs": 4,
     "teachers": 96
    },
@@ -1752,40 +1802,20 @@
      "id": "russian-philology-1",
      "head": null,
      "name": {
-      "uz": "Ingliz tili leksikologiyasi kafedrasi",
-      "ru": "Кафедра лексикологии английского языка",
-      "en": "Department of English Lexicology",
-      "zh": "英语词汇学教研室"
+      "uz": "Hozirgi zamon rus tili kafedrasi",
+      "ru": "Кафедра современного русского языка",
+      "en": "Department of Modern Russian Language",
+      "zh": "Department of Modern Russian Language"
      }
     },
     {
      "id": "russian-philology-2",
      "head": null,
      "name": {
-      "uz": "Ingliz tili grammatikasi kafedrasi",
-      "ru": "Кафедра грамматики английского языка",
-      "en": "Department of English Grammar",
-      "zh": "英语语法教研室"
-     }
-    },
-    {
-     "id": "russian-philology-3",
-     "head": null,
-     "name": {
-      "uz": "Ingliz tili stilistikasi kafedrasi",
-      "ru": "Кафедра стилистики английского языка",
-      "en": "Department of English Stylistics",
-      "zh": "英语文体学教研室"
-     }
-    },
-    {
-     "id": "russian-philology-4",
-     "head": null,
-     "name": {
-      "uz": "Ingliz adabiyoti kafedrasi",
-      "ru": "Кафедра английской литературы",
-      "en": "Department of English Literature",
-      "zh": "英国文学教研室"
+      "uz": "Rus tili va o‘qitish metodikasi kafedrasi",
+      "ru": "Кафедра русского языка и методики преподавания",
+      "en": "Department of Russian language and teaching methods",
+      "zh": "Department of Russian language and teaching methods"
      }
     }
    ],
@@ -2113,50 +2143,60 @@
      "id": "romance-germanic-1",
      "head": null,
      "name": {
-      "uz": "Ingliz tili leksikologiyasi kafedrasi",
-      "ru": "Кафедра лексикологии английского языка",
-      "en": "Department of English Lexicology",
-      "zh": "英语词汇学教研室"
+      "uz": "Fransuz tili amaliy fanlar kafedrasi",
+      "ru": "Кафедра прикладных наук французского языка",
+      "en": "Department of French language applied sciences",
+      "zh": "Department of French language applied sciences"
      }
     },
     {
      "id": "romance-germanic-2",
      "head": null,
      "name": {
-      "uz": "Ingliz tili grammatikasi kafedrasi",
-      "ru": "Кафедра грамматики английского языка",
-      "en": "Department of English Grammar",
-      "zh": "英语语法教研室"
+      "uz": "Nemis tili amaliy fanlar kafedrasi",
+      "ru": "Кафедра прикладных наук немецкого языка",
+      "en": "Department of applied sciences of the German language",
+      "zh": "Department of applied sciences of the German language"
      }
     },
     {
      "id": "romance-germanic-3",
      "head": null,
      "name": {
-      "uz": "Ingliz tili stilistikasi kafedrasi",
-      "ru": "Кафедра стилистики английского языка",
-      "en": "Department of English Stylistics",
-      "zh": "英语文体学教研室"
+      "uz": "Ispan tili amaliy fanlar kafedrasi",
+      "ru": "Кафедра прикладных наук Испании",
+      "en": "Department of Spanish language applied sciences",
+      "zh": "Department of Spanish language applied sciences"
      }
     },
     {
      "id": "romance-germanic-4",
      "head": null,
      "name": {
-      "uz": "Ingliz adabiyoti kafedrasi",
-      "ru": "Кафедра английской литературы",
-      "en": "Department of English Literature",
-      "zh": "英国文学教研室"
+      "uz": "Fransuz tili nazariy fanlar kafedrasi",
+      "ru": "Кафедра теоретических наук французского языка",
+      "en": "Department of theoretical sciences of the French language",
+      "zh": "Department of theoretical sciences of the French language"
      }
     },
     {
      "id": "romance-germanic-5",
      "head": null,
      "name": {
-      "uz": "Ingliz tili öqitiş metodikasi kafedrasi",
-      "ru": "Кафедра методики преподавания английского языка",
-      "en": "Department of English Teaching Methodology",
-      "zh": "英语教学法教研室"
+      "uz": "Nemis tili nazariy fanlar kafedrasi",
+      "ru": "Кафедра теоретических наук немецкого языка",
+      "en": "Department of theoretical sciences of the German language",
+      "zh": "Department of theoretical sciences of the German language"
+     }
+    },
+    {
+     "id": "romance-germanic-6",
+     "head": null,
+     "name": {
+      "uz": "Ispan tili nazariy fanlar kafedrasi",
+      "ru": "Кафедра теоретических наук испанского языка",
+      "en": "Department of Theoretical Sciences of the Spanish Language",
+      "zh": "Department of Theoretical Sciences of the Spanish Language"
      }
     }
    ],
@@ -2205,7 +2245,7 @@
    },
    "stats": {
     "students": 1850,
-    "departments": 6,
+    "departments": 4,
     "programs": 7,
     "teachers": 96
    },
@@ -2484,50 +2524,40 @@
      "id": "oriental-philology-1",
      "head": null,
      "name": {
-      "uz": "Ingliz tili leksikologiyasi kafedrasi",
-      "ru": "Кафедра лексикологии английского языка",
-      "en": "Department of English Lexicology",
-      "zh": "英语词汇学教研室"
+      "uz": "Koreys filologiyasi kafedrasi",
+      "ru": "Факультет корейской филологии",
+      "en": "Faculty of Korean Philology",
+      "zh": "Faculty of Korean Philology"
      }
     },
     {
      "id": "oriental-philology-2",
      "head": null,
      "name": {
-      "uz": "Ingliz tili grammatikasi kafedrasi",
-      "ru": "Кафедра грамматики английского языка",
-      "en": "Department of English Grammar",
-      "zh": "英语语法教研室"
+      "uz": "Xitoy filologiyasi kafedrasi",
+      "ru": "Кафедра теории и практики китайского языка",
+      "en": "Department of Chinese Language Theory and Practice",
+      "zh": "Department of Chinese Language Theory and Practice"
      }
     },
     {
      "id": "oriental-philology-3",
      "head": null,
      "name": {
-      "uz": "Ingliz tili stilistikasi kafedrasi",
-      "ru": "Кафедра стилистики английского языка",
-      "en": "Department of English Stylistics",
-      "zh": "英语文体学教研室"
+      "uz": "Zamonaviy axborot texnologiyalari va sun`iy intellekt kafedrasi",
+      "ru": "Кафедра Современных информационных технологий",
+      "en": "Department of Modern Information Technologies",
+      "zh": "Department of Modern Information Technologies"
      }
     },
     {
      "id": "oriental-philology-4",
      "head": null,
      "name": {
-      "uz": "Ingliz adabiyoti kafedrasi",
-      "ru": "Кафедра английской литературы",
-      "en": "Department of English Literature",
-      "zh": "英国文学教研室"
-     }
-    },
-    {
-     "id": "oriental-philology-5",
-     "head": null,
-     "name": {
-      "uz": "Ingliz tili öqitiş metodikasi kafedrasi",
-      "ru": "Кафедра методики преподавания английского языка",
-      "en": "Department of English Teaching Methodology",
-      "zh": "英语教学法教研室"
+      "uz": "Yapon filologiyasi kafedrasi",
+      "ru": "Кафедра японской филологии",
+      "en": "Department of Japanese philology",
+      "zh": "Department of Japanese philology"
      }
     }
    ],
@@ -2576,7 +2606,7 @@
    },
    "stats": {
     "students": 1850,
-    "departments": 4,
+    "departments": 5,
     "programs": 4,
     "teachers": 96
    },
@@ -2855,40 +2885,50 @@
      "id": "international-journalism-1",
      "head": null,
      "name": {
-      "uz": "Ingliz tili leksikologiyasi kafedrasi",
-      "ru": "Кафедра лексикологии английского языка",
-      "en": "Department of English Lexicology",
-      "zh": "英语词汇学教研室"
+      "uz": "Lingvistika va ingliz adabiyoti kafedrasi",
+      "ru": "Кафедра лингвистики и английской литературы",
+      "en": "Department of linguistica and English literature",
+      "zh": "Department of linguistica and English literature"
      }
     },
     {
      "id": "international-journalism-2",
      "head": null,
      "name": {
-      "uz": "Ingliz tili grammatikasi kafedrasi",
-      "ru": "Кафедра грамматики английского языка",
-      "en": "Department of English Grammar",
-      "zh": "英语语法教研室"
+      "uz": "Axborot xizmati va jamoatchilik bilan aloqalar kafedrasi",
+      "ru": "Кафедра информационного обслуживания и связей с общественностью",
+      "en": "Department of Information Service and Public Relations",
+      "zh": "Department of Information Service and Public Relations"
      }
     },
     {
      "id": "international-journalism-3",
      "head": null,
      "name": {
-      "uz": "Ingliz tili stilistikasi kafedrasi",
-      "ru": "Кафедра стилистики английского языка",
-      "en": "Department of English Stylistics",
-      "zh": "英语文体学教研室"
+      "uz": "Medialingvistika va kommunikatsiya kafedrasi",
+      "ru": "Кафедра медиалингвистики и коммуникации",
+      "en": "Department of Media Linguistics and Communication",
+      "zh": "Department of Media Linguistics and Communication"
      }
     },
     {
      "id": "international-journalism-4",
      "head": null,
      "name": {
-      "uz": "Ingliz adabiyoti kafedrasi",
-      "ru": "Кафедра английской литературы",
-      "en": "Department of English Literature",
-      "zh": "英国文学教研室"
+      "uz": "Ijtimoiy fanlar kafedrasi",
+      "ru": "Кафедра социальных наук",
+      "en": "Department of Social Sciences",
+      "zh": "Department of Social Sciences"
+     }
+    },
+    {
+     "id": "international-journalism-5",
+     "head": null,
+     "name": {
+      "uz": "Siyosiy fanlar kafedrasi",
+      "ru": "Кафедра политических наук",
+      "en": "Department of political science",
+      "zh": "Department of political science"
      }
     }
    ],
@@ -2937,7 +2977,7 @@
    },
    "stats": {
     "students": 1850,
-    "departments": 5,
+    "departments": 7,
     "programs": 7,
     "teachers": 96
    },
@@ -3216,50 +3256,70 @@
      "id": "translation-1",
      "head": null,
      "name": {
-      "uz": "Ingliz tili leksikologiyasi kafedrasi",
-      "ru": "Кафедра лексикологии английского языка",
-      "en": "Department of English Lexicology",
-      "zh": "英语词汇学教研室"
+      "uz": "O‘zbekiston tarixi kafedrasi",
+      "ru": "Кафедра истории Узбекистана",
+      "en": "Department of History of Uzbekistan",
+      "zh": "Department of History of Uzbekistan"
      }
     },
     {
      "id": "translation-2",
      "head": null,
      "name": {
-      "uz": "Ingliz tili grammatikasi kafedrasi",
-      "ru": "Кафедра грамматики английского языка",
-      "en": "Department of English Grammar",
-      "zh": "英语语法教研室"
+      "uz": "Ingliz tili tarjima nazariyasi kafedrasi",
+      "ru": "Кафедра теория перевода английского языка",
+      "en": "Department of English Language Translation Theory",
+      "zh": "Department of English Language Translation Theory"
      }
     },
     {
      "id": "translation-3",
      "head": null,
      "name": {
-      "uz": "Ingliz tili stilistikasi kafedrasi",
-      "ru": "Кафедра стилистики английского языка",
-      "en": "Department of English Stylistics",
-      "zh": "英语文体学教研室"
+      "uz": "Roman-german tillari tarjimashunosligi kafedrasi",
+      "ru": "Кафедра переводоведения романо-германских языков",
+      "en": "Department of Translation Studies of Romano-Germanic Languages",
+      "zh": "Department of Translation Studies of Romano-Germanic Languages"
      }
     },
     {
      "id": "translation-4",
      "head": null,
      "name": {
-      "uz": "Ingliz adabiyoti kafedrasi",
-      "ru": "Кафедра английской литературы",
-      "en": "Department of English Literature",
-      "zh": "英国文学教研室"
+      "uz": "Italiyan tili tarjima nazariyasi va amaliyoti kafedrasi",
+      "ru": "Кафедра теория и практика итальянского перевода",
+      "en": "Department of Theory and practice of Italian translation",
+      "zh": "Department of Theory and practice of Italian translation"
      }
     },
     {
      "id": "translation-5",
      "head": null,
      "name": {
-      "uz": "Ingliz tili öqitiş metodikasi kafedrasi",
-      "ru": "Кафедра методики преподавания английского языка",
-      "en": "Department of English Teaching Methodology",
-      "zh": "英语教学法教研室"
+      "uz": "Ingliz tili amaliy tarjima kafedrasi",
+      "ru": "Кафедра практического перевода английского языка",
+      "en": "Department of English practical translation",
+      "zh": "Department of English practical translation"
+     }
+    },
+    {
+     "id": "translation-6",
+     "head": null,
+     "name": {
+      "uz": "Arab tili tarjima nazariyasi va amaliyoti kafedrasi",
+      "ru": "Кафедра теории и практики арабского перевода",
+      "en": "Department of Theory and practice of Arabic translation",
+      "zh": "Department of Theory and practice of Arabic translation"
+     }
+    },
+    {
+     "id": "translation-7",
+     "head": null,
+     "name": {
+      "uz": "Ekologiya va yashil resurslar kafedrasi",
+      "ru": "Кафедра экологии и зелёных ресурсов",
+      "en": "Department of ecology and green resources",
+      "zh": "Department of ecology and green resources"
      }
     }
    ],
@@ -3965,7 +4025,7 @@
  ],
  "summary": {
   "faculties": 11,
-  "departments": 47
+  "departments": 49
  },
  "staff": [
   {

@@ -697,6 +697,35 @@ export interface FacultyList {
 }
 
 /** Fakultet xodimi (dekan, dekanat) */
+/** Ma'lumot bo'limi (qolib: backend `apps/structure/info.py`) — saytda yig'iladigan blok */
+export interface InfoSection {
+  key: string
+  title: string
+  html: string
+}
+
+/** GET /faculties/:slug/departments/:id — kafedra sahifasi */
+export interface DepartmentDetail {
+  id: string
+  name: string
+  faculty: { slug: string; name: string }
+  head: string | null
+  about: string | null
+  image: string | null
+  contact: { room: string | null; ext: string | null; email: string | null }
+  sections: InfoSection[]
+  staff: PageStaff[]
+  others: { id: string; name: string }[]
+}
+
+export interface FacultySubject {
+  name: string
+  level: 'bachelor' | 'master' | 'phd'
+  /** Fanni o'qitadigan kafedra */
+  department?: string | null
+  credit?: number | null
+}
+
 export interface FacultyPerson {
   staffId?: string | null
   name: string
@@ -732,6 +761,11 @@ export interface FacultyDetail extends Faculty {
   programs: FacultyProgram[]
   departments: { id: string; name: string; head?: string | null }[]
   deanery: FacultyPerson[]
+  /** Fakultet haqida batafsil (HTML) — sarlavhalar bo'yicha yig'iladigan bo'limlar */
+  /** HEMIS'da yo'q ma'lumot — qolib bo'limlari (admin → Fakultetlar) */
+  sections: InfoSection[]
+  /** O'qitiladigan fanlar — HEMIS o'quv rejalaridan */
+  subjects: FacultySubject[]
   news: PostSummary[]
   contact: { address: string; phone: string; email?: string | null; mapUrl?: string | null; mapEmbed?: string | null }
 }

@@ -2,13 +2,14 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api, type I18n, type MediaDoc, type Paginated } from '@/lib/api'
-import { LANGS, type Lang } from '@/lib/constants'
+import { LANGS, type Lang, SITE_URL } from '@/lib/constants'
 import { hemisBadge, useHemis } from '@/lib/hemis'
 import ImageField from '@/components/ImageField.vue'
+import InfoSectionsEditor, { type InfoSection } from '@/components/InfoSectionsEditor.vue'
 import ToggleSwitch from '@/components/ToggleSwitch.vue'
 
-// Kafedralar: nomi, mudiri va xodimlar soni HEMIS'dan; ta'rif, rasm, aloqa va tarjimalar — shu yerda
-type Dept = { id: number; hemisId: string; faculty?: string | null; name?: I18n; image?: MediaDoc | number | null; about?: I18n; room?: string | null; ext?: string | null; showStaff?: boolean }
+// Kafedralar: nomi, mudiri va xodimlar HEMIS'dan; qisqa ta'rif, rasm, aloqa, tarjimalar va ma'lumot bo'limlari (qolib) — shu yerda
+type Dept = { id: number; hemisId: string; faculty?: string | null; name?: I18n; image?: MediaDoc | number | null; about?: I18n; room?: string | null; ext?: string | null; email?: string | null; showStaff?: boolean; sections?: InfoSection[] }
 
 const route = useRoute()
 const hemis = useHemis()
@@ -21,17 +22,24 @@ const lang = ref<Lang>('uz')
 const saving = ref(false)
 const saved = ref(false)
 const error = ref('')
-const form = reactive({ name: {} as I18n, image: null as MediaDoc | null, about: {} as I18n, room: '', ext: '', showStaff: true })
+const form = reactive({ name: {} as I18n, image: null as MediaDoc | null, about: {} as I18n, room: '', ext: '', email: '', showStaff: true, sections: [] as InfoSection[] })
+// Bo'limlar qolibi (bo'sh) — backend'dan; hali yozuvi yo'q kafedra uchun
+const template = ref<InfoSection[]>([])
 
 async function load() {
   own.value = (await api.get<Paginated<Dept>>('/departments', { limit: 1000, depth: 1 })).docs
 }
-onMounted(load)
+onMounted(async () => {
+  await load()
+  template.value = (await api.get<{ department: InfoSection[] }>('/panel/info-templates')).department
+  if (sel.value) pick(sel.value)
+})
 
 // HEMIS'dagi barcha kafedralar (fakultet bilan)
 const all = computed(() => (hemis.value?.faculties ?? []).flatMap(f => f.departments.map(d => ({ ...d, faculty: f.slug, facultyName: f.name }))))
 const ownOf = (id: string) => own.value.find(d => d.hemisId === id)
-const filled = (id: string) => !!ownOf(id)?.about?.uz?.trim()
+const hasText = (h?: string | null) => !!(h ?? '').replace(/<[^>]+>|&nbsp;|\s/g, '')
+const filled = (id: string) => { const d = ownOf(id); return !!d?.about?.uz?.trim() || !!d?.sections?.some(x => hasText(x.html.uz)) }
 const rows = computed(() => all.value.filter(d =>
   (faculty.value === 'all' || d.faculty === faculty.value)
   && (tab.value === 'all' || (tab.value === 'done' ? filled(d.id) : !filled(d.id)))))
@@ -46,7 +54,8 @@ function pick(id: string) {
   saved.value = false
   error.value = ''
   const d = ownOf(id)
-  Object.assign(form, { name: { ...(d?.name ?? {}) }, image: d?.image && typeof d.image === 'object' ? d.image : null, about: { ...(d?.about ?? {}) }, room: d?.room ?? '', ext: d?.ext ?? '', showStaff: d?.showStaff !== false })
+  Object.assign(form, { name: { ...(d?.name ?? {}) }, image: d?.image && typeof d.image === 'object' ? d.image : null, about: { ...(d?.about ?? {}) }, room: d?.room ?? '', ext: d?.ext ?? '', email: d?.email ?? '', showStaff: d?.showStaff !== false,
+    sections: (d?.sections?.length ? d.sections : template.value).map(x => ({ ...x, title: { ...x.title }, html: { ...x.html } })) })
 }
 
 // Fakultetlar sahifasidagi "Ta'rif →" havolasi: ?d=<kafedra>
@@ -58,12 +67,14 @@ watch([all, () => route.query.d], () => {
 
 async function save() {
   if (!current.value) return
+  if (form.sections.some(x => x.custom && !x.title.uz?.trim())) { error.value = 'Öz bölimingizga özbekça nom yozing'; return }
   saving.value = true
   error.value = ''
   const data = {
     hemisId: current.value.id, faculty: current.value.faculty,
     name: { ...form.name, uz: current.value.name },
-    image: form.image?.id ?? null, about: form.about, room: form.room.trim() || null, ext: form.ext.trim() || null, showStaff: form.showStaff,
+    image: form.image?.id ?? null, about: form.about, room: form.room.trim() || null, ext: form.ext.trim() || null, email: form.email.trim() || null, showStaff: form.showStaff,
+    sections: form.sections,
   }
   try {
     const existing = ownOf(current.value.id)
@@ -86,7 +97,7 @@ async function save() {
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 class="text-[28px] font-bold tracking-tight">Kafedralar</h1>
-        <p class="mt-1.5 max-w-[700px] text-[15px] leading-normal text-muted">Kafedralar, mudirlar va xodimlar soni HEMIS’dan olinadi. Siz ta’rif, rasm va aloqa ma’lumotini töldirasiz.</p>
+        <p class="mt-1.5 max-w-[700px] text-[15px] leading-normal text-muted">Kafedralar, mudirlar va xodimlar HEMIS’dan olinadi (özbekça nom ham — HEMIS ustuvor). Siz qisqa ta’rif, rasm, aloqa va kafedra haqidagi bölimlarni (qolib böyiça) töldirasiz.</p>
       </div>
       <span class="flex items-center gap-2 rounded-full px-3 py-2 text-[13px] font-semibold" :class="badge.ok ? 'bg-[#DDFBF0] text-[#0B5A43]' : 'bg-[#FEF3DC] text-[#8A5A00]'">
         <span class="size-[7px] rounded-full" :class="badge.ok ? 'bg-[#12B76A]' : 'bg-[#F79009]'" />{{ badge.text }}
@@ -128,9 +139,12 @@ async function save() {
       </section>
 
       <form v-if="current" class="card flex min-w-0 flex-[1_1_360px] flex-col gap-3 px-5 py-[18px]" @submit.prevent="save">
-        <div>
-          <h2 class="text-base font-bold">{{ current.name }}</h2>
-          <p class="mt-0.5 text-xs text-muted">{{ current.facultyName }} · HEMIS ID {{ current.id }}</p>
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">{{ current.name }}</h2>
+            <p class="mt-0.5 text-xs text-muted">{{ current.facultyName }} · HEMIS ID {{ current.id }}</p>
+          </div>
+          <a :href="`${SITE_URL}/faculty/${current.faculty}/kafedra/${current.id}`" target="_blank" rel="noopener" class="shrink-0 text-xs font-semibold text-brand-700 hover:underline">Saytda ↗</a>
         </div>
         <ImageField v-model="form.image" folder="logos" label="+ Kafedra rasmi" />
         <fieldset>
@@ -144,26 +158,38 @@ async function save() {
         </fieldset>
         <div>
           <div class="mb-1.5 flex items-center justify-between gap-2">
-            <span class="label mb-0!">Kafedra haqida</span>
+            <span class="label mb-0!">Qisqa ta’rif <span class="font-normal">(sahifa boşida, 1–3 jumla)</span></span>
             <div role="tablist" aria-label="Til" class="flex gap-1">
               <button v-for="l in LANGS" :key="l.code" type="button" role="tab" :aria-selected="lang === l.code" class="h-7 min-w-[38px] rounded-lg px-2 text-[11px] font-bold" :class="lang === l.code ? 'bg-ink text-white' : 'border border-field bg-white text-muted'" @click="lang = l.code">{{ l.short }}</button>
             </div>
           </div>
-          <textarea v-model="form.about[lang]" rows="5" class="field h-auto! py-2.5 leading-relaxed" :aria-label="`Kafedra haqida · ${lang}`" />
+          <textarea v-model="form.about[lang]" rows="3" class="field h-auto! py-2.5 leading-relaxed" :aria-label="`Qisqa ta’rif · ${lang}`" />
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div><label for="dp-room" class="label">Xona</label><input id="dp-room" v-model="form.room" class="field"></div>
           <div><label for="dp-ext" class="label">Içki telefon</label><input id="dp-ext" v-model="form.ext" class="field" inputmode="numeric"></div>
+          <div class="col-span-2"><label for="dp-mail" class="label">E-poçta</label><input id="dp-mail" v-model="form.email" class="field" type="email" placeholder="kafedra@uzswlu.uz"></div>
         </div>
         <div class="flex items-center justify-between gap-3 text-[13px] text-[#3D3958]">
           <span>Xodimlar röyxatini sahifada körsatiş (HEMIS’dan)</span>
           <ToggleSwitch v-model="form.showStaff" label="Xodimlar röyxatini körsatiş" />
         </div>
-        <p class="rounded-[10px] bg-brand-50 px-3 py-2.5 text-xs leading-normal text-brand-800">Tarjimalar saytdagi fakultet sahifasida kafedralar röyxatida körinadi. Kafedraning alohida sahifasi dizayni hali tayyor emas — ta’rif va rasm shu sahifa uçun saqlanadi.</p>
         <p v-if="error" class="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-800">{{ error }}</p>
         <p v-else-if="saved" class="rounded-xl bg-[#DDFBF0] px-3.5 py-2.5 text-sm text-[#0B5A43]">Saqlandi.</p>
         <div class="flex justify-end"><button type="submit" class="btn-primary h-[42px]!" :disabled="saving">{{ saving ? 'Saqlanmoqda…' : 'Saqlaş' }}</button></div>
       </form>
     </div>
+
+    <section v-if="current" class="card flex flex-col gap-3 px-5 py-[18px]" aria-labelledby="dp-sections">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="dp-sections" class="text-base font-bold">{{ current.name }} — bölimlar <span class="text-[13px] font-medium text-subtle">· kafedra sahifasida yiğiladigan bloklar</span></h2>
+        <div class="flex items-center gap-3">
+          <span v-if="error" class="text-sm text-red-600" role="alert">{{ error }}</span>
+          <span v-else-if="saved" class="text-sm text-[#0B5A43]">Saqlandi ✓</span>
+          <button type="button" class="btn-primary h-9!" :disabled="saving" @click="save">{{ saving ? 'Saqlanmoqda…' : 'Saqlaş' }}</button>
+        </div>
+      </div>
+      <InfoSectionsEditor v-model="form.sections" :owner="`dp-${current.id}`" />
+    </section>
   </div>
 </template>

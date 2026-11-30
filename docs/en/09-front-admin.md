@@ -45,6 +45,10 @@ The full list of routes and server endpoints: [reference → Frontend](../refere
 | Data types | `shared/types/api.ts` (and `frontend/docs/openapi.yaml` — keep them the same) |
 | Staff cabinet | `app/components/cabinet/`, `server/api/me/` |
 | Faculty page and dean’s office | `app/pages/faculty/[slug]/index.vue`, `app/pages/faculty/[slug]/dekanat.vue` (HEMIS data) |
+| Faculty: “History and activity”, “Subjects” | `app/components/InfoSections.vue` (info sections — collapsible blocks; admin → Faculties → “Fakultet haqida — bölimlar”), `app/components/faculty/FacultySubjects.vue` (HEMIS subjects: search, filter, 12 per page) |
+| Department page | `app/pages/faculty/[slug]/kafedra/[id].vue` — name, head, staff (HEMIS) + short description, photo, contacts, info sections (admin → Departments); API `GET /faculties/{slug}/departments/{id}` |
+
+**Info sections (template).** Faculty and department information that HEMIS lacks is not one text but template sections: faculty — history, teaching and research, international cooperation, achievements, internships, facilities, admission; department — about, goals and objectives, research, teaching materials and publications, cooperation, achievements, events and outreach. The template (titles in 4 languages, order, hints) lives in one place — `backend/apps/structure/info.py`; the admin fetches it from `GET /api/cms/panel/info-templates`. In the admin (shared `InfoSectionsEditor.vue`) sections are a list: filled languages are marked, one section is open at a time, “+ Own section” adds a topic outside the template (Uzbek title required). Empty sections are not shown on the site; HTML is sanitised on the backend. Text from the old site (uzswlu.uz) was split into sections: faculties — by migration (`seed_data/faculty_sections.json`), departments — by HEMIS department name (`seed_data/department_sections.json`, `python manage.py fill_department_info`; runs on container start and after HEMIS sync, once per department — what the admin deletes does not come back).
 
 ### What happens when the backend is down
 

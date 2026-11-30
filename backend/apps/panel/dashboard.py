@@ -151,6 +151,15 @@ class YoutubeView(PanelView):
         return Response(out)
 
 
+class InfoTemplatesView(PanelView):
+    @extend_schema(tags=TAG, summary='Fakultet va kafedra ma’lumot bo‘limlari qolibi (bo‘sh): nomi, tartibi, maslahat', responses=OpenApiTypes.OBJECT)
+    def get(self, request):
+        if not role_in(request, ALL):
+            return error('Ruxsat yo‘q', 401)
+        from apps.structure.info import sections_admin
+        return Response({'faculty': sections_admin([], 'faculty'), 'department': sections_admin([], 'department')})
+
+
 class HemisView(PanelView):
     @extend_schema(tags=TAG, summary='HEMIS ma’lumoti (faqat o‘qish): fakultetlar, xodimlar', responses=OpenApiTypes.OBJECT)
     def get(self, request):

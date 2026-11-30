@@ -30,6 +30,8 @@ class Faculty(models.Model):
     address = I18nField('Manzil / xona')
     map_url = models.URLField('Xarita havolasi', blank=True, max_length=600)
     deanery_hours = I18nField('Dekanat ish vaqti', multiline=True)
+    sections = models.JSONField('Ma’lumot bo‘limlari (qolib)', default=list, blank=True,
+                                help_text='HEMIS’da yo‘q ma’lumot: tarix, faoliyat, hamkorlik… — `apps/structure/info.py` qolibi bo‘yicha')
     order = models.PositiveIntegerField('Tartib', default=0, db_index=True)
 
     class Meta:
@@ -39,6 +41,11 @@ class Faculty(models.Model):
 
     def __str__(self):
         return self.name.get('uz') or self.slug
+
+    def save(self, *args, **kwargs):
+        from .info import FACULTY_TEMPLATE, clean_sections
+        self.sections = clean_sections(self.sections, FACULTY_TEMPLATE)
+        super().save(*args, **kwargs)
 
 
 class Department(models.Model):
@@ -51,7 +58,12 @@ class Department(models.Model):
     about = I18nField('Kafedra haqida', multiline=True)
     room = models.CharField('Xona', max_length=60, blank=True)
     ext = models.CharField('Ichki telefon', max_length=20, blank=True)
+    email = models.EmailField('E-pochta', blank=True)
     show_staff = models.BooleanField('Xodimlar ro‘yxatini sahifada ko‘rsatish', default=True)
+    sections = models.JSONField('Ma’lumot bo‘limlari (qolib)', default=list, blank=True,
+                                help_text='HEMIS’da yo‘q ma’lumot: tarix, maqsad, ilmiy faoliyat… — `apps/structure/info.py` qolibi bo‘yicha')
+    # Eski saytdan ko'chirilgan ma'lumot bir marta qo'yiladi: admin o'chirsa qaytib kelmaydi (`info_seed.fill_departments`)
+    info_seeded = models.BooleanField(default=False, editable=False)
 
     class Meta:
         verbose_name = 'Kafedra'
@@ -60,6 +72,11 @@ class Department(models.Model):
 
     def __str__(self):
         return self.name.get('uz') or self.hemis_id
+
+    def save(self, *args, **kwargs):
+        from .info import DEPARTMENT_TEMPLATE, clean_sections
+        self.sections = clean_sections(self.sections, DEPARTMENT_TEMPLATE)
+        super().save(*args, **kwargs)
 
 
 class StaffProfile(models.Model):

@@ -21,6 +21,7 @@ from apps.core.models import SiteSettings
 from apps.core.utils import local_date, size_label
 from apps.hemis import get_client
 from apps.pages.models import Page, SdgGoal, SdgPage
+from apps.structure.info import sections_out
 from apps.structure.maps import map_embed, map_link
 from apps.structure.models import (
     FORM_LABELS, AdmissionYear, Campus, ContactEmail, Faculty, PhoneEntry, Program, ProgramGroup, RudeWord,
@@ -69,7 +70,7 @@ def stats_out() -> list[dict]:
 
 def faculties_brief(lang: str) -> list[dict]:
     return [
-        {'id': str(f.pk), 'slug': f.slug, 'name': tr(f.name, lang), 'logo': img(f.logo, 'thumb')}
+        {'id': str(f.pk), 'slug': f.slug, 'name': faculty_name(f, lang), 'logo': img(f.logo, 'thumb')}
         for f in Faculty.objects.select_related('logo')
     ]
 
@@ -598,7 +599,7 @@ def faculties_out(lang: str) -> dict:
         items.append({
             'id': str(f.pk),
             'slug': f.slug,
-            'name': tr(f.name, lang),
+            'name': faculty_name(f, lang, h),
             'logo': img(f.logo, 'thumb'),
             'departments': h['stats']['departments'] if h else 0,
             'programs': h['stats']['programs'] if h else f.program_count,
@@ -612,6 +613,86 @@ def _by_lang(value, lang: str, default):
     return value.get(lang) or value.get('uz') or default
 
 
+def prefer_hemis(hemis, own, lang: str) -> str:
+    """Nom HEMIS'da bo'lsa — HEMIS ustuvor: o'zbekchasi har doim HEMIS'dan (admin boshqacha yozgan bo'lsa ham).
+    HEMIS boshqa tillarni bermaydi — ru/en/zh uchun admin kiritgan tarjima, bo'lmasa HEMIS'dagisi."""
+    h_uz = _by_lang(hemis, 'uz', '') if isinstance(hemis, dict) else str(hemis or '')
+    if not h_uz:
+        return tr(own or {}, lang)
+    if lang == 'uz':
+        return h_uz
+    mine = (own or {}).get(lang) if isinstance(own, dict) else ''
+    return mine or (_by_lang(hemis, lang, '') if isinstance(hemis, dict) else '') or h_uz
+
+
+def faculty_name(f: Faculty, lang: str, h: dict | None = None) -> str:
+    """Fakultet nomi — HEMIS ustuvor (`prefer_hemis`)."""
+    h = h if h is not None else (get_client().faculty(f.slug) or {})
+    return prefer_hemis((h or {}).get('name'), f.name, lang)
+
+
+def _programs(f: Faculty, h: dict | None, lang: str) -> list[dict]:
+    """Ta'lim yo'nalishlari — HEMIS'da bo'lsa faqat HEMIS ro'yxati (nomi HEMIS ustuvor; admin'dagi shu shifr/bosqich/shakldagi
+    yo'nalishdan faqat tarjima va muddat olinadi). HEMIS'da yo'q bo'lsa — admin → Fakultetlar → yo'nalishlar."""
+    own = list(f.programs.all())
+    rows = _by_lang((h or {}).get('programs'), lang, []) or []
+    if not rows:
+        return [{'code': p.code, 'title': tr(p.title, lang), 'level': p.level, 'form': form_label(p.form, lang), 'years': p.years}
+                for p in own]
+    hemis_uz = _by_lang((h or {}).get('programs'), 'uz', []) or rows
+    out = []
+    for i, x in enumerate(rows):
+        form_id = x.get('formId') or next((k for k, v in FORM_LABELS.items() if x.get('form') in v.values()), '')
+        mine = next((p for p in own if p.code == x.get('code') and p.level == x.get('level') and (not form_id or p.form == form_id)), None)             or next((p for p in own if p.code and p.code == x.get('code') and p.level == x.get('level')), None)
+        uz = hemis_uz[i] if i < len(hemis_uz) else x
+        out.append({
+            'code': x.get('code', ''),
+            'title': prefer_hemis({'uz': uz.get('title', ''), lang: x.get('title', '')}, mine.title if mine else None, lang),
+            'level': x.get('level') or 'bachelor',
+            'form': form_label(form_id, lang) if form_id else x.get('form', ''),
+            # muddat HEMIS'da yo'q (sinxronlash sukut qo'yadi) — admin'dagi shu yo'nalish muddati aniqroq
+            'years': (mine.years if mine else None) or x.get('years'),
+        })
+    return out
+
+
+def _subjects(value, lang: str) -> list[dict]:
+    """HEMIS fanlari: {lang: [...]} yoki tilsiz ro'yxat (nomlar HEMIS'da faqat o'zbekcha)."""
+    rows = value if isinstance(value, list) else _by_lang(value, lang, []) or []
+    return [{'name': s['name'], 'level': s.get('level') or 'bachelor', 'department': s.get('department') or None,
+             'credit': s.get('credit') or None} for s in rows if isinstance(s, dict) and s.get('name')]
+
+
+def department_out(f: Faculty, dep_id: str, lang: str) -> dict | None:
+    """Kafedra sahifasi (/faculty/<slug>/kafedra/<id>): nomi, mudiri va xodimlari — HEMIS'dan; rasm, qisqa ta'rif, aloqa va
+    ma'lumot bo'limlari (qolib) — admin → Kafedralar. Kafedra shu fakultetning HEMIS ro'yxatida bo'lmasa — None (404)."""
+    from apps.structure.models import Department
+
+    h = get_client().faculty(f.slug) or {}
+    deps = h.get('departments') or []
+    d = next((x for x in deps if str(x.get('id')) == str(dep_id)), None)
+    if not d:
+        return None
+    own = {x.hemis_id: x for x in Department.objects.select_related('image').filter(hemis_id__in=[str(x.get('id')) for x in deps])}
+    mine = own.get(str(dep_id))
+    head = d.get('head')
+    staff = department_staff_out(str(dep_id), lang) if (mine is None or mine.show_staff) else []
+    return {
+        'id': str(dep_id),
+        'name': prefer_hemis(d.get('name'), mine.name if mine else None, lang),
+        'faculty': {'slug': f.slug, 'name': faculty_name(f, lang, h)},
+        'head': (head.get('name') if isinstance(head, dict) else head) or None,
+        'about': (tr(mine.about, lang) or None) if mine else None,
+        'image': img(mine.image, 'card') if mine and mine.image_id else None,
+        'contact': {'room': (mine.room or None) if mine else None, 'ext': (mine.ext or None) if mine else None,
+                    'email': (mine.email or None) if mine else None},
+        'sections': sections_out(mine.sections, 'department', lang) if mine else [],
+        'staff': staff,
+        'others': [{'id': str(x.get('id')), 'name': prefer_hemis(x.get('name'), own[str(x.get('id'))].name if str(x.get('id')) in own else None, lang)}
+                   for x in deps if str(x.get('id')) != str(dep_id)],
+    }
+
+
 def faculty_out(f: Faculty, lang: str) -> dict:
     from apps.structure.models import Department
 
@@ -619,10 +700,7 @@ def faculty_out(f: Faculty, lang: str) -> dict:
     numbered = list(Faculty.objects.values_list('pk', flat=True))
     own = {d.hemis_id: d for d in Department.objects.filter(hemis_id__in=[d['id'] for d in (h or {}).get('departments', [])])}
     contact = _by_lang((h or {}).get('contact'), lang, {})
-    programs = _by_lang((h or {}).get('programs'), lang, []) or [
-        {'code': p.code, 'title': tr(p.title, lang), 'level': p.level, 'form': form_label(p.form, lang), 'years': p.years}
-        for p in f.programs.all()
-    ]
+    programs = _programs(f, h, lang)
     campus = (Campus.objects.filter(faculty=f).exclude(coords='').first()
               or Campus.objects.filter(faculty__isnull=True).exclude(coords='').first())
     map_addr = (tr(campus.address, 'uz') if campus else '') or tr(f.address, 'uz') or contact.get('address', '')
@@ -633,7 +711,7 @@ def faculty_out(f: Faculty, lang: str) -> dict:
     return {
         'id': str(f.pk),
         'slug': f.slug,
-        'name': tr(f.name, lang),
+        'name': faculty_name(f, lang, h),
         'logo': img(f.logo, 'thumb'),
         'number': numbered.index(f.pk) + 1,
         'about': tr(f.about, lang) or _by_lang((h or {}).get('about'), lang, ''),
@@ -641,9 +719,13 @@ def faculty_out(f: Faculty, lang: str) -> dict:
         'dean': dean,
         'programs': programs,
         'departments': [
-            {'id': d['id'], 'name': tr(own[d['id']].name, lang) if d['id'] in own and own[d['id']].name else _by_lang(d.get('name'), lang, ''), 'head': d.get('head')}
+            {'id': d['id'], 'name': prefer_hemis(d.get('name'), own[d['id']].name if d['id'] in own else None, lang), 'head': d.get('head')}
             for d in (h or {}).get('departments', [])
         ],
+        # HEMIS'da yo'q ma'lumot — qolib bo'limlari (admin → Fakultetlar; `apps/structure/info.py`)
+        'sections': sections_out(f.sections, 'faculty', lang),
+        # O'qitiladigan fanlar — HEMIS o'quv rejalaridan (sinxronlash), nomlari HEMIS tilida
+        'subjects': _subjects((h or {}).get('subjects'), lang),
         'deanery': people_with_profiles(_by_lang((h or {}).get('deanery'), lang, []) or [], tr(f.deanery_hours, lang)),
         'news': [post_summary(p, lang) for p in latest_posts(lang, 'news', 2)],
         'contact': {
@@ -686,7 +768,7 @@ def admission_out(lang: str, year: str | None = None) -> dict | None:
         programs = [
             {
                 'id': str(p.pk), 'code': p.code, 'title': tr(p.title, lang),
-                'faculty': tr(p.faculty.name, lang) if p.faculty else '',
+                'faculty': faculty_name(p.faculty, lang) if p.faculty else '',
                 'level': p.level, 'form': form_label(p.form, lang), 'years': p.years,
                 'price': tr(p.price, lang) or None,
             }

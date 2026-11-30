@@ -55,6 +55,12 @@ Kod: `apps/hemis/` (`api.py` — mijoz, `guard.py` — circuit breaker, `schedul
 
 **Fakultet dekanati** ham HEMIS'dan olinadi: `sync.py: deanery_of` — fakultet bo‘linmasining o‘zida ishlaydigan xodimlar (dekandan tashqari), avval o‘rinbosarlar. Saytda: fakultet sahifasidagi «Dekanat» bloki va `/faculty/<slug>/dekanat` sahifasi; qo‘lda hech narsa kiritilmaydi. Kartadagi e-pochta va ichki telefon — xodim kabinetidan, ish vaqti — admin → Fakultetlar → «Dekanat ish vaqti» (HEMIS bularni bermaydi). Testlar: `tests/hemis/test_sync_deanery.py`.
 
+**O‘qitiladigan fanlar** ham HEMIS'dan: `sync.py: subjects_by_faculty` — `data/curriculum-list` dagi fakultet o‘quv rejalari (faqat eng so‘nggi o‘quv yili), har biri uchun `data/curriculum-subject-list`; fanlar bosqich (bakalavr/magistratura) bo‘yicha takrorlanmaydi, kafedra va kredit bilan. Saytda: fakultet sahifasidagi «Fanlar» bo‘limi (qidiruv, bosqich filtri, 12 tadan sahifalash). Namuna ro‘yxat yo‘q: HEMIS ulanmaguncha bo‘limda «sinxronlashdan keyin chiqadi» yozuvi turadi; fanlarni o‘qishda xato bo‘lsa sinxronlash to‘xtamaydi — ro‘yxat bo‘sh qoladi. Testlar: `tests/hemis/test_sync_subjects.py`.
+
+**Ta’lim yo‘nalishlari** ham shu o‘quv rejalaridan: `sync.py: programs_of` — mutaxassislik (shifr, nomi), bosqich va ta’lim shakli (`educationForm`: kunduzgi/kechki/sirtqi) bo‘yicha takrorlanmaydi; fakultet statistikasidagi yo‘nalishlar soni ham shundan. HEMIS’da yo‘nalish bo‘lsa saytda faqat HEMIS ro‘yxati chiqadi, bo‘lmasa — admin kiritgan yo‘nalishlar. Muddat HEMIS’da yo‘q: admin’dagi shu yo‘nalish muddati, bo‘lmasa sukut (bakalavr 4/5, magistr 2).
+
+**HEMIS ustuvor.** Fakultet, kafedra va yo‘nalish nomi HEMIS’da bo‘lsa, saytda o‘zbekchasi har doim HEMIS’dagidek chiqadi — admin boshqa nom kiritgan bo‘lsa ham (`builders_site.py: prefer_hemis`). HEMIS boshqa tillarni bermaydi: ru/en/zh uchun admin kiritgan tarjima, u bo‘lmasa HEMIS’dagi o‘zbekcha nom. Testlar: `tests/hemis/test_hemis_priority.py`.
+
 ### HEMIS orqali kirish (OAuth2)
 
 `.env`: `HEMIS_OAUTH_URL`, `HEMIS_OAUTH_CLIENT_ID`, `HEMIS_OAUTH_CLIENT_SECRET`. OAuth client'da qaytish manzili: `<PUBLIC_SERVER_URL>/api/auth/hemis/callback`.

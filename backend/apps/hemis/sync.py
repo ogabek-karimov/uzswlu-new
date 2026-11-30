@@ -42,6 +42,86 @@ def _code(obj, key: str) -> str:
     return str(((obj or {}).get(key) or {}).get('code') or '')
 
 
+def _level(curriculum: dict) -> str:
+    name = str(((curriculum.get('educationType') or {}).get('name')) or '').lower()
+    return 'master' if 'magistr' in name else 'phd' if ('doktor' in name or 'phd' in name) else 'bachelor'
+
+
+FORM_WORDS = (('kunduz', 'day'), ('kechki', 'evening'), ('sirtqi', 'distance'), ('masofa', 'distance'))
+FORM_CODES = {'11': 'day', '12': 'evening', '13': 'distance', '15': 'distance'}
+DEFAULT_YEARS = {('bachelor', 'day'): 4, ('bachelor', 'evening'): 5, ('bachelor', 'distance'): 5, ('master', 'day'): 2,
+                 ('master', 'evening'): 2, ('master', 'distance'): 2}
+
+
+def _form(curriculum: dict) -> str:
+    name = str(((curriculum.get('educationForm') or {}).get('name')) or '').lower()
+    return next((f for w, f in FORM_WORDS if w in name), None) or FORM_CODES.get(_code(curriculum, 'educationForm'), 'day')
+
+
+def _latest_curricula(api: HemisApi, faculty_ids: set[str]) -> dict[str, list[dict]]:
+    """Fakultet o'quv rejalari (`data/curriculum-list`) — faqat eng so'nggi o'quv yilidagilari. Xato bo'lsa — bo'sh."""
+    try:
+        curricula = api.items('data/curriculum-list')
+    except Exception:  # noqa: BLE001 — o'quv rejalari ixtiyoriy (sinxronlash buzilmaydi)
+        return {}
+    by_faculty: dict[str, list[dict]] = defaultdict(list)
+    for c in curricula:
+        fid = str((c.get('department') or {}).get('id') or '')
+        if fid in faculty_ids:
+            by_faculty[fid].append(c)
+    out = {}
+    for fid, items in by_faculty.items():
+        year = max((_code(c, 'educationYear') for c in items), default='')
+        out[fid] = [c for c in items if not year or _code(c, 'educationYear') == year]
+    return out
+
+
+def programs_of(curricula: list[dict]) -> list[dict]:
+    """Ta'lim yo'nalishlari — o'quv rejalaridagi mutaxassislik (shifr, nomi), bosqich va ta'lim shakli bo'yicha takrorlanmaydi.
+    Muddat HEMIS'da yo'q — bosqich/shaklga qarab sukut (saytda admin kiritgan shu yo'nalish muddati ustun)."""
+    seen: dict[tuple, dict] = {}
+    for c in curricula:
+        spec = c.get('specialty') or {}
+        code = str(spec.get('code') or '').strip()
+        title = re.sub(r'\s+', ' ', str(spec.get('name') or '')).strip()
+        if not title:
+            continue
+        level, form = _level(c), _form(c)
+        seen.setdefault((code or title.lower(), level, form), {
+            'code': code, 'title': title, 'level': level, 'formId': form, 'years': DEFAULT_YEARS.get((level, form), 3),
+        })
+    order = {'bachelor': 0, 'master': 1}
+    return sorted(seen.values(), key=lambda p: (order.get(p['level'], 2), p['code'], ['day', 'evening', 'distance'].index(p['formId'])))
+
+
+def subjects_of(api: HemisApi, curricula: list[dict]) -> list[dict]:
+    """Fakultetda o'qitiladigan fanlar — har o'quv reja uchun `data/curriculum-subject-list`; bosqich bo'yicha takrorlanmaydi."""
+    seen: dict[tuple, dict] = {}
+    for c in curricula:
+        try:
+            rows = api.items('data/curriculum-subject-list', _curriculum=c.get('id'))
+        except Exception:  # noqa: BLE001
+            continue
+        level = _level(c)
+        for row in rows:
+            subject = row.get('subject') or {}
+            name = re.sub(r'\s+', ' ', str(subject.get('name') or row.get('name') or '')).strip()
+            if not name:
+                continue
+            item = seen.setdefault((level, name.lower()), {
+                'name': name, 'level': level,
+                'department': ((row.get('department') or {}).get('name')) or None,
+                'credit': row.get('credit') or None,
+            })
+            if not item['department']:
+                item['department'] = ((row.get('department') or {}).get('name')) or None
+    return sorted(seen.values(), key=lambda s: ({'bachelor': 0, 'master': 1}.get(s['level'], 2), s['name'].lower()))
+
+
+def subjects_by_faculty(api: HemisApi, faculty_ids: set[str]) -> dict[str, list[dict]]:
+    return {fid: subjects_of(api, items) for fid, items in _latest_curricula(api, faculty_ids).items()}
+
+
 def build_snapshot(api: HemisApi) -> dict:
     faculty_types = _codes('HEMIS_FACULTY_TYPES', '11')
     chair_types = _codes('HEMIS_CHAIR_TYPES', '12')
@@ -98,6 +178,7 @@ def build_snapshot(api: HemisApi) -> dict:
             return (0 if 'rinbosar' in pos else 1, pos, p['name'])  # o‘rinbosar / o'rinbosar / örinbosar
         return sorted(people, key=rank)
 
+    curricula = _latest_curricula(api, {str(d.get('id')) for d in departments if _code(d, 'structureType') in faculty_types})
     site_by_hemis = {f.hemis_id: f for f in Faculty.objects.exclude(hemis_id='')}
     site_by_name = {(f.name.get('uz') or '').strip().lower(): f for f in Faculty.objects.all()}
     faculties = []
@@ -116,13 +197,16 @@ def build_snapshot(api: HemisApi) -> dict:
             students = 0
         dean_info = {'staffId': dean['id'] if dean else None, 'name': dean['name'] if dean else '', 'role': 'Dekan', 'photo': dean['photo'] if dean else None}
         deanery = deanery_of(fid, dean['id'] if dean else '')
+        programs = programs_of(curricula.get(fid, []))
+        subjects = subjects_of(api, curricula.get(fid, []))
         faculties.append({
             'slug': site.slug, 'order': site.order, 'logo': None, 'name': _same(d.get('name') or ''), 'about': _same(''),
-            'stats': {'students': students, 'departments': len(chairs), 'programs': 0,
+            'stats': {'students': students, 'departments': len(chairs), 'programs': len(programs),
                       'teachers': sum(counts[str(c.get('id'))] for c in chairs)},
             'dean': {lang: dean_info for lang in LANGS},
             'deanery': {lang: deanery for lang in LANGS},
-            'programs': {lang: [] for lang in LANGS},
+            'programs': {lang: programs for lang in LANGS},
+            'subjects': {lang: subjects for lang in LANGS},
             'departments': [{
                 'id': str(c.get('id')), 'name': _same(c.get('name') or ''),
                 'head': (holder(str(c.get('id')), 'mudir') or {}).get('name'),

@@ -1,4 +1,4 @@
-import type { Admission, FacultyDetail, FacultyList, FacultyProgram, ProgramList } from '#shared/types/api'
+import type { Admission, DepartmentDetail, FacultyDetail, FacultyList, FacultyProgram, ProgramList } from '#shared/types/api'
 
 // VAQTINCHALIK MA'LUMOT — ta'lim yo'nalishlari, fakultetlar va qabul (backend tayyor bo'lguncha).
 // Bakalavriat ro'yxati uzswlu.uz/bakalavriat sahifasidan (kunduzgi, 2026-10-21).
@@ -189,8 +189,22 @@ export function getMockFaculty(lang: Locale, slug: string): FacultyDetail | null
     })),
     departments: chairs.slice(0, Math.max(1, departments)).map((c, i) => ({ id: `${slug}-${i + 1}`, name: c[lang], head: null })),
     deanery: [PLACE.dean!, PLACE.deputyStudy!, PLACE.deputyYouth!, PLACE.methodist!].map(role => ({ staffId: null, name: '[F.I.Ş.]', role: role[lang], photo: null })),
+    subjects: [],
+    sections: [],
     news: getMockLatest(lang, 'news', 2),
     contact: { address: PLACE.address![lang], phone: '+998 71 230 13 73', email: `${slug}@uzswlu.uz`, mapUrl: 'https://yandex.com/maps/?text=Toshkent%2C%20Kichik%20halqa%20yo%E2%80%98li%2C%2021', mapEmbed: 'https://yandex.com/map-widget/v1/?mode=search&text=Toshkent%2C%20Kichik%20halqa%20yo%E2%80%98li%2C%2021&z=16' },
+  }
+}
+
+/** Backend yo'q (mock) rejimdagi kafedra sahifasi: nomi mock fakultetdan, qolgani bo'sh */
+export function getMockDepartment(lang: Locale, slug: string, id: string): DepartmentDetail | null {
+  const faculty = getMockFaculty(lang, slug)
+  const dep = faculty?.departments.find(d => d.id === id)
+  if (!faculty || !dep) return null
+  return {
+    id: dep.id, name: dep.name, faculty: { slug: faculty.slug, name: faculty.name }, head: null, about: null, image: null,
+    contact: { room: null, ext: null, email: null }, sections: [], staff: [],
+    others: faculty.departments.filter(d => d.id !== id).map(d => ({ id: d.id, name: d.name })),
   }
 }
 

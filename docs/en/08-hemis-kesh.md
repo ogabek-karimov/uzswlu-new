@@ -55,6 +55,12 @@ Code: `apps/hemis/` (`api.py` — client, `guard.py` — circuit breaker, `sched
 
 **The faculty dean’s office** also comes from HEMIS: `sync.py: deanery_of` — staff employed in the faculty unit itself (except the dean), deputies first. On the site: the “Dean’s office” block on the faculty page and the `/faculty/<slug>/dekanat` page; nothing is entered by hand. The card’s email and office phone come from the staff cabinet, working hours from admin → Faculties → “Dekanat ish vaqti” (HEMIS does not provide them). Tests: `tests/hemis/test_sync_deanery.py`.
 
+**Subjects taught** also come from HEMIS: `sync.py: subjects_by_faculty` — the faculty curricula from `data/curriculum-list` (latest academic year only), then `data/curriculum-subject-list` for each; subjects are de-duplicated per level (bachelor/master), with department and credits. On the site: the “Subjects” section of the faculty page (search, level filter, 12 per page). There is no sample list: until HEMIS is connected the section says “will appear after synchronisation”; an error while reading subjects does not stop the sync — the list stays empty. Tests: `tests/hemis/test_sync_subjects.py`.
+
+**Study programmes** come from the same curricula: `sync.py: programs_of` — specialty (code, name), level and study form (`educationForm`: full-time/evening/distance), de-duplicated; the faculty’s programme count comes from here too. If HEMIS has programmes, the site shows only the HEMIS list, otherwise the ones entered in the admin. HEMIS has no duration: it is taken from the same programme in the admin, otherwise a default (bachelor 4/5, master 2).
+
+**HEMIS takes priority.** If a faculty, department or programme name exists in HEMIS, the Uzbek name on the site is always the HEMIS one — even if the admin entered a different name (`builders_site.py: prefer_hemis`). HEMIS has no other languages: ru/en/zh use the admin translation, otherwise the Uzbek HEMIS name. Tests: `tests/hemis/test_hemis_priority.py`.
+
 ### Signing in through HEMIS (OAuth2)
 
 `.env`: `HEMIS_OAUTH_URL`, `HEMIS_OAUTH_CLIENT_ID`, `HEMIS_OAUTH_CLIENT_SECRET`. Return address in the OAuth client: `<PUBLIC_SERVER_URL>/api/auth/hemis/callback`.

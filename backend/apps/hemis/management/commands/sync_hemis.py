@@ -37,6 +37,11 @@ class Command(BaseCommand):
                 raise CommandError(str(exc)) from exc
             snap.data, snap.synced_at, snap.error = data, timezone.now(), ''
             snap.save(update_fields=['data', 'synced_at', 'error'])
+            try:  # yangi HEMIS kafedralariga eski saytdagi ma'lumot (bir marta, nomi bo'yicha)
+                from apps.structure.info_seed import fill_departments
+                fill_departments()
+            except Exception as exc:  # noqa: BLE001
+                self.stderr.write(f'Kafedra ma’lumoti: {exc}')
             self.stdout.write(self.style.SUCCESS(
                 f"HEMIS: {len(data['staff'])} xodim, {len(data['faculties'])} fakultet, {len(data['staffDepartments'])} bo‘lim saqlandi "
                 f"({api.requests} so‘rov)"))

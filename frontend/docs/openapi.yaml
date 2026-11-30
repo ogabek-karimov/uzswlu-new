@@ -419,6 +419,17 @@ paths:
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/FacultyDetail' } } } }
         '404': { description: Topilmadi }
+  /faculties/{slug}/departments/{id}:
+    get:
+      summary: Kafedra sahifasi (/faculty/{slug}/kafedra/{id})
+      description: "Nomi, mudiri, xodimlari — HEMIS'dan; rasm, qisqa ta'rif, aloqa va ma'lumot bo'limlari (qolib) — admin → Kafedralar."
+      parameters:
+        - $ref: '#/components/parameters/Lang'
+        - { name: slug, in: path, required: true, schema: { type: string }, example: translation }
+        - { name: id, in: path, required: true, description: Kafedraning HEMIS ID'si, schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/DepartmentDetail' } } } }
+        '404': { description: Fakultet yoki shu fakultetda bunday kafedra yo'q }
   /admission:
     get:
       summary: Qabul sahifasi (/qabul) — faol yil yoki saytda ko'rinadigan arxiv yili (/qabul/2025-2026)
@@ -1393,6 +1404,62 @@ components:
         phone: { type: [string, 'null'], description: 'Ichki (ish) telefoni — kabinetdan; shaxsiy mobil hech qachon' }
         hours: { type: [string, 'null'], description: 'Dekanat ish vaqti (fakultet sozlamasi), bir necha qator bo‘lishi mumkin' }
 
+    PageStaff:
+      allOf:
+        - $ref: '#/components/schemas/StaffSummary'
+        - type: object
+          required: [position, phone, email, hours]
+          properties:
+            position: { type: [string, 'null'], description: "Shu bo'limdagi lavozimi" }
+            phone: { type: [string, 'null'] }
+            email: { type: [string, 'null'] }
+            hours: { type: [string, 'null'] }
+
+    InfoSection:
+      type: object
+      description: "Ma'lumot bo'limi (qolib: `apps/structure/info.py`). Saytda yig'iladigan blok"
+      required: [key, title, html]
+      properties:
+        key: { type: string, description: "Qolib kaliti (history, goals, research…) yoki admin qo'shgani — custom-N", example: history }
+        title: { type: string, example: Tarix }
+        html: { type: string, description: 'Tozalangan HTML' }
+
+    DepartmentDetail:
+      type: object
+      required: [id, name, faculty, head, about, image, contact, sections, staff, others]
+      properties:
+        id: { type: string, description: HEMIS ID }
+        name: { type: string, description: "O'zbekchasi HEMIS'dan (ustuvor), boshqa tillar — admin tarjimasi" }
+        faculty: { type: object, required: [slug, name], properties: { slug: { type: string }, name: { type: string } } }
+        head: { type: [string, 'null'], description: "Kafedra mudiri (HEMIS)" }
+        about: { type: [string, 'null'], description: "Qisqa ta'rif (admin)" }
+        image: { type: [string, 'null'] }
+        contact:
+          type: object
+          required: [room, ext, email]
+          properties: { room: { type: [string, 'null'] }, ext: { type: [string, 'null'] }, email: { type: [string, 'null'] } }
+        sections:
+          type: array
+          description: "Qolib bo'limlari (kafedra haqida, maqsad va vazifalar, ilmiy faoliyat…) — admin → Kafedralar"
+          items: { $ref: '#/components/schemas/InfoSection' }
+        staff:
+          type: array
+          description: "Kafedra xodimlari — HEMIS'dan (mudir birinchi); admin «Xodimlar ro'yxati» o'chirgan bo'lsa bo'sh"
+          items: { $ref: '#/components/schemas/PageStaff' }
+        others:
+          type: array
+          description: "Shu fakultetning boshqa kafedralari (navigatsiya)"
+          items: { type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }
+
+    FacultySubject:
+      type: object
+      required: [name, level]
+      properties:
+        name: { type: string }
+        level: { type: string, enum: [bachelor, master, phd] }
+        department: { type: [string, 'null'], description: Fanni o‘qitadigan kafedra }
+        credit: { type: [number, 'null'], description: Kredit }
+
     FacultyProgram:
       type: object
       required: [code, title, level, form, years]
@@ -1405,7 +1472,7 @@ components:
 
     FacultyDetail:
       type: object
-      required: [id, slug, name, number, about, stats, dean, programs, departments, deanery, news, contact]
+      required: [id, slug, name, number, about, stats, dean, programs, departments, deanery, subjects, sections, news, contact]
       properties:
         id: { type: string }
         slug: { type: string }
@@ -1436,6 +1503,14 @@ components:
           type: array
           items: { type: object, required: [id, name], properties: { id: { type: string }, name: { type: string }, head: { type: [string, 'null'] } } }
         deanery: { type: array, items: { $ref: '#/components/schemas/FacultyPerson' } }
+        sections:
+          type: array
+          description: "HEMIS'da yo'q ma'lumot — qolib bo'limlari (tarix, faoliyat, xalqaro hamkorlik, yutuqlar…); admin → Fakultetlar. Faqat to'ldirilganlari"
+          items: { $ref: '#/components/schemas/InfoSection' }
+        subjects:
+          type: array
+          description: O‘qitiladigan fanlar — HEMIS o‘quv rejalaridan (eng so‘nggi o‘quv yili), nomlari HEMIS tilida
+          items: { $ref: '#/components/schemas/FacultySubject' }
         news: { type: array, items: { $ref: '#/components/schemas/PostSummary' } }
         contact:
           type: object

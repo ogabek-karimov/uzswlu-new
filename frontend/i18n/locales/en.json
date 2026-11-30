@@ -836,7 +836,9 @@
       "programs": "Programmes",
       "departments": "Departments",
       "deanery": "Dean’s office",
-      "news": "News"
+      "news": "News",
+      "info": "History and activities",
+      "subjects": "Subjects"
     },
     "study": "Study",
     "table": {
@@ -868,6 +870,45 @@
       "empty": "The dean’s office staff is taken from HEMIS and will appear here after synchronisation.",
       "back": "Back to the faculty",
       "workHours": "Working hours"
+    },
+    "info": {
+      "eyebrow": "About the faculty",
+      "expand": "Expand all",
+      "collapse": "Collapse all"
+    },
+    "subjects": {
+      "search": "Search by subject or department",
+      "all": "All",
+      "empty": "Subjects come from HEMIS curricula and will appear here after synchronisation.",
+      "notFound": "Nothing found",
+      "credit": "{n} credits",
+      "count": "{n} subjects",
+      "source": "From HEMIS curricula",
+      "prev": "Previous",
+      "next": "Next",
+      "pageOf": "{page} / {total}",
+      "title": "Subjects taught"
+    },
+    "chair": {
+      "eyebrow": "Department",
+      "head": "Head of department",
+      "info": "About the department",
+      "staff": "Teaching staff",
+      "staffCount": "Staff",
+      "sections": "Sections",
+      "search": "Search staff",
+      "showAll": "Show all ({n})",
+      "showLess": "Show less",
+      "noStaff": "The staff list comes from HEMIS and will appear here after synchronisation.",
+      "emptyInfo": "Detailed information about the department will be added soon.",
+      "notFound": "No one found",
+      "contact": "Contacts",
+      "room": "Room",
+      "ext": "Extension",
+      "email": "Email",
+      "others": "Other departments of the faculty",
+      "back": "Back to the faculty",
+      "source": "Head and staff — from HEMIS"
     }
   },
   "admissionPage": {

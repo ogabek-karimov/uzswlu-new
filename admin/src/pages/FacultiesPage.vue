@@ -6,9 +6,10 @@ import { hemisBadge, useHemis } from '@/lib/hemis'
 import { mediaUrl } from '@/lib/posts'
 import { useSortable } from '@/lib/sortable'
 import I18nFields from '@/components/I18nFields.vue'
+import InfoSectionsEditor, { type InfoSection } from '@/components/InfoSectionsEditor.vue'
 
-// Fakultetlar: matn, logo va aloqa — shu yerda; dekan, kafedralar, sonlar — HEMIS'dan
-type Faculty = { id: number; slug: string; name: I18n; logo?: MediaDoc | number | null; cover?: MediaDoc | number | null; about?: I18n; phone?: string | null; email?: string | null; address?: I18n; mapUrl?: string | null; order?: number | null; deaneryHours?: I18n }
+// Fakultetlar: matn, logo va aloqa — shu yerda; dekan, kafedralar, yo'nalishlar, fanlar, sonlar — HEMIS'dan (nomi ham HEMIS ustuvor)
+type Faculty = { id: number; slug: string; name: I18n; logo?: MediaDoc | number | null; cover?: MediaDoc | number | null; about?: I18n; phone?: string | null; email?: string | null; address?: I18n; mapUrl?: string | null; order?: number | null; deaneryHours?: I18n; sections?: InfoSection[] }
 
 const COLORS = ['#382B85', '#2A2066', '#4C3FA0', '#6D5FD3', '#1C1548', '#0A97D9', '#C5192D', '#DD1367', '#0E7A5A', '#FD6925', '#8C88A0']
 const list = ref<Faculty[]>([])
@@ -21,7 +22,7 @@ const hemis = useHemis()
 const badge = computed(() => hemisBadge(hemis.value))
 const { bind, over } = useSortable(list, 'faculties')
 
-const form = reactive({ name: {} as I18n, about: {} as I18n, address: {} as I18n, deaneryHours: {} as I18n, phone: '', email: '', mapUrl: '', logo: null as MediaDoc | null, cover: null as MediaDoc | null })
+const form = reactive({ name: {} as I18n, about: {} as I18n, address: {} as I18n, deaneryHours: {} as I18n, sections: [] as InfoSection[], phone: '', email: '', mapUrl: '', logo: null as MediaDoc | null, cover: null as MediaDoc | null })
 const current = computed(() => list.value.find(f => f.id === sel.value) ?? null)
 const h = computed(() => hemis.value?.faculties.find(f => f.slug === current.value?.slug) ?? null)
 const hOf = (slug: string) => hemis.value?.faculties.find(f => f.slug === slug)
@@ -41,16 +42,17 @@ function pick(id: number | null) {
   error.value = ''
   const f = list.value.find(x => x.id === id)
   if (!f) return
-  Object.assign(form, { name: { ...f.name }, about: { ...(f.about ?? {}) }, address: { ...(f.address ?? {}) }, deaneryHours: { ...(f.deaneryHours ?? {}) }, phone: f.phone ?? '', email: f.email ?? '', mapUrl: f.mapUrl ?? '', logo: obj(f.logo), cover: obj(f.cover) })
+  Object.assign(form, { name: { ...f.name }, about: { ...(f.about ?? {}) }, address: { ...(f.address ?? {}) }, deaneryHours: { ...(f.deaneryHours ?? {}) }, sections: (f.sections ?? []).map(x => ({ ...x, title: { ...x.title }, html: { ...x.html } })), phone: f.phone ?? '', email: f.email ?? '', mapUrl: f.mapUrl ?? '', logo: obj(f.logo), cover: obj(f.cover) })
 }
 
 async function save() {
   if (!current.value || !form.name.uz?.trim()) { error.value = 'Özbekça nomi majburiy'; return }
+  if (form.sections.some(x => x.custom && !x.title.uz?.trim())) { error.value = 'Öz bölimingizga özbekça nom yozing'; return }
   saving.value = true
   error.value = ''
   try {
     await api.patch(`/faculties/${current.value.id}`, {
-      name: form.name, about: form.about, address: form.address, deaneryHours: form.deaneryHours, phone: form.phone.trim() || null, email: form.email.trim() || null, mapUrl: form.mapUrl.trim() || null,
+      name: form.name, about: form.about, address: form.address, deaneryHours: form.deaneryHours, sections: form.sections, phone: form.phone.trim() || null, email: form.email.trim() || null, mapUrl: form.mapUrl.trim() || null,
       logo: form.logo?.id ?? null, cover: form.cover?.id ?? null,
     })
     await load()
@@ -93,7 +95,7 @@ const idx = computed(() => list.value.findIndex(f => f.id === sel.value))
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 class="text-[28px] font-bold tracking-tight">Fakultetlar</h1>
-        <p class="mt-1.5 text-[15px] text-muted">Matn, logo va aloqa — şu yerda. Dekan, kafedralar, talaba va öqituvçilar soni — HEMIS’dan öz-özidan.</p>
+        <p class="mt-1.5 text-[15px] text-muted">Matn, logo va aloqa — şu yerda. Dekan, kafedralar, ta’lim yönalişlari, fanlar, talaba va öqituvçilar soni — HEMIS’dan öz-özidan. Nom HEMIS’da bölsa, saytda özbekçasi HEMIS’dagidek çiqadi (bu yerdagisi — tarjimalar uçun).</p>
       </div>
       <span class="flex items-center gap-2 rounded-full px-3 py-2 text-[13px] font-semibold" :class="badge.ok ? 'bg-[#DDFBF0] text-[#0B5A43]' : 'bg-[#FEF3DC] text-[#8A5A00]'">
         <span class="size-[7px] rounded-full" :class="badge.ok ? 'bg-[#12B76A]' : 'bg-[#F79009]'" />{{ badge.text }}
@@ -194,6 +196,17 @@ const idx = computed(() => list.value.findIndex(f => f.id === sel.value))
             <p class="text-xs leading-normal text-subtle">Bu ma’lumotlar HEMIS’da özgarsa, saytda ertasi kuni öz-özidan yangilanadi.</p>
           </section>
         </div>
+        <section class="card flex flex-col gap-3 px-5 py-[18px]" aria-labelledby="fc-sections">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="fc-sections" class="text-base font-bold">Fakultet haqida — bölimlar <span class="text-[13px] font-medium text-subtle">· saytda dekanatdan keyin, yiğiladigan bloklar</span></h2>
+            <div class="flex items-center gap-3">
+              <span v-if="error" class="text-sm text-red-600" role="alert">{{ error }}</span>
+              <span v-else-if="saved" class="text-sm text-[#0B5A43]">Saqlandi ✓</span>
+              <button type="button" class="btn-primary h-9!" :disabled="saving" @click="save">{{ saving ? 'Saqlanmoqda…' : 'Saqlaş' }}</button>
+            </div>
+          </div>
+          <InfoSectionsEditor v-model="form.sections" :owner="`fc-${current.id}`" />
+        </section>
       </div>
     </div>
   </div>

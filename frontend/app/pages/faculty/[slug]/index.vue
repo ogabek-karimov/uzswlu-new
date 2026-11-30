@@ -13,17 +13,20 @@ if (error.value || !faculty.value) {
   throw createError({ statusCode: error.value?.statusCode ?? 404, statusMessage: 'Faculty not found', fatal: true })
 }
 
-const sections = ['about', 'deanery', 'programs', 'departments'] as const
-const active = ref<(typeof sections)[number]>('about')
+// Tartib: hero → dekanat → tarix va faoliyat (matn bo'lsa) → yo'nalishlar → fanlar (HEMIS) → kafedralar
+const ALL = ['about', 'deanery', 'info', 'programs', 'subjects', 'departments'] as const
+type SectionId = (typeof ALL)[number]
+const sections = computed(() => ALL.filter(id => id !== 'info' || !!faculty.value?.sections?.length))
+const active = ref<SectionId>('about')
 
 // Bo'lim ko'rinishga kelganda tab ham almashadi
 let observer: IntersectionObserver | undefined
 onMounted(() => {
   observer = new IntersectionObserver((entries) => {
     const visible = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
-    if (visible) active.value = visible.target.id as (typeof sections)[number]
+    if (visible) active.value = visible.target.id as SectionId
   }, { rootMargin: '-40% 0px -55% 0px' })
-  for (const id of sections) {
+  for (const id of sections.value) {
     const el = document.getElementById(id)
     if (el) observer.observe(el)
   }
@@ -118,8 +121,14 @@ useSeo({ title: () => faculty.value?.name ?? '', description: () => faculty.valu
       <p v-else class="mt-6 rounded-3xl border border-dashed border-line bg-white p-6 text-sm text-muted">{{ t('faculty.deaneryPage.empty') }}</p>
     </section>
 
+    <!-- Tarix va faoliyat (eski saytdan / admin): sarlavhalar bo'yicha yig'iladigan ixcham bloklar -->
+    <section v-if="faculty.sections?.length" id="info" class="mx-auto max-w-7xl scroll-mt-40 px-4 pt-14 sm:px-6 lg:px-8">
+      <SectionHeading :eyebrow="t('faculty.info.eyebrow')" :title="t('faculty.tabs.info')" />
+      <InfoSections :sections="faculty.sections" class="mt-6" />
+    </section>
+
     <!-- Ta'lim yo'nalishlari -->
-    <section id="programs" class="mx-auto max-w-7xl scroll-mt-40 px-4 pt-20 sm:px-6 lg:px-8">
+    <section id="programs" class="mx-auto max-w-7xl scroll-mt-40 px-4 pt-14 sm:px-6 lg:px-8">
       <SectionHeading :eyebrow="t('faculty.study')" :title="t('faculty.tabs.programs')" />
       <div class="mt-8 overflow-x-auto rounded-3xl border border-line bg-white">
         <table class="w-full min-w-[720px] border-collapse text-[15px]">
@@ -143,12 +152,18 @@ useSeo({ title: () => faculty.value?.name ?? '', description: () => faculty.valu
       </div>
     </section>
 
+    <!-- O'qitiladigan fanlar (HEMIS o'quv rejalaridan): qidiruv, bosqich filtri, sahifalash -->
+    <section id="subjects" class="mx-auto max-w-7xl scroll-mt-40 px-4 pt-14 sm:px-6 lg:px-8">
+      <SectionHeading :eyebrow="t('faculty.study')" :title="t('faculty.subjects.title')" />
+      <FacultySubjects :subjects="faculty.subjects ?? []" class="mt-6" />
+    </section>
+
     <!-- Kafedralar -->
-    <section id="departments" class="mx-auto max-w-7xl scroll-mt-40 px-4 pt-20 sm:px-6 lg:px-8">
+    <section id="departments" class="mx-auto max-w-7xl scroll-mt-40 px-4 pt-14 sm:px-6 lg:px-8">
       <SectionHeading :eyebrow="t('faculty.structure')" :title="t('faculty.tabs.departments')" />
-      <ul v-reveal class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <ul v-reveal class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         <li data-reveal-item v-for="(d, i) in faculty.departments" :id="`dept-${d.id}`" :key="d.id" class="scroll-mt-40">
-          <NuxtLink :to="{ path: localePath('/staff'), query: { q: d.name } }" class="group flex h-full items-start gap-[18px] rounded-[22px] border border-line bg-white p-6 text-ink transition-colors hover:border-accent-500">
+          <NuxtLink :to="localePath(`/faculty/${faculty.slug}/kafedra/${d.id}`)" class="group flex h-full items-start gap-[18px] rounded-[22px] border border-line bg-white p-6 text-ink transition-colors hover:border-accent-500">
             <span class="grid size-12 shrink-0 place-items-center rounded-[14px] bg-brand-50 font-display text-xl font-semibold text-brand-700">{{ String(i + 1).padStart(2, '0') }}</span>
             <span class="min-w-0 flex-1">
               <span class="block text-[17px] font-semibold">{{ d.name }}</span>

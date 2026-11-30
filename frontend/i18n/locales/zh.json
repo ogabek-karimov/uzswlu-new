@@ -836,7 +836,9 @@
       "programs": "专业设置",
       "departments": "教研室",
       "deanery": "院办",
-      "news": "新闻"
+      "news": "新闻",
+      "info": "历史与活动",
+      "subjects": "课程"
     },
     "study": "学习",
     "table": {
@@ -868,6 +870,45 @@
       "empty": "院办人员名单取自 HEMIS 系统，同步后将显示在此处。",
       "back": "返回学院页面",
       "workHours": "工作时间"
+    },
+    "info": {
+      "eyebrow": "学院简介",
+      "expand": "全部展开",
+      "collapse": "全部收起"
+    },
+    "subjects": {
+      "search": "按课程或教研室搜索",
+      "all": "全部",
+      "empty": "课程来自 HEMIS 教学计划，同步后将显示在此处。",
+      "notFound": "未找到结果",
+      "credit": "{n} 学分",
+      "count": "{n} 门课程",
+      "source": "来自 HEMIS 教学计划",
+      "prev": "上一页",
+      "next": "下一页",
+      "pageOf": "{page} / {total}",
+      "title": "开设课程"
+    },
+    "chair": {
+      "eyebrow": "教研室",
+      "head": "教研室主任",
+      "info": "教研室简介",
+      "staff": "教师",
+      "staffCount": "教职工",
+      "sections": "栏目",
+      "search": "搜索教职工",
+      "showAll": "显示全部（{n}）",
+      "showLess": "收起",
+      "noStaff": "教职工名单来自 HEMIS，同步后将显示在此处。",
+      "emptyInfo": "教研室详细信息即将添加。",
+      "notFound": "未找到",
+      "contact": "联系方式",
+      "room": "办公室",
+      "ext": "内线电话",
+      "email": "电子邮箱",
+      "others": "学院其他教研室",
+      "back": "返回学院页面",
+      "source": "主任和教职工信息来自 HEMIS"
     }
   },
   "admissionPage": {

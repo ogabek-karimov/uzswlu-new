@@ -34,6 +34,7 @@ urlpatterns = [
     path('programs', v.ProgramsView.as_view()),
     path('faculties', v.FacultyListView.as_view()),
     path('faculties/<slug:slug>', v.FacultyDetailView.as_view()),
+    path('faculties/<slug:slug>/departments/<str:dep_id>', v.DepartmentDetailView.as_view()),
     path('admission', v.AdmissionView.as_view()),
     path('sdg', v.SdgOverviewView.as_view()),
     path('sdg/<int:n>', v.SdgGoalView.as_view()),
@@ -72,6 +73,7 @@ urlpatterns += [
     path('site/pages/<slug:slug>', _open(v.PageView)),
     path('site/faculties', _open(v.FacultyListView)),
     path('site/faculties/<slug:slug>', _open(v.FacultyDetailView)),
+    path('site/faculties/<slug:slug>/departments/<str:dep_id>', _open(v.DepartmentDetailView)),
     path('site/sdg/<int:n>', _open(v.SdgGoalView)),
     path('site/hit', v.HitView.as_view()),
 ]

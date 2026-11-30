@@ -20,7 +20,7 @@ const fullName = computed(() => staffName(props.person.name, props.person.patron
       <span class="mt-1 block text-[13px] leading-snug text-muted">{{ roles.departments.map(d => d.name).join(', ') }}</span>
       <span
         class="mt-2 inline-block rounded-full px-2.5 py-1 text-xs font-bold"
-        :class="person.group === 'lead' ? 'bg-brand-900 text-accent-400' : 'bg-[#f2f0ea] text-ink'"
+        :class="person.group === 'lead' ? 'bg-accent-400/25 text-accent-700 ring-1 ring-accent-400/50' : 'bg-[#f2f0ea] text-ink'"
       >{{ roles.positions.join(', ') }}</span>
     </span>
     <span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-full bg-[#f2f0ea] text-muted transition-colors group-hover:bg-accent-400 group-hover:text-ink">

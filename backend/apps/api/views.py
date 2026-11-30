@@ -174,6 +174,17 @@ class FacultyDetailView(PublicView):
         return Response(bs.faculty_out(faculty, lang_of(request)))
 
 
+class DepartmentDetailView(PublicView):
+    """Kafedra sahifasi: /faculties/<slug>/departments/<HEMIS ID>."""
+
+    def get(self, request, slug, dep_id):
+        faculty = Faculty.objects.filter(slug=slug).first()
+        out = bs.department_out(faculty, dep_id, lang_of(request)) if faculty else None
+        if not out:
+            raise NotFound('Department not found')
+        return Response(out)
+
+
 class AdmissionView(PublicView):
     """?year=2025-2026 — saytda ko'rinadigan arxiv yili; berilmasa — faol yil."""
 

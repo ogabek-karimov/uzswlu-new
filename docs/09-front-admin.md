@@ -45,6 +45,10 @@ Marshrutlar va server endpointlari to‘liq ro‘yxati: [reference → Frontend]
 | Ma’lumot turlari | `shared/types/api.ts` (va `frontend/docs/openapi.yaml` — ikkalasi bir xil bo‘lsin) |
 | Xodim kabineti | `app/components/cabinet/`, `server/api/me/` |
 | Fakultet sahifasi va dekanat | `app/pages/faculty/[slug]/index.vue`, `app/pages/faculty/[slug]/dekanat.vue` (HEMIS ma’lumoti) |
+| Fakultet: «Tarix va faoliyat», «Fanlar» | `app/components/InfoSections.vue` (ma’lumot bo‘limlari — yig‘iladigan bloklar; admin → Fakultetlar → «Fakultet haqida — bo‘limlar»), `app/components/faculty/FacultySubjects.vue` (HEMIS fanlari: qidiruv, filtr, 12 tadan sahifalash) |
+| Kafedra sahifasi | `app/pages/faculty/[slug]/kafedra/[id].vue` — nomi, mudiri, xodimlari (HEMIS) + qisqa ta’rif, rasm, aloqa, ma’lumot bo‘limlari (admin → Kafedralar); API `GET /faculties/{slug}/departments/{id}` |
+
+**Ma’lumot bo‘limlari (qolib).** Fakultet va kafedraning HEMIS’da yo‘q ma’lumoti bitta matn emas, qolib bo‘limlari: fakultet — tarix, ta’lim va ilmiy faoliyat, xalqaro hamkorlik, yutuqlar, stajirovka, moddiy-texnik baza, qabul; kafedra — kafedra haqida, maqsad va vazifalar, ilmiy faoliyat, o‘quv-uslubiy ishlar va nashrlar, hamkorlik, yutuqlar, ma’naviy-ma’rifiy tadbirlar. Qolib (nomi 4 tilda, tartibi, maslahat) bitta joyda — `backend/apps/structure/info.py`; admin uni `GET /api/cms/panel/info-templates` dan oladi. Adminda (umumiy `InfoSectionsEditor.vue`) bo‘limlar ro‘yxati: to‘ldirilgan tillar belgilanadi, bitta bo‘lim ochiladi, «+ O‘z bo‘limini qo‘shish» (qolibda yo‘q mavzu, o‘zbekcha nomi majburiy). Bo‘sh bo‘lim saytda chiqmaydi, HTML backend’da tozalanadi. Eski saytdagi (uzswlu.uz) matn bo‘limlarga ajratib ko‘chirilgan: fakultetlar — migratsiyada (`seed_data/faculty_sections.json`), kafedralar — HEMIS kafedrasi nomi bo‘yicha (`seed_data/department_sections.json`, `python manage.py fill_department_info`; konteyner start’ida va HEMIS sinxronlashidan keyin o‘zi ishlaydi, har kafedra bir marta — admin o‘chirgani qaytmaydi).
 
 ### Backend o‘chganda nima bo‘ladi
 

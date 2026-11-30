@@ -181,17 +181,19 @@ def _documents(lang: str) -> list[dict]:
 
 
 def _structure(lang: str) -> list[dict]:
+    from .builders_site import faculty_name, prefer_hemis  # nomlar: HEMIS ustuvor
+
     client = get_client()
     out = []
     own = {d.hemis_id: d for d in Department.objects.all()}
     for i, f in enumerate(Faculty.objects.all()):
-        name = tr(f.name, lang)
         h = client.faculty(f.slug) or {}
+        name = faculty_name(f, lang, h)
         about = text_of(tr(f.about, lang) or _by_lang(h.get('about'), lang))
         out.append(_entry('pages', name, f'/faculty/{f.slug}', meta=META['faculty'][lang], excerpt=about, order=i))
         for d in h.get('departments') or []:
             mine = own.get(d.get('id'))
-            dname = (tr(mine.name, lang) if mine and mine.name else None) or _by_lang(d.get('name'), lang)
+            dname = prefer_hemis(d.get('name'), mine.name if mine else None, lang)
             head = d.get('head') or {}
             head_name = head.get('name', '') if isinstance(head, dict) else str(head)
             if dname:

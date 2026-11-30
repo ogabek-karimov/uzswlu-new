@@ -836,7 +836,9 @@
       "programs": "Ta’lim yönalişlari",
       "departments": "Kafedralar",
       "deanery": "Dekanat",
-      "news": "Yangiliklar"
+      "news": "Yangiliklar",
+      "info": "Tarix va faoliyat",
+      "subjects": "Fanlar"
     },
     "study": "Öqiş",
     "table": {
@@ -867,7 +869,46 @@
       "vacant": "Ma’lumot HEMIS’da yangilanmoqda",
       "empty": "Dekanat tarkibi HEMIS tizimidan olinadi — sinxronlashdan keyin shu yerda chiqadi.",
       "back": "Fakultet sahifasiga",
-      "workHours": "Ish vaqti"
+      "workHours": "Iş vaqti"
+    },
+    "info": {
+      "eyebrow": "Fakultet haqida",
+      "expand": "Barçasini oçiş",
+      "collapse": "Barçasini yopiş"
+    },
+    "subjects": {
+      "search": "Fan yoki kafedra böyiça qidiriş",
+      "all": "Hammasi",
+      "empty": "Fanlar HEMIS öquv rejalaridan olinadi — sinxronlaşdan keyin şu yerda çiqadi.",
+      "notFound": "Heç narsa topilmadi",
+      "credit": "{n} kredit",
+      "count": "{n} ta fan",
+      "source": "HEMIS öquv rejalaridan",
+      "prev": "Oldingi",
+      "next": "Keyingi",
+      "pageOf": "{page} / {total}",
+      "title": "Öqitiladigan fanlar"
+    },
+    "chair": {
+      "eyebrow": "Kafedra",
+      "head": "Kafedra mudiri",
+      "info": "Kafedra haqida",
+      "staff": "Professor-öqituvçilar",
+      "staffCount": "Xodimlar",
+      "sections": "Ma’lumot bölimlari",
+      "search": "Xodimni qidiriş",
+      "showAll": "Hammasini körsatiş ({n})",
+      "showLess": "Qisqartiriş",
+      "noStaff": "Xodimlar röyxati HEMIS tizimidan olinadi — sinxronlaşdan keyin şu yerda çiqadi.",
+      "emptyInfo": "Kafedra haqida batafsil ma’lumot tez orada qöşiladi.",
+      "notFound": "Heç kim topilmadi",
+      "contact": "Aloqa",
+      "room": "Xona",
+      "ext": "Içki telefon",
+      "email": "E-poçta",
+      "others": "Fakultetning boşqa kafedralari",
+      "back": "Fakultet sahifasiga",
+      "source": "Mudir va xodimlar — HEMIS tizimidan"
     }
   },
   "admissionPage": {

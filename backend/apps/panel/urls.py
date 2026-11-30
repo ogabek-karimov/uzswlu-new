@@ -25,6 +25,7 @@ urlpatterns = [
     path('panel/media-used', dashboard.MediaUsedView.as_view()),
     path('panel/youtube', dashboard.YoutubeView.as_view()),
     path('panel/hemis', dashboard.HemisView.as_view()),
+    path('panel/info-templates', dashboard.InfoTemplatesView.as_view()),
     path('panel/sdg-counts', dashboard.SdgCountsView.as_view()),
     path('panel/notifications', dashboard.NotificationsView.as_view()),
 
