@@ -9,14 +9,23 @@ import ToggleSwitch from '@/components/ToggleSwitch.vue'
 import { askConfirm } from '@/lib/confirm'
 
 // Qabul yillari: qoralama → faol (bittasi, saytning hamma joyida) → arxiv (saytda ko'rsatish/yashirish).
-// Faol qilish oldingi faol yilni arxivga o'tkazadi va o'sha paytdagi yo'nalishlar/narxlarni saqlaydi.
+// Faol qilish oldingi faol yilni arxivga o'tkazadi va o'sha paytdagi yo'nalishlarni saqlaydi (yo'nalishlar — «Qabul yönalişlari», HEMIS).
 type Status = 'draft' | 'active' | 'archive'
 type DateRow = { title: I18n; period: I18n; current: boolean }
 type FaqRow = { question: I18n; answer: I18n }
+type StepRow = { title: I18n; text: I18n }
+type CardRow = { icon: string; title: I18n; text: I18n; cta: I18n; url: string }
+// Saytdagi tayyor belgilar (backend: admission_defaults.CARD_ICONS, sayt: qabul sahifasi CARD_ICONS)
+const CARD_ICONS: { key: string; label: string }[] = [
+  { key: 'wallet', label: 'Hamyon (tölov)' }, { key: 'award', label: 'Mukofot (grant)' }, { key: 'graduation-cap', label: 'Bitiruvçi qalpoği' },
+  { key: 'book-open', label: 'Kitob' }, { key: 'file-text', label: 'Hujjat' }, { key: 'calendar', label: 'Taqvim' },
+  { key: 'info', label: 'Ma’lumot' }, { key: 'users', label: 'Odamlar' },
+]
 type Year = {
   id: number; year: string; slug: string; status: Status; public: boolean
   applyUrl: string; documents: I18n; documentsUrl: string; address: I18n; hours: I18n; phone: string; telegram: string
   dates: DateRow[]; faq: FaqRow[]; programsCount: number
+  lead: I18n; stepsTitle: I18n; steps: StepRow[]; cards: CardRow[]
 }
 const STATUS: Record<Status, { label: string; cls: string }> = {
   active: { label: 'Faol — saytda', cls: 'bg-[#DDFBF0] text-[#0B5A43]' },
@@ -65,8 +74,8 @@ async function save() {
   saving.value = true
   error.value = ''
   try {
-    const { year, applyUrl, documents, documentsUrl, address, hours, phone, telegram, dates, faq } = form
-    await api.patch(`/admission-years/${current.value.id}`, { year, applyUrl, documents, documentsUrl, address, hours, phone, telegram, dates, faq })
+    const { year, applyUrl, documents, documentsUrl, address, hours, phone, telegram, dates, faq, lead, stepsTitle, steps, cards } = form
+    await api.patch(`/admission-years/${current.value.id}`, { year, applyUrl, documents, documentsUrl, address, hours, phone, telegram, dates, faq, lead, stepsTitle, steps, cards })
     notice.value = `${year} saqlandi`
     await load()  // saqlangaç tahrir yopiladi
   }
@@ -113,6 +122,8 @@ async function remove() {
 
 const addDate = () => form.dates?.push({ title: {}, period: {}, current: false })
 const addFaq = () => form.faq?.push({ question: {}, answer: {} })
+const addStep = () => form.steps?.push({ title: {}, text: {} })
+const addCard = () => form.cards?.push({ icon: 'info', title: {}, text: {}, cta: {}, url: '' })
 function move<T>(list: T[] | undefined, i: number, d: number) {
   if (!list || i + d < 0 || i + d >= list.length) return
   const [x] = list.splice(i, 1)
@@ -185,7 +196,7 @@ function move<T>(list: T[] | undefined, i: number, d: number) {
             <button v-if="current.status !== 'active'" type="button" class="btn-ghost h-9! px-3! text-sm! text-[#C5192D]" @click="remove">Öçiriş</button>
           </template>
         </EditorBar>
-        <p v-if="current.status === 'archive'" class="mt-2 text-sm text-muted">Arxiv: {{ current.programsCount }} ta yönalish va narxlari {{ current.year }} holatida saqlangan. Saytda: {{ current.public ? `/qabul/${current.slug}` : 'yaşirin' }}.</p>
+        <p v-if="current.status === 'archive'" class="mt-2 text-sm text-muted">Arxiv: {{ current.programsCount }} ta yönaliş {{ current.year }} holatida saqlangan. Saytda: {{ current.public ? `/qabul/${current.slug}` : 'yaşirin' }}.</p>
 
         <div class="mt-4 grid gap-3.5 sm:grid-cols-2">
           <div><label for="ay-year" class="label">Öquv yili</label><input id="ay-year" v-model="form.year" class="field" placeholder="2027/2028"></div>
@@ -199,6 +210,60 @@ function move<T>(list: T[] | undefined, i: number, d: number) {
           <I18nFields v-model="form.documents" label="Kerakli hujjatlar (har qatorda bittadan)" textarea :rows="4" layout="rows" id-prefix="ay-docs" />
           <div><label for="ay-docurl" class="label">Hujjatlar röyxati havolasi</label><input id="ay-docurl" v-model="form.documentsUrl" class="field"></div>
         </div>
+
+        <!-- Sahifa boşi: hero matni va «Tört qadamda talaba böling» -->
+        <div class="mt-6 flex items-center justify-between"><h3 class="text-base font-bold">Sahifa boşi</h3><button type="button" class="btn-ghost h-10 gap-1.5 text-sm" @click="addStep"><Icon name="plus" :size="15" /> Qadam</button></div>
+        <div class="mt-2 grid gap-3.5">
+          <I18nFields v-model="form.lead" label="Sarlavha ostidagi matn" textarea :rows="2" layout="rows" id-prefix="ay-lead" />
+          <I18nFields v-model="form.stepsTitle" label="Qadamlar sarlavhasi" layout="rows" id-prefix="ay-st" />
+        </div>
+        <ol class="mt-2.5 grid gap-2.5">
+          <li v-for="(x, i) in form.steps" :key="i" class="rounded-[14px] border border-[#F0EEF6] p-3">
+            <div class="mb-2 flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-muted">{{ i + 1 }}-qadam</span>
+              <span class="flex gap-1">
+                <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.steps, i, -1)">↑</button>
+                <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.steps, i, 1)">↓</button>
+                <button type="button" class="btn-ghost h-8 px-2 text-xs text-[#C5192D]" @click="form.steps?.splice(i, 1)">Öçiriş</button>
+              </span>
+            </div>
+            <div class="grid gap-2.5">
+              <I18nFields v-model="x.title" label="Qadam nomi" :id-prefix="`ay-s${i}t`" />
+              <I18nFields v-model="x.text" label="Izoh" :id-prefix="`ay-s${i}x`" />
+            </div>
+          </li>
+        </ol>
+        <p v-if="!form.steps?.length" class="mt-2 text-xs text-muted">Qadam yöq — saytda standart 4 qadam körinadi.</p>
+
+        <!-- Ma'lumot kartalari (kontrakt narxlari, grantlar…) -->
+        <div class="mt-6 flex items-center justify-between"><h3 class="text-base font-bold">Ma’lumot kartalari</h3><button type="button" class="btn-ghost h-10 gap-1.5 text-sm" @click="addCard"><Icon name="plus" :size="15" /> Karta</button></div>
+        <p class="mt-1 text-xs text-muted">Yönalişlar röyxatidan keyingi kartalar (masalan, «Kontrakt narxlari», «Grant va stipendiyalar»). Karta yöq bölsa — bu bölim saytda körinmaydi.</p>
+        <ol class="mt-2 grid gap-2.5">
+          <li v-for="(c, i) in form.cards" :key="i" class="rounded-[14px] border border-[#F0EEF6] p-3">
+            <div class="mb-2 flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-muted">{{ i + 1 }}-karta</span>
+              <span class="flex gap-1">
+                <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.cards, i, -1)">↑</button>
+                <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.cards, i, 1)">↓</button>
+                <button type="button" class="btn-ghost h-8 px-2 text-xs text-[#C5192D]" @click="form.cards?.splice(i, 1)">Öçiriş</button>
+              </span>
+            </div>
+            <div class="grid gap-2.5">
+              <div class="grid gap-2.5 sm:grid-cols-2">
+                <div>
+                  <label :for="`ay-c${i}i`" class="label">Belgi</label>
+                  <select :id="`ay-c${i}i`" v-model="c.icon" class="field">
+                    <option v-for="ic in CARD_ICONS" :key="ic.key" :value="ic.key">{{ ic.label }}</option>
+                  </select>
+                </div>
+                <div><label :for="`ay-c${i}u`" class="label">Havola</label><input :id="`ay-c${i}u`" v-model="c.url" class="field" placeholder="/tolov-kontrakt-miqdori yoki https://…"></div>
+              </div>
+              <I18nFields v-model="c.title" label="Sarlavha" :id-prefix="`ay-c${i}t`" />
+              <I18nFields v-model="c.text" label="Matn" textarea :rows="2" :id-prefix="`ay-c${i}x`" />
+              <I18nFields v-model="c.cta" label="Tugma matni" :id-prefix="`ay-c${i}b`" />
+            </div>
+          </li>
+        </ol>
 
         <!-- Muhim sanalar -->
         <div class="mt-6 flex items-center justify-between"><h3 class="text-base font-bold">Muhim sanalar</h3><button type="button" class="btn-ghost h-10 gap-1.5 text-sm" @click="addDate"><Icon name="plus" :size="15" /> Bosqiç</button></div>
@@ -239,7 +304,7 @@ function move<T>(list: T[] | undefined, i: number, d: number) {
           </li>
         </ol>
 
-        <p class="mt-5 text-xs text-muted">Yönalişlar va kontrakt narxlari «Ta’lim yönalişlari» bölimidan olinadi (qabulda körsatiladiganlari). Yil arxivga ötganda ular şu yil uçun saqlab qolinadi.</p>
+        <p class="mt-5 text-xs text-muted">Yönalişlar HEMIS'dan keladi — saytda körinadiganlarini «Qabul yönalişlari» bölimida belgilang. Yil arxivga ötganda ular şu yil uçun saqlab qolinadi.</p>
       </form>
     </div>
   </div>

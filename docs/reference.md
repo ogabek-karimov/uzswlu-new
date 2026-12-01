@@ -299,6 +299,7 @@ Batafsil parametr va javoblar — Swagger: `http://localhost:8000/api/docs/`. Pa
 | `/api/cms/globals/<slug:slug>/versions/<int:vid>` | `GlobalVersionsView` | `apps/panel/views.py` |  |
 | `/api/cms/globals/<slug:slug>/versions` | `GlobalVersionsView` | `apps/panel/views.py` |  |
 | `/api/cms/globals/<slug:slug>` | `GlobalView` | `apps/panel/views.py` |  |
+| `/api/cms/panel/admission-programs` | `AdmissionProgramsView` | `apps/panel/admission_programs.py` |  |
 | `/api/cms/panel/hemis` | `HemisView` | `apps/panel/dashboard.py` |  |
 | `/api/cms/panel/info-templates` | `InfoTemplatesView` | `apps/panel/dashboard.py` |  |
 | `/api/cms/panel/legacy-files` | `LegacyFilesView` | `apps/panel/dashboard.py` |  |
@@ -364,6 +365,7 @@ Marshrut → fayl → kim ko‘radi (`admin/src/router.ts`; server tomonidagi ru
 | `/tezkor-xizmatlar` | `admin/src/pages/QuickLinksPage.vue` | hamma kirgan xodim |
 | `/telefonlar` | `admin/src/pages/PhonesPage.vue` | hamma kirgan xodim |
 | `/qabul-yillari` | `admin/src/pages/AdmissionYearsPage.vue` | hamma kirgan xodim |
+| `/qabul-yonalishlari` | `admin/src/pages/AdmissionProgramsPage.vue` | hamma kirgan xodim |
 | `/bolimlar` | `admin/src/pages/UnitHeadsPage.vue` | hamma kirgan xodim |
 | `/haqoratli-sozlar` | `admin/src/pages/RudeWordsPage.vue` | hamma kirgan xodim |
 | `/karusel` | `admin/src/pages/CarouselPage.vue` | faqat `superadmin` |
@@ -522,6 +524,7 @@ Har faylning boshidagi izohdan olinadi.
 | `backend/apps/pages/legacy_files.py` | Eski saytdagi (uzswlu.uz) hujjatlarni o'zimizning serverga ko'chirish — admin panel → BRM → «Saytimizga ko'chirish». |
 | `backend/apps/pages/models.py` | — |
 | `backend/apps/pages/structure_seed.py` | «Tuzilma» sahifasi eski saytdan (uzswlu.uz/tuzilma): kirish matni (4 tilda) va 2 ta PDF — sayt ichida («Ichi ko'rinadi»). |
+| `backend/apps/panel/admission_programs.py` | Qabul sahifasidagi «O'zingizga mos yo'nalishni toping» ro'yxati: yo'nalishlar HEMIS'dan keladi, admin ulardan saytda |
 | `backend/apps/panel/auth.py` | Vue admin panel kirishi: Django sessiyasi + Payload'dagi kabi Origin tekshiruvi, bloklash va kirish tarixi. |
 | `backend/apps/panel/cabinet.py` | Xodim kabineti → admin panel ko'prigi: sayt ichidagi kabinetdan turib rolga ruxsat etilgan ma'lumotlar bilan ishlash. |
 | `backend/apps/panel/collections.py` | Vue admin panel kolleksiyalari: Django modeli ↔ Payload shaklidagi JSON. |
@@ -536,6 +539,7 @@ Har faylning boshidagi izohdan olinadi.
 | `backend/apps/panel/urls.py` | Vue admin panel API'si: /api/cms/* (Payload REST bilan bir xil manzillar va javoblar). |
 | `backend/apps/panel/usage.py` | Media fayli qayerda ishlatilgan: "Qayerda ishlatilgan" ro'yxati va ishlatilayotgan faylni o'chirishdan himoya. |
 | `backend/apps/panel/views.py` | Vue admin panel API'si (/api/cms/*): kolleksiyalar, globallar, versiyalar — Payload REST bilan bir xil shakl. |
+| `backend/apps/structure/admission_defaults.py` | Qabul sahifasining admin tahrirlaydigan matnlari uchun boshlang'ich qiymatlar (avval saytda qattiq yozilgan edi). |
 | `backend/apps/structure/info.py` | Fakultet va kafedra haqidagi HEMIS'da yo'q ma'lumot — qolib bo'limlari. |
 | `backend/apps/structure/info_seed.py` | Eski saytdagi (uzswlu.uz) fakultet va kafedra ma'lumotlari → qolib bo'limlari (bir martalik, bo'sh joyga). |
 | `backend/apps/structure/maps.py` | Bino xaritasi: koordinatani matndan yoki Yandex/Google Maps havolasidan ajratish va xarita manzillarini qurish. |
@@ -544,13 +548,13 @@ Har faylning boshidagi izohdan olinadi.
 | `backend/config/settings_test.py` | Test sozlamalari — `python manage.py test` avtomatik shuni ishlatadi (manage.py). |
 | `backend/config/urls.py` | — |
 
-### Backend testlari xaritasi (484 ta test)
+### Backend testlari xaritasi (488 ta test)
 
 Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl: `python manage.py test tests.security.test_files`.
 
 | Fayl | Testlar | Nimani tekshiradi |
 |---|---|---|
-| `backend/tests/api/test_admission_years.py` | 4 | Qabul yillari: faol yil saytda, yangi yil nusxa bilan (qoralama), faol qilish → oldingisi arxiv (narxlar saqlanadi), |
+| `backend/tests/api/test_admission_years.py` | 5 | Qabul yillari: faol yil saytda, yangi yil nusxa bilan (qoralama), faol qilish → oldingisi arxiv (yo'nalishlar saqlanadi), |
 | `backend/tests/api/test_cabinet_roles.py` | 10 |  |
 | `backend/tests/api/test_cache_stampede.py` | 8 | Ochiq javoblar keshi: to'dan himoya — bir xil so'rovlar bazaga bir vaqtda urilmaydi (CachedGetMixin._cached_or_build). |
 | `backend/tests/api/test_contract.py` | 6 | Shartnoma testi: ochiq API javoblari `frontend/docs/openapi.yaml` sxemalariga mos bo'lishi shart (4 til × barcha endpoint). |
@@ -578,6 +582,7 @@ Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl:
 | `backend/tests/hemis/test_load_control.py` | 25 | HEMIS'ga va serverga bosim: tinch oyna, qulf, so'rov byudjeti, ketma-ket xatoda to'xtash, kechki jadval. |
 | `backend/tests/hemis/test_sync_deanery.py` | 1 | HEMIS sinxronlash: fakultet dekanati HEMIS'dagi fakultet xodimlaridan olinadi (saytda qo'lda kiritilmaydi). |
 | `backend/tests/hemis/test_sync_subjects.py` | 3 | HEMIS sinxronlash: fakultetda o'qitiladigan fanlar o'quv rejalaridan (faqat so'nggi o'quv yili, takrorlanmasdan). |
+| `backend/tests/panel/test_admission_programs.py` | 3 | Qabul sahifasi yo'nalishlari (/api/cms/panel/admission-programs): ro'yxat HEMIS'dan, admin tanlaydi — tanlov |
 | `backend/tests/panel/test_cabinet_cms.py` | 8 | Kabinet → panel ko'prigi: sayt ichidagi kabinetdan yangilik/e'lon/tadbir yozish (rol ruxsatlari admin paneldagi bilan bir xil). |
 | `backend/tests/panel/test_collections.py` | 14 | Admin panel API (`/api/cms/*`): har bir kolleksiya uchun o'qish → o'zini PATCH → nusxa yaratish → o'chirish aylanishi, · `slow` |
 | `backend/tests/panel/test_legacy_files.py` | 5 | BRM: eski saytdagi hujjatlarni admin panel orqali serverga ko'chirish (`apps.pages.legacy_files`, /api/cms/panel/legacy-files). |

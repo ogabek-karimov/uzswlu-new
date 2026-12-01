@@ -201,6 +201,11 @@ class AdmissionYear(models.Model):
     hours = I18nField('Ish vaqti')
     phone = models.CharField('Telefon', max_length=40, default='+998 71 230 13 73')
     telegram = models.URLField('Telegram', default='https://t.me/UzSWLU')
+    # Sahifa matnlari (avval saytda qattiq yozilgan edi) — boshlang'ich qiymat: admission_defaults
+    lead = I18nField('Sahifa boshidagi matn', multiline=True)
+    steps_title = I18nField('Qadamlar sarlavhasi')
+    steps = models.JSONField('Qadamlar ([{title, text}])', default=list, blank=True)
+    cards = models.JSONField('Ma’lumot kartalari ([{icon, title, text, cta, url}])', default=list, blank=True)
 
     class Meta:
         verbose_name = 'Qabul yili'
@@ -220,7 +225,11 @@ class AdmissionYear(models.Model):
         a = cls.objects.filter(status='active').first()
         if a:
             return a
-        a = cls.objects.order_by('-year').first() or cls(year='2026/2027')
+        a = cls.objects.order_by('-year').first()
+        if not a:
+            from .admission_defaults import fill
+            a = cls(year='2026/2027')
+            fill(a)
         a.status = 'active'
         a.save()
         return a

@@ -25,9 +25,26 @@ const programs = computed(() => {
 })
 
 const open = ref(0)
+
+// Sahifa matnlari admin → Qabul yillari'dan; bo'sh bo'lsa — sayt tarjimasi (avvalgi qattiq matn)
+const lead = computed(() => data.value?.lead || t('admissionPage.lead'))
+const stepsTitle = computed(() => data.value?.stepsTitle || t('admissionPage.stepsTitle'))
+const steps = computed(() => data.value?.steps?.length
+  ? data.value.steps
+  : [1, 2, 3, 4].map(n => ({ title: t(`admission.steps.s${n}.title`), text: t(`admission.steps.s${n}.text`) })))
+const cards = computed(() => data.value?.cards ?? [
+  { icon: 'wallet', title: t('admissionPage.fees.title'), text: t('admissionPage.fees.text'), cta: t('admissionPage.fees.cta'), url: '/tolov-kontrakt-miqdori' },
+  { icon: 'award', title: t('admissionPage.grants.title'), text: t('admissionPage.grants.text'), cta: t('admissionPage.grants.cta'), url: '/talim-grantlar-soni' },
+])
+// Ikonka nomlari matnda to'liq turishi shart (Nuxt Icon ularni build'da yig'adi); backend: admission_defaults.CARD_ICONS
+const CARD_ICONS: Record<string, string> = {
+  'wallet': 'lucide:wallet', 'award': 'lucide:award', 'graduation-cap': 'lucide:graduation-cap', 'book-open': 'lucide:book-open',
+  'file-text': 'lucide:file-text', 'calendar': 'lucide:calendar', 'info': 'lucide:info', 'users': 'lucide:users',
+}
+const external = (url: string) => /^https?:\/\//.test(url)
 const tel = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`
 
-useSeo({ title: () => t('admission.title', { year: data.value?.year ?? '' }), description: () => t('admissionPage.lead') })
+useSeo({ title: () => t('admission.title', { year: data.value?.year ?? '' }), description: () => lead.value })
 </script>
 
 <template>
@@ -54,7 +71,7 @@ useSeo({ title: () => t('admission.title', { year: data.value?.year ?? '' }), de
         <div class="mt-3 grid items-stretch gap-8 lg:grid-cols-[1fr_auto] lg:gap-12">
           <div class="flex min-w-0 flex-col lg:pt-2">
             <h1 class="font-display text-[60px] leading-[0.95] font-semibold sm:text-[96px] xl:text-[104px]">{{ t('admissionPage.title') }} <span class="text-accent-400 italic">{{ data.year }}</span></h1>
-            <p class="mt-10 max-w-xl text-[18px] leading-relaxed text-white/72 lg:mt-auto lg:pt-10">{{ t('admissionPage.lead') }}</p>
+            <p class="mt-10 max-w-xl text-[18px] leading-relaxed text-white/72 lg:mt-auto lg:pt-10">{{ lead }}</p>
             <div class="mt-8 flex flex-wrap gap-3">
               <a :href="data.applyUrl" target="_blank" rel="noopener" @click="trackEvent('“Ariza topşiriş” bosildi')" class="inline-flex h-14 items-center gap-2 rounded-full bg-accent-400 px-7 font-semibold text-ink transition-colors hover:bg-accent-300">
                 {{ t('admissionPage.apply') }}
@@ -65,14 +82,14 @@ useSeo({ title: () => t('admission.title', { year: data.value?.year ?? '' }), de
           </div>
           <div class="shine w-full rounded-[28px] border border-white/20 bg-white/10 p-6 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)] lg:w-[360px] backdrop-blur-xl" style="--shine-delay: 0.6s">
             <!-- «Tört qadamda talaba böling»: 4 qator, raqamlar orasida ingichka yo'l chizig'i -->
-            <h2 class="text-[13px] font-semibold tracking-[0.14em] text-white/60 uppercase">{{ t('admissionPage.stepsTitle') }}</h2>
+            <h2 class="text-[13px] font-semibold tracking-[0.14em] text-white/60 uppercase">{{ stepsTitle }}</h2>
             <ol class="relative mt-3">
               <span class="pointer-events-none absolute top-6 bottom-6 left-[19px] w-px bg-[linear-gradient(180deg,rgb(0_252_180/0.7),rgb(255_255_255/0.25))]" aria-hidden="true" />
-              <li v-for="n in 4" :key="n" class="group relative flex gap-4 border-b border-white/10 py-3 last:border-0">
-                <span class="relative grid size-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,var(--color-brand-500),var(--color-accent-500))] font-display text-[17px] font-semibold text-white shadow-[0_10px_22px_-12px_rgb(0_0_0/0.7)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 motion-reduce:transition-none">{{ String(n).padStart(2, '0') }}</span>
+              <li v-for="(st, i) in steps" :key="i" class="group relative flex gap-4 border-b border-white/10 py-3 last:border-0">
+                <span class="relative grid size-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,var(--color-brand-500),var(--color-accent-500))] font-display text-[17px] font-semibold text-white shadow-[0_10px_22px_-12px_rgb(0_0_0/0.7)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 motion-reduce:transition-none">{{ String(i + 1).padStart(2, '0') }}</span>
                 <span class="flex-1">
-                  <span class="block font-semibold">{{ t(`admission.steps.s${n}.title`) }}</span>
-                  <span class="mt-0.5 block text-sm leading-relaxed text-white/65">{{ t(`admission.steps.s${n}.text`) }}</span>
+                  <span class="block font-semibold">{{ st.title }}</span>
+                  <span class="mt-0.5 block text-sm leading-relaxed text-white/65">{{ st.text }}</span>
                 </span>
               </li>
             </ol>
@@ -118,29 +135,25 @@ useSeo({ title: () => t('admission.title', { year: data.value?.year ?? '' }), de
             <h3 class="text-[19px] leading-snug font-semibold transition-colors group-hover:text-brand-700">{{ p.title }}</h3>
             <p class="mt-1.5 text-sm text-muted">{{ p.faculty }}</p>
           </div>
-          <dl class="mt-auto grid grid-cols-3 gap-3 border-y border-line/70 py-4 text-[13px]">
+          <dl class="mt-auto grid grid-cols-2 gap-3 border-y border-line/70 py-4 text-[13px]">
             <div><dt class="text-muted">{{ t('admissionPage.form') }}</dt><dd class="mt-0.5 font-semibold">{{ p.form }}</dd></div>
             <div><dt class="text-muted">{{ t('admissionPage.duration') }}</dt><dd class="mt-0.5 font-semibold">{{ t('programs.years', { n: p.years }) }}</dd></div>
-            <div><dt class="text-muted">{{ t('admissionPage.price') }}</dt><dd class="mt-0.5 font-semibold">{{ p.price ?? '—' }}</dd></div>
           </dl>
         </li>
       </ul>
       <p v-else class="mt-7 rounded-3xl border border-dashed border-brand-200 bg-white p-10 text-center text-muted">{{ t('admissionPage.empty') }}</p>
     </section>
 
-    <!-- Narx va grant -->
-    <section class="mx-auto grid max-w-7xl gap-6 px-4 pt-24 sm:px-6 md:grid-cols-2 lg:px-8">
-      <div class="shine group rounded-[28px] border border-line bg-white p-8 transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-[0_28px_56px_-32px_rgb(56_43_133/0.55)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-        <span class="grid size-[52px] place-items-center rounded-[14px] bg-[linear-gradient(135deg,var(--color-brand-600),var(--color-accent-500))] text-white shadow-[0_10px_22px_-12px_rgb(56_43_133/0.8)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"><Icon name="lucide:wallet" class="size-6" /></span>
-        <h2 class="mt-5 text-2xl font-semibold">{{ t('admissionPage.fees.title') }}</h2>
-        <p class="mt-2 text-[15px] leading-relaxed text-muted">{{ t('admissionPage.fees.text') }}</p>
-        <NuxtLink :to="localePath('/tolov-kontrakt-miqdori')" class="mt-5 inline-flex items-center gap-1.5 font-semibold text-brand-700">{{ t('admissionPage.fees.cta') }} <Icon name="lucide:arrow-right" class="size-4" /></NuxtLink>
-      </div>
-      <div class="shine group rounded-[28px] border border-line bg-white p-8 transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-[0_28px_56px_-32px_rgb(56_43_133/0.55)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-        <span class="grid size-[52px] place-items-center rounded-[14px] bg-[linear-gradient(135deg,var(--color-brand-600),var(--color-accent-500))] text-white shadow-[0_10px_22px_-12px_rgb(56_43_133/0.8)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"><Icon name="lucide:award" class="size-6" /></span>
-        <h2 class="mt-5 text-2xl font-semibold">{{ t('admissionPage.grants.title') }}</h2>
-        <p class="mt-2 text-[15px] leading-relaxed text-muted">{{ t('admissionPage.grants.text') }}</p>
-        <NuxtLink :to="localePath('/talim-grantlar-soni')" class="mt-5 inline-flex items-center gap-1.5 font-semibold text-brand-700">{{ t('admissionPage.grants.cta') }} <Icon name="lucide:arrow-right" class="size-4" /></NuxtLink>
+    <!-- Ma'lumot kartalari (kontrakt, grant…) — admin → Qabul yillari -->
+    <section v-if="cards.length" class="mx-auto grid max-w-7xl gap-6 px-4 pt-24 sm:px-6 md:grid-cols-2 lg:px-8">
+      <div v-for="(c, i) in cards" :key="i" class="shine group flex flex-col rounded-[28px] border border-line bg-white p-8 transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-[0_28px_56px_-32px_rgb(56_43_133/0.55)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+        <span class="grid size-[52px] place-items-center rounded-[14px] bg-[linear-gradient(135deg,var(--color-brand-600),var(--color-accent-500))] text-white shadow-[0_10px_22px_-12px_rgb(56_43_133/0.8)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"><Icon :name="CARD_ICONS[c.icon] ?? 'lucide:info'" class="size-6 text-[24px]" /></span>
+        <h2 class="mt-5 text-2xl font-semibold">{{ c.title }}</h2>
+        <p v-if="c.text" class="mt-2 text-[15px] leading-relaxed whitespace-pre-line text-muted">{{ c.text }}</p>
+        <template v-if="c.url">
+          <a v-if="external(c.url)" :href="c.url" target="_blank" rel="noopener" class="mt-5 inline-flex items-center gap-1.5 font-semibold text-brand-700">{{ c.cta || t('admissionPage.grants.cta') }} <Icon name="lucide:arrow-up-right" class="size-4" /></a>
+          <NuxtLink v-else :to="localePath(c.url)" class="mt-5 inline-flex items-center gap-1.5 font-semibold text-brand-700">{{ c.cta || t('admissionPage.grants.cta') }} <Icon name="lucide:arrow-right" class="size-4" /></NuxtLink>
+        </template>
       </div>
     </section>
 

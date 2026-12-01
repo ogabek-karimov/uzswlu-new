@@ -7,6 +7,7 @@ Har bir kolleksiya uchun:
   can()    — rol bo'yicha ruxsat (Payload'dagi `access` bilan bir xil).
 """
 import re
+from copy import deepcopy
 from datetime import timezone as dt_timezone
 from urllib.parse import parse_qs, urlparse
 
@@ -23,6 +24,8 @@ from apps.content.quick_links import ICON_NAMES, valid_url
 from apps.core.fields import LANGS
 from apps.core.models import Activity, Media
 from apps.pages.models import Page, PageAttachment, PageFact, PageTimeline, SdgGoal, SdgGoalReport, SdgSection
+from apps.structure.admission_defaults import CARD_ICONS
+from apps.structure.admission_defaults import fill as fill_admission_defaults
 from apps.structure.info import sections_admin
 from apps.structure.models import Application, AdmissionDate, AdmissionFaq, AdmissionYear, Department, Faculty, PhoneEntry, Program, RudeWord, StaffProfile
 
@@ -888,13 +891,36 @@ class AdmissionYears(Collection):
             'address': i18n_out(e.address), 'hours': i18n_out(e.hours), 'phone': e.phone, 'telegram': e.telegram,
             'dates': [{'title': i18n_out(d.title), 'period': i18n_out(d.period), 'current': d.current} for d in e.dates.all()],
             'faq': [{'question': i18n_out(x.question), 'answer': i18n_out(x.answer)} for x in e.faq.all()],
+            'lead': i18n_out(e.lead), 'stepsTitle': i18n_out(e.steps_title),
+            'steps': [{'title': i18n_out(x.get('title')), 'text': i18n_out(x.get('text'))} for x in (e.steps or []) if isinstance(x, dict)],
+            'cards': [{'icon': x.get('icon') or 'info', 'title': i18n_out(x.get('title')), 'text': i18n_out(x.get('text')),
+                       'cta': i18n_out(x.get('cta')), 'url': x.get('url') or ''} for x in (e.cards or []) if isinstance(x, dict)],
             'programsCount': len(e.programs_snapshot or []) if e.status == 'archive' else Program.objects.filter(in_admission=True).count(),
         }
 
     def write(self, e, data, request, creating):
         put(e, data, {'year': ('year', text), 'applyUrl': ('apply_url', text), 'documents': ('documents', i18n_in),
                       'documentsUrl': ('documents_url', text), 'address': ('address', i18n_in), 'hours': ('hours', i18n_in),
-                      'phone': ('phone', text), 'telegram': ('telegram', text), 'public': ('public', flag)})
+                      'phone': ('phone', text), 'telegram': ('telegram', text), 'public': ('public', flag),
+                      'lead': ('lead', i18n_in), 'stepsTitle': ('steps_title', i18n_in)})
+        if isinstance(data.get('steps'), list):
+            e.steps = []
+            for i, x in enumerate(data['steps'][:12], start=1):
+                x = x if isinstance(x, dict) else {}
+                if not (x.get('title') or {}).get('uz'):
+                    raise ValidationError(f'{i}-qadam nomi (o‘zbekcha) majburiy')
+                e.steps.append({'title': i18n_in(x.get('title')), 'text': i18n_in(x.get('text'))})
+        if isinstance(data.get('cards'), list):
+            e.cards = []
+            for i, x in enumerate(data['cards'][:8], start=1):
+                x = x if isinstance(x, dict) else {}
+                if not (x.get('title') or {}).get('uz'):
+                    raise ValidationError(f'{i}-karta nomi (o‘zbekcha) majburiy')
+                url = text(x.get('url'))[:300]
+                if url and not (url.startswith('/') or url.startswith('https://') or url.startswith('http://')):
+                    raise ValidationError(f'{i}-karta havolasi «/sahifa» yoki «https://…» ko‘rinishida bo‘lsin')
+                e.cards.append({'icon': x.get('icon') if x.get('icon') in CARD_ICONS else 'info', 'title': i18n_in(x.get('title')),
+                                'text': i18n_in(x.get('text')), 'cta': i18n_in(x.get('cta')), 'url': url})
         m = re.fullmatch(r'(\d{4})/(\d{4})', e.year or '')
         if not m or int(m.group(2)) != int(m.group(1)) + 1:
             raise ValidationError('O‘quv yili 2027/2028 ko‘rinishida bo‘lsin (ikkinchi yil birinchisidan bitta katta)')
@@ -904,9 +930,10 @@ class AdmissionYears(Collection):
             e.status = 'draft'
             src = AdmissionYear.objects.filter(pk=data.get('copyFrom')).first() if data.get('copyFrom') else None
             if src:
-                for f in ('apply_url', 'documents', 'documents_url', 'address', 'hours', 'phone', 'telegram'):
-                    if not data.get({'apply_url': 'applyUrl', 'documents_url': 'documentsUrl'}.get(f, f)):
-                        setattr(e, f, getattr(src, f))
+                for f in ('apply_url', 'documents', 'documents_url', 'address', 'hours', 'phone', 'telegram', 'lead', 'steps_title', 'steps', 'cards'):
+                    if not data.get({'apply_url': 'applyUrl', 'documents_url': 'documentsUrl', 'steps_title': 'stepsTitle'}.get(f, f)):
+                        setattr(e, f, deepcopy(getattr(src, f)))
+            fill_admission_defaults(e)
         elif data.get('status') == 'draft' and e.status != 'draft':
             raise ValidationError('Faol yoki arxiv yilni qoralamaga qaytarib bo‘lmaydi')
 

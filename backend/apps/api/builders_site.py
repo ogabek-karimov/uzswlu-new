@@ -738,10 +738,10 @@ def faculty_out(f: Faculty, lang: str) -> dict:
 
 
 def admission_programs_snapshot() -> list:
-    """Qabuldagi yo'nalishlar va narxlar (4 tilda) — yil arxivga o'tganda saqlanadi."""
+    """Qabuldagi yo'nalishlar (4 tilda) — yil arxivga o'tganda saqlanadi."""
     return [
         {'id': str(p.pk), 'code': p.code, 'title': p.title, 'faculty': p.faculty.name if p.faculty else {},
-         'level': p.level, 'form': p.form, 'years': p.years, 'price': p.price}
+         'level': p.level, 'form': p.form, 'years': p.years}
         for p in Program.objects.filter(in_admission=True).select_related('faculty')
     ]
 
@@ -755,7 +755,7 @@ def admission_out(lang: str, year: str | None = None) -> dict | None:
         programs = [
             {'id': x.get('id') or x.get('code'), 'code': x.get('code', ''), 'title': tr(x.get('title') or {}, lang),
              'faculty': tr(x.get('faculty') or {}, lang), 'level': x.get('level', ''), 'form': form_label(x.get('form', ''), lang),
-             'years': x.get('years'), 'price': tr(x.get('price') or {}, lang) or None}
+             'years': x.get('years')}
             for x in (a.programs_snapshot or [])
         ]
     else:
@@ -765,7 +765,6 @@ def admission_out(lang: str, year: str | None = None) -> dict | None:
                 'id': str(p.pk), 'code': p.code, 'title': tr(p.title, lang),
                 'faculty': faculty_name(p.faculty, lang) if p.faculty else '',
                 'level': p.level, 'form': form_label(p.form, lang), 'years': p.years,
-                'price': tr(p.price, lang) or None,
             }
             for p in Program.objects.filter(in_admission=True).select_related('faculty')
         ]
@@ -786,6 +785,14 @@ def admission_out(lang: str, year: str | None = None) -> dict | None:
         'contact': {'address': tr(a.address, lang), 'hours': tr(a.hours, lang), 'phone': a.phone, 'telegram': a.telegram},
         # «Qabul bo'yicha ma'lumotlar» ichki sahifalari (Qabul fanlari, kvota, ijodiy imtihonlar…) — admin → Sahifalar
         'guides': admission_guides(lang),
+        # Sahifa matnlari va kartalar — admin → Qabul yillari (bo'sh bo'lsa sayt o'z tarjimasini ko'rsatadi)
+        'lead': tr(a.lead or {}, lang),
+        'stepsTitle': tr(a.steps_title or {}, lang),
+        'steps': [s for s in ({'title': tr(x.get('title') or {}, lang), 'text': tr(x.get('text') or {}, lang)}
+                              for x in (a.steps or []) if isinstance(x, dict)) if s['title']],
+        'cards': [c for c in ({'icon': x.get('icon') or 'info', 'title': tr(x.get('title') or {}, lang), 'text': tr(x.get('text') or {}, lang),
+                               'cta': tr(x.get('cta') or {}, lang), 'url': x.get('url') or None}
+                              for x in (a.cards or []) if isinstance(x, dict)) if c['title']],
     }
 
 

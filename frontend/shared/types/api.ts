@@ -782,13 +782,21 @@ export interface Admission {
   applyUrl: string
   /** Muhim sanalar; current — hozirgi bosqich */
   dates: { title: string; period: string; current?: boolean }[]
-  programs: (FacultyProgram & { id: string; faculty: string; price?: string | null })[]
+  programs: (FacultyProgram & { id: string; faculty: string })[]
   documents: string[]
   documentsUrl?: string | null
   faq: { q: string; a: string }[]
   contact: { address: string; hours: string; phone: string; telegram: string }
   /** «Qabul bo'yicha ma'lumotlar» ichki sahifalari: Qabul fanlari, kvota, ijodiy imtihonlar… (docs — PDF soni) */
   guides?: { title: string; url: string; icon?: string | null; docs: number }[]
+  /** Sahifa boshidagi matn (admin → Qabul yillari); bo'sh — sayt tarjimasi */
+  lead?: string
+  /** «Tört qadamda talaba böling» sarlavhasi */
+  stepsTitle?: string
+  /** Qadamlar (bo'sh — sayt tarjimasidagi 4 qadam) */
+  steps?: { title: string; text: string }[]
+  /** Ma'lumot kartalari (kontrakt, grant…); icon — wallet|award|graduation-cap|book-open|file-text|calendar|info|users; url — «/sahifa» yoki https://… */
+  cards?: { icon: string; title: string; text: string; cta: string; url: string | null }[]
 }
 
 /** Reyting o'rni: "#512" va o'tgan yilga nisbatan o'zgarish (+57) */

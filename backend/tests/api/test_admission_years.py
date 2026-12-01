@@ -1,4 +1,4 @@
-"""Qabul yillari: faol yil saytda, yangi yil nusxa bilan (qoralama), faol qilish → oldingisi arxiv (narxlar saqlanadi),
+"""Qabul yillari: faol yil saytda, yangi yil nusxa bilan (qoralama), faol qilish → oldingisi arxiv (yo'nalishlar saqlanadi),
 arxivni saytda ko'rsatish/yashirish, faol yilni o'chirib bo'lmaydi, menyu va sayt ma'lumotida yil avtomatik."""
 from django.test import TestCase
 
@@ -17,7 +17,7 @@ class AdmissionYearsTests(TestCase):
 
     def test_full_cycle(self):
         old_year = self.active.year
-        Program.objects.create(code='60230100', title={'uz': 'Ingliz filologiyasi'}, level='bachelor', in_admission=True, price={'uz': '20 mln'})
+        Program.objects.create(code='60230100', title={'uz': 'Ingliz filologiyasi'}, level='bachelor', in_admission=True, years=4)
 
         # Yangi yil — qoralama, saytda faol yil o'zgarmaydi
         r = api('post', '/api/cms/admission-years', self.h, {'year': '2030/2031', 'copyFrom': self.active.pk})
@@ -30,19 +30,21 @@ class AdmissionYearsTests(TestCase):
         # Noto'g'ri yil formati
         self.assertEqual(api('post', '/api/cms/admission-years', self.h, {'year': '2030/2035'}).status_code // 100, 4)
 
-        # Faol qilish → oldingisi arxiv, yo'nalish narxi saqlanadi
+        # Faol qilish → oldingisi arxiv, yo'nalish (muddati bilan) saqlanadi
         self.assertEqual(api('patch', f'/api/cms/admission-years/{new.pk}', self.h, {'status': 'active'}).status_code, 200)
         self.active.refresh_from_db()
         self.assertEqual(self.active.status, 'archive')
-        self.assertEqual(self.active.programs_snapshot[0]['price']['uz'], '20 mln')
+        self.assertEqual(self.active.programs_snapshot[0]['years'], 4)
+        self.assertNotIn('price', self.active.programs_snapshot[0])  # narx saytdan olib tashlangan
         self.assertEqual(admission_out('uz')['year'], '2030/2031')
         self.assertEqual(site_out('uz')['admissionYear'], '2030/2031')
 
-        # Narx keyin o'zgarsa ham arxiv eski narxni ko'rsatadi
-        Program.objects.filter(code='60230100').update(price={'uz': '25 mln'})
+        # Yo'nalish keyin o'zgarsa ham arxiv eski holatni ko'rsatadi
+        Program.objects.filter(code='60230100').update(years=5)
         arch = admission_out('uz', self.active.slug)
         self.assertTrue(arch['archived'])
-        self.assertEqual(arch['programs'][0]['price'], '20 mln')
+        self.assertEqual(arch['programs'][0]['years'], 4)
+        self.assertNotIn('price', arch['programs'][0])
         self.assertIn({'year': old_year, 'slug': self.active.slug}, admission_out('uz')['archive'])
 
         # Arxivni saytda yashirish
@@ -52,6 +54,41 @@ class AdmissionYearsTests(TestCase):
 
         # Faol yilni o'chirib bo'lmaydi
         self.assertEqual(api('delete', f'/api/cms/admission-years/{new.pk}', self.h).status_code // 100, 4)
+
+    def test_page_texts_and_cards(self):
+        """Hero matni, qadamlar va kartalar admin'dan (boshlang'ich qiymat bilan), yangi yilga nusxalanadi."""
+        site = admission_out('uz')
+        self.assertTrue(site['lead'] and site['stepsTitle'])
+        self.assertEqual(len(site['steps']), 4)
+        self.assertEqual([c['icon'] for c in site['cards']], ['wallet', 'award'])
+        self.assertEqual(admission_out('ru')['cards'][0]['title'], 'Стоимость обучения')
+
+        url = f'/api/cms/admission-years/{self.active.pk}'
+        body = {'lead': {'uz': 'Yangi matn'}, 'steps': [{'title': {'uz': 'Bir'}, 'text': {'uz': 'Izoh'}}],
+                'cards': [{'icon': 'calendar', 'title': {'uz': 'Sanalar'}, 'url': 'https://my.uzbmb.uz'},
+                          {'icon': 'yoq', 'title': {'uz': 'Boshqa'}, 'url': '/sahifa'}]}
+        self.assertEqual(api('patch', url, self.h, body).status_code, 200)
+        site = admission_out('uz')
+        self.assertEqual(site['lead'], 'Yangi matn')
+        self.assertEqual(site['steps'], [{'title': 'Bir', 'text': 'Izoh'}])
+        self.assertEqual([(c['icon'], c['url']) for c in site['cards']], [('calendar', 'https://my.uzbmb.uz'), ('info', '/sahifa')])
+        got = api('get', url, self.h).json()
+        self.assertEqual(got['cards'][0]['title']['uz'], 'Sanalar')
+
+        # Nomsiz karta va yomon havola — rad etiladi
+        self.assertEqual(api('patch', url, self.h, {'cards': [{'title': {}}]}).status_code // 100, 4)
+        self.assertEqual(api('patch', url, self.h, {'cards': [{'title': {'uz': 'X'}, 'url': 'javascript:alert(1)'}]}).status_code // 100, 4)
+
+        # Kartalarsiz — bo'lim yashirinadi; yangi yil joriy yildan nusxa oladi
+        self.assertEqual(api('patch', url, self.h, {'cards': []}).status_code, 200)
+        self.assertEqual(admission_out('uz')['cards'], [])
+        api('post', '/api/cms/admission-years', self.h, {'year': '2031/2032', 'copyFrom': self.active.pk})
+        new = AdmissionYear.objects.get(year='2031/2032')
+        self.assertEqual(new.lead['uz'], 'Yangi matn')
+        self.assertEqual(new.steps_title, self.active.steps_title)
+        # Nusxasiz yangi yil — boshlang'ich matnlar
+        api('post', '/api/cms/admission-years', self.h, {'year': '2032/2033'})
+        self.assertEqual(len(AdmissionYear.objects.get(year='2032/2033').cards), 2)
 
     def test_menu_title_follows_active_year(self):
         from apps.pages.models import Page

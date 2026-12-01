@@ -24,6 +24,7 @@ export const router = createRouter({
         { path: 'tezkor-xizmatlar', name: 'quick-links', component: () => import('./pages/QuickLinksPage.vue'), meta: { title: 'Tezkor xizmatlar', section: 'quick-links' } },
         { path: 'telefonlar', name: 'phones', component: () => import('./pages/PhonesPage.vue'), meta: { title: 'Telefonlar', section: 'phones' } },
         { path: 'qabul-yillari', name: 'admission', component: () => import('./pages/AdmissionYearsPage.vue'), meta: { title: 'Qabul yillari', section: 'admission' } },
+        { path: 'qabul-yonalishlari', name: 'admission-programs', component: () => import('./pages/AdmissionProgramsPage.vue'), meta: { title: 'Qabul yönalişlari', section: 'admission' } },
         { path: 'bolimlar', name: 'unit-heads', component: () => import('./pages/UnitHeadsPage.vue'), meta: { title: 'Bölimlar', section: 'units' } },
         { path: 'haqoratli-sozlar', name: 'rude-words', component: () => import('./pages/RudeWordsPage.vue'), meta: { title: 'Haqoratli sözlar', section: 'rude-words' } },
         { path: 'karusel', name: 'carousel', component: () => import('./pages/CarouselPage.vue'), meta: { title: 'Boş sahifa karuseli', superOnly: true } },

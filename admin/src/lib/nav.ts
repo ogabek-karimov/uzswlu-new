@@ -17,6 +17,7 @@ export const groups: { label: string; items: NavItem[] }[] = [
     { to: '/tezkor-xizmatlar', label: 'Tezkor xizmatlar', icon: 'quick', section: 'quick-links' },
     { to: '/telefonlar', label: 'Telefonlar', icon: 'phone', section: 'phones' },
     { to: '/qabul-yillari', label: 'Qabul yillari', icon: 'calendar', section: 'admission' },
+    { to: '/qabul-yonalishlari', label: 'Qabul yönalişlari', icon: 'faculties', section: 'admission' },
     { to: '/bolimlar', label: 'Bölimlar', icon: 'staff', section: 'units' },
     { to: '/haqoratli-sozlar', label: 'Haqoratli sözlar', icon: 'shield', section: 'rude-words' },
     { to: '/karusel', label: 'Boş sahifa karuseli', icon: 'carousel', superOnly: true },

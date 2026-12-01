@@ -219,12 +219,20 @@ async function remove() {
   }
 }
 
-// Tartib: bir ota ichida yuqoriga/pastga
+// Tartib: bir ota ichida yuqoriga/pastga. Strelkalar nom yonida — bilmasdan bosilib ketmasin: avval tasdiq so'raladi
+// (qaysi sahifa bilan o'rin almashishi ko'rsatiladi)
 async function move(p: Page, d: number) {
   const sibs = kids(pid(p))
   const i = sibs.findIndex(x => x.id === p.id)
   const j = i + d
   if (j < 0 || j >= sibs.length) return
+  const ok = await askConfirm({
+    title: 'Joyini almaştiriş',
+    message: `«${p.title.uz}» sahifasi «${sibs[j]!.title.uz}» bilan örin almaşsinmi?\nSayt menyusidagi tartib ham özgaradi.`,
+    ok: d < 0 ? 'Ha, yuqoriga' : 'Ha, pastga',
+    tone: 'info',
+  })
+  if (!ok) return
   const [it] = sibs.splice(i, 1)
   sibs.splice(j, 0, it!)
   await Promise.all(sibs.map((s, k) => {
@@ -259,7 +267,7 @@ const LANG_LABEL = computed(() => LANGS.find(l => l.code === lang.value)?.label)
 
     <div class="flex flex-wrap items-start gap-[18px]">
       <!-- Daraxt -->
-      <section class="card min-w-0 flex-[1_1_380px] p-4 xl:max-w-[460px]">
+      <section class="card min-w-0 flex-[1_1_460px] p-4 xl:max-w-[580px]">
         <label class="flex h-11 items-center gap-2.5 rounded-xl border border-field px-3.5 text-muted">
           <Icon name="search" :size="17" />
           <input v-model="q" aria-label="Sahifa qidiriş" placeholder="Sahifa qidiriş…" class="min-w-0 flex-1 bg-transparent text-[15px] outline-none">
@@ -271,8 +279,9 @@ const LANG_LABEL = computed(() => LANGS.find(l => l.code === lang.value)?.label)
             :style="{ paddingLeft: `${6 + r.depth * 24}px` }"
           >
             <button type="button" class="grid size-8 shrink-0 place-items-center rounded-lg text-muted transition-colors enabled:hover:bg-brand-50 enabled:hover:text-ink" :aria-label="r.count ? (open.has(r.page.id) ? 'Yiğiş' : 'Oçiş') : 'Iç sahifa yöq'" :disabled="!r.count" @click="toggle(r.page.id)"><Icon v-if="r.count" name="chevronDown" :size="18" class="transition-transform duration-200" :class="!(open.has(r.page.id) || q) && '-rotate-90'" /></button>
-            <button type="button" class="min-w-0 flex-1 truncate px-1 py-2.5 text-left" :class="r.depth === 0 ? 'text-base font-bold' : ['text-[15px]', sel === r.page.id ? 'font-semibold' : 'font-medium']" @click="pick(r.page.id)">{{ r.page.title.uz }}</button>
-            <span class="hidden shrink-0 gap-0.5 group-focus-within:flex group-hover:flex">
+            <!-- Uzun nom kesilmaydi — keyingi qatorga o'tadi (oldin «…» bilan qisqarib, ba'zi sahifalarni ajratib bo'lmasdi) -->
+            <button type="button" class="min-w-0 flex-1 px-1 py-2.5 text-left leading-snug [overflow-wrap:anywhere]" :class="r.depth === 0 ? 'text-base font-bold' : ['text-[15px]', sel === r.page.id ? 'font-semibold' : 'font-medium']" :title="r.page.title.uz ?? undefined" @click="pick(r.page.id)">{{ r.page.title.uz }}</button>
+            <span class="ml-1 hidden shrink-0 gap-0.5 border-l border-line pl-1 group-focus-within:flex group-hover:flex">
               <button type="button" class="grid size-8 place-items-center rounded-lg text-subtle transition-colors hover:bg-brand-50 hover:text-ink" :title="'Yuqoriga'" :aria-label="`${r.page.title.uz} — yuqoriga`" @click="move(r.page, -1)"><Icon name="chevronUp" :size="18" /></button>
               <button type="button" class="grid size-8 place-items-center rounded-lg text-subtle transition-colors hover:bg-brand-50 hover:text-ink" :title="'Pastga'" :aria-label="`${r.page.title.uz} — pastga`" @click="move(r.page, 1)"><Icon name="chevronDown" :size="18" /></button>
             </span>

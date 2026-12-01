@@ -1,7 +1,7 @@
 """Vue admin panel API'si: /api/cms/* (Payload REST bilan bir xil manzillar va javoblar)."""
 from django.urls import path
 
-from . import auth, dashboard, twofactor
+from . import admission_programs, auth, dashboard, twofactor
 from . import views as v
 
 urlpatterns = [
@@ -28,6 +28,7 @@ urlpatterns = [
     path('panel/info-templates', dashboard.InfoTemplatesView.as_view()),
     path('panel/sdg-counts', dashboard.SdgCountsView.as_view()),
     path('panel/legacy-files', dashboard.LegacyFilesView.as_view()),
+    path('panel/admission-programs', admission_programs.AdmissionProgramsView.as_view()),
     path('panel/notifications', dashboard.NotificationsView.as_view()),
 
     path('globals/<slug:slug>', v.GlobalView.as_view()),

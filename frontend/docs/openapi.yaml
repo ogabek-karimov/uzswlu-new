@@ -1544,7 +1544,6 @@ components:
               level: { type: string, enum: [bachelor, master, phd] }
               form: { type: string }
               years: { type: integer }
-              price: { type: [string, 'null'], example: '16 500 000 so‘m' }
         documents: { type: array, items: { type: string } }
         documentsUrl: { type: [string, 'null'], format: uri }
         faq:
@@ -1565,6 +1564,27 @@ components:
               url: { type: string, example: /qabul-kvotasi-intro }
               icon: { type: [string, 'null'], description: Lucide belgisi, example: users }
               docs: { type: integer, description: PDF hujjatlar soni, example: 7 }
+        lead: { type: string, description: "Sahifa boshidagi matn (admin → Qabul yillari); bo'sh — sayt tarjimasi" }
+        stepsTitle: { type: string, example: Tört qadamda talaba böling }
+        steps:
+          type: array
+          description: "Qadamlar (bo'sh — sayt tarjimasidagi 4 qadam)"
+          items:
+            type: object
+            required: [title, text]
+            properties: { title: { type: string, example: Yönaliş tanlang }, text: { type: string } }
+        cards:
+          type: array
+          description: "Ma'lumot kartalari (kontrakt narxlari, grantlar…) — admin → Qabul yillari"
+          items:
+            type: object
+            required: [icon, title, text, cta, url]
+            properties:
+              icon: { type: string, enum: [wallet, award, graduation-cap, book-open, file-text, calendar, info, users] }
+              title: { type: string, example: Kontrakt narxlari }
+              text: { type: string }
+              cta: { type: string, example: Narxlar jadvali }
+              url: { type: [string, 'null'], description: "«/sahifa» yoki https://…", example: /tolov-kontrakt-miqdori }
 
     RankValue:
       type: object
