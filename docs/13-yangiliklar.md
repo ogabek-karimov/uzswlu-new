@@ -4,6 +4,7 @@ Eng yangisi tepada. **Har bir o‘zgarishdan keyin shu yerga yozing** (qoida: `C
 
 ## 2026-12-01
 
+- **Admin: Qabul yillari — bo‘limlar chap tomonda:** yil tanlanganda chapda «Yillar» ostida 7 ta bo‘lim ro‘yxati chiqadi; bo‘lim bosilganda o‘ngda faqat o‘sha bo‘limning tahriri ochiladi (avval hammasi bitta uzun formada edi). `admin/src/pages/AdmissionYearsPage.vue`.
 - **Qabul — sahifa boshi (hero) ko‘rinishi admin paneldan; Qabul yillari formasi bo‘limlarga ajratildi:** tepadagi «Qabul 2026/2027» blokining **fon rasmi** va **rangi** endi admin → Qabul yillari → «2. Sahifa boshi»da (bo‘sh — standart bino surati va indigo #382b85; ko‘rinish avvalgidek). Forma 7 ta raqamli bo‘limga ajratildi, har biri o‘z ramkasida va qisqa izoh bilan: 1) Asosiy ma’lumot, 2) Sahifa boshi (matn, fon, rang, qadamlar), 3) Ma’lumot kartalari, 4) Kerakli hujjatlar, 5) Muhim sanalar, 6) Savollar, 7) Qabul komissiyasi kartasi (sarlavha, manzil, ish vaqti, telefon, Telegram, fon, rang). Rasm va rang bir xil `LookField` komponentida: tayyor ranglar, kod, «Standart rang», taxminiy ko‘rinish. `structure.0018` (`AdmissionYear.hero_image/hero_color`), `/api/admission` → `hero.image/color`.
 - **Versiya — 1.22.4** (shu kunning keyingi push'i: patch +1). `admin/src/lib/constants.ts`, `admin/package.json`.
 - **Versiya — 1.22.3** (shu kunning keyingi push'i: patch +1). `admin/src/lib/constants.ts`, `admin/package.json`.

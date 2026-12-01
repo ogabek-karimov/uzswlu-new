@@ -131,6 +131,9 @@ const heroImage = field('heroImage', null)
 const contactImage = field('contactImage', null)
 const heroColor = field('heroColor', '#382b85')
 const contactColor = field('contactColor', '#3d8ee6')
+// Forma bo'limlari (chapdagi ro'yxat) — o'ngda faqat tanlangani ko'rinadi
+const PARTS = ['Asosiy ma’lumot', 'Sahifa boşi', 'Ma’lumot kartalari', 'Kerakli hujjatlar', 'Muhim sanalar', 'Köp söraladigan savollar', 'Qabul komissiyasi kartasi']
+const part = ref(1)
 const addDate = () => form.dates?.push({ title: {}, period: {}, current: false })
 const addFaq = () => form.faq?.push({ question: {}, answer: {} })
 const addStep = () => form.steps?.push({ title: {}, text: {} })
@@ -191,6 +194,18 @@ function move<T>(list: T[] | undefined, i: number, d: number) {
           </div>
           <p class="mt-1.5 text-xs text-muted">Joriy yildan nusxa olinadi (sanalar, hujjatlar, savol-javob) — qoralama, saytda körinmaydi.</p>
         </div>
+        <!-- Tanlangan yilning bo'limlari: bittasi o'ngda ochiladi -->
+        <nav v-if="current" class="mt-5" aria-label="Sahifa bölimlari">
+          <h2 class="text-lg font-bold">Bölimlar</h2>
+          <p class="mt-0.5 text-xs text-muted">Qabul {{ current.year }} sahifasining qismlari — tanlanganini öngda tahrirlang.</p>
+          <ol class="mt-3 grid gap-1">
+            <li v-for="(t, i) in PARTS" :key="t">
+              <button type="button" class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition" :class="part === i + 1 ? 'bg-brand-50 text-brand-800' : 'hover:bg-canvas'" :aria-current="part === i + 1 ? 'true' : undefined" @click="part = i + 1">
+                <span class="grid size-6 shrink-0 place-items-center rounded-lg text-xs" :class="part === i + 1 ? 'bg-brand-700 text-white' : 'bg-canvas text-muted'">{{ i + 1 }}</span>{{ t }}
+              </button>
+            </li>
+          </ol>
+        </nav>
       </section>
 
       <!-- Tanlangan yil (yilni bosganda oçiladi) -->
@@ -209,7 +224,7 @@ function move<T>(list: T[] | undefined, i: number, d: number) {
         </EditorBar>
         <p v-if="current.status === 'archive'" class="mt-2 text-sm text-muted">Arxiv: {{ current.programsCount }} ta yönaliş {{ current.year }} holatida saqlangan. Saytda: {{ current.public ? `/qabul/${current.slug}` : 'yaşirin' }}.</p>
 
-        <section class="mt-5 rounded-2xl border border-line p-4 sm:p-5">
+        <section v-show="part === 1" class="mt-4 rounded-2xl border border-line p-4 sm:p-5">
           <div class="flex items-start justify-between gap-3">
             <div><h3 class="text-base font-bold"><span class="mr-1.5 text-muted">1.</span>Asosiy ma’lumot</h3><p class="mt-0.5 text-xs text-muted">Öquv yili va ariza havolasi.</p></div>
           </div>
@@ -218,7 +233,7 @@ function move<T>(list: T[] | undefined, i: number, d: number) {
             <div><label for="ay-apply" class="label">Ariza topşiriş havolasi</label><input id="ay-apply" v-model="form.applyUrl" class="field" placeholder="https://my.uzbmb.uz"></div>
           </div>
         </section>
-        <section class="mt-5 rounded-2xl border border-line p-4 sm:p-5">
+        <section v-show="part === 2" class="mt-4 rounded-2xl border border-line p-4 sm:p-5">
           <div class="flex items-start justify-between gap-3">
             <div><h3 class="text-base font-bold"><span class="mr-1.5 text-muted">2.</span>Sahifa boşi</h3><p class="mt-0.5 text-xs text-muted">Tepadagi katta blok: «Qabul 2026/2027», matn, fon va öng tomondagi qadamlar.</p></div>
           </div>
@@ -251,7 +266,7 @@ function move<T>(list: T[] | undefined, i: number, d: number) {
           </ol>
           <div class="mt-2.5 flex items-center justify-between gap-2"><p v-if="!form.steps?.length" class="text-xs text-muted">Qadam yöq — saytda standart 4 qadam körinadi.</p><button type="button" class="btn-ghost ml-auto h-9 gap-1.5 text-sm" @click="addStep"><Icon name="plus" :size="15" /> Qadam qöşiş</button></div>
         </section>
-        <section class="mt-5 rounded-2xl border border-line p-4 sm:p-5">
+        <section v-show="part === 3" class="mt-4 rounded-2xl border border-line p-4 sm:p-5">
           <div class="flex items-start justify-between gap-3">
             <div><h3 class="text-base font-bold"><span class="mr-1.5 text-muted">3.</span>Ma’lumot kartalari</h3><p class="mt-0.5 text-xs text-muted">Yönalişlar röyxatidan keyingi kartalar (masalan, «Kontrakt narxlari»). Karta yöq bölsa — bölim saytda körinmaydi.</p></div>
             <button type="button" class="btn-ghost h-9 shrink-0 gap-1.5 text-sm" @click="addCard"><Icon name="plus" :size="15" /> Karta</button>
@@ -283,7 +298,7 @@ function move<T>(list: T[] | undefined, i: number, d: number) {
             </li>
           </ol>
         </section>
-        <section class="mt-5 rounded-2xl border border-line p-4 sm:p-5">
+        <section v-show="part === 4" class="mt-4 rounded-2xl border border-line p-4 sm:p-5">
           <div class="flex items-start justify-between gap-3">
             <div><h3 class="text-base font-bold"><span class="mr-1.5 text-muted">4.</span>Kerakli hujjatlar</h3><p class="mt-0.5 text-xs text-muted">Har qatorda bitta hujjat.</p></div>
           </div>
@@ -292,7 +307,7 @@ function move<T>(list: T[] | undefined, i: number, d: number) {
             <div><label for="ay-docurl" class="label">Töliq röyxat havolasi</label><input id="ay-docurl" v-model="form.documentsUrl" class="field"></div>
           </div>
         </section>
-        <section class="mt-5 rounded-2xl border border-line p-4 sm:p-5">
+        <section v-show="part === 5" class="mt-4 rounded-2xl border border-line p-4 sm:p-5">
           <div class="flex items-start justify-between gap-3">
             <div><h3 class="text-base font-bold"><span class="mr-1.5 text-muted">5.</span>Muhim sanalar</h3><p class="mt-0.5 text-xs text-muted">Qabul bosqiçlari va muddatlari.</p></div>
             <button type="button" class="btn-ghost h-9 shrink-0 gap-1.5 text-sm" @click="addDate"><Icon name="plus" :size="15" /> Bosqiç</button>
@@ -315,7 +330,7 @@ function move<T>(list: T[] | undefined, i: number, d: number) {
             </li>
           </ol>
         </section>
-        <section class="mt-5 rounded-2xl border border-line p-4 sm:p-5">
+        <section v-show="part === 6" class="mt-4 rounded-2xl border border-line p-4 sm:p-5">
           <div class="flex items-start justify-between gap-3">
             <div><h3 class="text-base font-bold"><span class="mr-1.5 text-muted">6.</span>Köp söraladigan savollar</h3><p class="mt-0.5 text-xs text-muted">Savol va javoblar.</p></div>
             <button type="button" class="btn-ghost h-9 shrink-0 gap-1.5 text-sm" @click="addFaq"><Icon name="plus" :size="15" /> Savol</button>
@@ -337,7 +352,7 @@ function move<T>(list: T[] | undefined, i: number, d: number) {
             </li>
           </ol>
         </section>
-        <section class="mt-5 rounded-2xl border border-line p-4 sm:p-5">
+        <section v-show="part === 7" class="mt-4 rounded-2xl border border-line p-4 sm:p-5">
           <div class="flex items-start justify-between gap-3">
             <div><h3 class="text-base font-bold"><span class="mr-1.5 text-muted">7.</span>Qabul komissiyasi kartasi</h3><p class="mt-0.5 text-xs text-muted">Sahifa pastidagi karta: sarlavha, manzil, aloqa, fon rasmi va rangi.</p></div>
           </div>
