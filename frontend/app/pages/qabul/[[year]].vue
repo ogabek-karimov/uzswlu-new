@@ -59,7 +59,7 @@ const heroLook = computed(() => {
 
 // «Qabul komissiyasi» kartasi: rang (admin) — fon, chap/o'ng qatlam va soya shu rangdan (o'rtasi shaffof — bino ko'rinadi)
 const contactCard = computed(() => {
-  const c = /^#[0-9a-f]{6}$/i.test(data.value?.contact.color ?? '') ? data.value!.contact.color! : '#3d8ee6'
+  const c = /^#[0-9a-f]{6}$/i.test(data.value?.contact.color ?? '') ? data.value!.contact.color! : '#16264f'
   const mix = (p: number) => `color-mix(in srgb, ${c} ${p}%, transparent)`
   return {
     image: data.value?.contact.image || '/images/admission-building.webp',

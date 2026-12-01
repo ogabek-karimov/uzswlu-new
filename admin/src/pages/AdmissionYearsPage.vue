@@ -130,7 +130,7 @@ const field = <K extends 'heroImage' | 'contactImage' | 'heroColor' | 'contactCo
 const heroImage = field('heroImage', null)
 const contactImage = field('contactImage', null)
 const heroColor = field('heroColor', '#382b85')
-const contactColor = field('contactColor', '#3d8ee6')
+const contactColor = field('contactColor', '#16264f')
 // Forma bo'limlari (chapdagi ro'yxat) — o'ngda faqat tanlangani ko'rinadi
 const PARTS = ['Asosiy ma’lumot', 'Sahifa boşi', 'Ma’lumot kartalari', 'Kerakli hujjatlar', 'Muhim sanalar', 'Köp söraladigan savollar', 'Qabul komissiyasi kartasi']
 const part = ref(1)
@@ -364,7 +364,7 @@ function move<T>(list: T[] | undefined, i: number, d: number) {
               <div><label for="ay-phone" class="label">Telefon</label><input id="ay-phone" v-model="form.phone" class="field"></div>
               <div><label for="ay-tg" class="label">Telegram</label><input id="ay-tg" v-model="form.telegram" class="field"></div>
             </div>
-            <LookField v-model:image="contactImage" v-model:color="contactColor" default-color="#3d8ee6" :presets="['#3d8ee6', '#1258c8', '#16264f', '#0b5a43', '#5b4bc4', '#c5192d']" id-prefix="ay-contact" />
+            <LookField v-model:image="contactImage" v-model:color="contactColor" default-color="#16264f" :presets="['#16264f', '#3d8ee6', '#1258c8', '#0b5a43', '#5b4bc4', '#c5192d']" id-prefix="ay-contact" />
             <div class="relative isolate overflow-hidden rounded-2xl p-5 text-white" :style="{ backgroundColor: contactColor }" aria-label="Taxminiy körinişi">
               <img :src="form.contactImage?.url || `${SITE_URL}/images/admission-building.webp`" alt="" class="absolute inset-0 -z-20 size-full object-cover">
               <span class="absolute inset-0 -z-10" :style="{ background: `linear-gradient(90deg, color-mix(in srgb, ${contactColor} 82%, transparent), color-mix(in srgb, ${contactColor} 12%, transparent) 50%, color-mix(in srgb, ${contactColor} 62%, transparent))` }" />

@@ -1559,7 +1559,7 @@ components:
             telegram: { type: string, format: uri }
             title: { type: [string, 'null'], description: 'Qabul komissiyasi kartasi sarlavhasi (bo''sh — standart)' }
             image: { type: [string, 'null'], description: 'Karta fon rasmi (bo''sh — standart bino surati)' }
-            color: { type: string, pattern: '^#[0-9a-f]{6}$', example: '#3d8ee6', description: Karta rangi }
+            color: { type: string, pattern: '^#[0-9a-f]{6}$', example: '#16264f', description: Karta rangi }
         hero:
           type: object
           description: Sahifa boshidagi blok ko'rinishi (admin → Qabul yillari)

@@ -926,7 +926,7 @@ class AdmissionYears(Collection):
                                 'text': i18n_in(x.get('text')), 'cta': i18n_in(x.get('cta')), 'url': url})
         if 'contactImage' in data:
             e.contact_image = media_ref(data.get('contactImage'))
-        for key, attr, default in (('contactColor', 'contact_color', '#3d8ee6'), ('heroColor', 'hero_color', '#382b85')):
+        for key, attr, default in (('contactColor', 'contact_color', '#16264f'), ('heroColor', 'hero_color', '#382b85')):
             if key in data:
                 color = text(data.get(key)).lower() or default
                 if not re.fullmatch(r'#[0-9a-f]{6}', color):
