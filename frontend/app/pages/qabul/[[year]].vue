@@ -32,8 +32,9 @@ useSeo({ title: () => t('admission.title', { year: data.value?.year ?? '' }), de
 
 <template>
   <div v-if="data">
-    <!-- Hero -->
-    <section class="relative isolate overflow-hidden bg-brand-900 text-white">
+    <!-- Hero: ekran bo'ylab emas — pastdagi bo'limlar kengligida (max-w-7xl), burchaklari yumaloq karta -->
+    <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+    <section class="relative isolate overflow-hidden rounded-[28px] bg-brand-900 text-white sm:rounded-[32px]">
       <!-- Fon: asosiy bino surati, ustida chuqur indigo → binafsha gradient va mint/binafsha yog'dular -->
       <div class="decor pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
         <img src="/images/main-building.webp" alt="" width="1920" height="1080" loading="eager" class="bg-kb absolute inset-0 size-full object-cover opacity-35">
@@ -79,6 +80,7 @@ useSeo({ title: () => t('admission.title', { year: data.value?.year ?? '' }), de
         </div>
       </div>
     </section>
+    </div>
 
     <!-- Yo'nalish qidiruvi -->
     <section class="mx-auto max-w-7xl px-4 pt-24 sm:px-6 lg:px-8">
@@ -189,13 +191,13 @@ useSeo({ title: () => t('admission.title', { year: data.value?.year ?? '' }), de
 
     <!-- Qabul komissiyasi -->
     <section id="contact" class="mx-auto max-w-7xl scroll-mt-32 px-4 py-24 sm:px-6 lg:px-8">
-      <!-- Fon: asosiy bino surati, ustida och ko'k qatlam (yonlari yengil — bino ko'rinadi); chapda matn, o'ngda tugmalar -->
-      <div class="shine relative isolate flex flex-wrap items-center justify-between gap-8 overflow-hidden rounded-[32px] bg-[#3d8ee6] p-7 text-white shadow-[0_34px_70px_-34px_rgb(61_142_230/0.55)] sm:p-12">
-        <img src="/images/admission-building.webp" alt="" width="1727" height="521" loading="lazy" decoding="async" class="decor pointer-events-none absolute inset-y-0 left-[-5%] -z-20 h-full w-[116%] max-w-none object-cover object-[center_35%]">
-        <span class="decor pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(52_131_224/0.82)_0%,rgb(66_146_232/0.62)_36%,rgb(66_146_232/0.12)_46%,rgb(66_146_232/0.1)_62%,rgb(60_150_225/0.45)_72%,rgb(52_131_224/0.62)_100%)]" aria-hidden="true" />
-        <div class="max-w-md">
-          <h2 class="font-display text-4xl leading-tight font-semibold [text-shadow:0_2px_12px_rgb(20_60_120/0.4)] sm:text-[40px]">{{ t('admissionPage.commission') }}</h2>
-          <p class="mt-3 leading-relaxed text-white/90 [text-shadow:0_1px_8px_rgb(20_60_120/0.45)]">{{ data.contact.address }} · {{ data.contact.hours }}</p>
+      <!-- Fon: asosiy bino surati, rangi so'ndirilgan (osmon va oynalar kumushrang — yonlari ko'k emas); matn to'q yashil
+           xira «shisha» karta ichida, o'ngda tugmalar -->
+      <div class="relative isolate flex flex-wrap items-center justify-between gap-6 overflow-hidden rounded-[24px] bg-[#e9ebec] p-4 shadow-[0_34px_70px_-38px_rgb(9_70_56/0.45)] sm:gap-8 sm:rounded-[32px] sm:p-11">
+        <img src="/images/admission-building.webp" alt="" width="1727" height="521" loading="lazy" decoding="async" class="decor pointer-events-none absolute inset-y-0 left-[-5%] -z-20 h-full w-[116%] max-w-none object-cover object-[center_35%] saturate-[0.15] brightness-[1.02]">
+        <div class="max-w-[440px] min-w-0 flex-[0_1_440px] rounded-3xl border border-white/20 bg-[rgb(9_70_56/0.66)] px-5 py-5 text-white backdrop-blur-[16px] sm:px-7 sm:py-6">
+          <h2 class="font-display text-[28px] leading-tight font-semibold sm:text-[40px]">{{ t('admissionPage.commission') }}</h2>
+          <p class="mt-3 leading-relaxed text-[#d3f3e8]">{{ data.contact.address }} · {{ data.contact.hours }}</p>
         </div>
         <div class="flex flex-wrap gap-3">
           <a :href="tel(data.contact.phone)" class="inline-flex h-14 items-center gap-2.5 rounded-full bg-accent-400 px-6 font-semibold text-ink transition-colors hover:bg-accent-300">
@@ -203,7 +205,7 @@ useSeo({ title: () => t('admission.title', { year: data.value?.year ?? '' }), de
             {{ data.contact.phone }}
           </a>
           <a :href="data.contact.telegram" target="_blank" rel="noopener" class="inline-flex h-14 items-center gap-2.5 rounded-full border border-line bg-white px-6 font-semibold text-ink transition-colors hover:border-[#26A5E4]">
-            <Icon name="simple-icons:telegram" class="size-5 text-[#26A5E4]" />
+            <Icon name="simple-icons:telegram" class="size-6 text-[24px] text-[#26A5E4]" />
             Telegram
           </a>
         </div>

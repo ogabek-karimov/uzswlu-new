@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { api, type Paginated } from '@/lib/api'
 import Icon from '@/components/Icon.vue'
+import { askConfirm } from '@/lib/confirm'
 
 // Murojaatlarda (virtual qabulxona) taqiqlangan haqoratli so'zlar: qo'shish, tahrirlash, vaqtincha o'chirish, o'chirish
 type Word = { id: number; word: string; lang: Lang; active: boolean }
@@ -68,7 +69,7 @@ async function toggle(w: Word) {
 }
 
 async function remove(w: Word) {
-  if (!confirm(`«${w.word}» röyxatdan öçirilsinmi?`)) return
+  if (!(await askConfirm(`«${w.word}» röyxatdan öçirilsinmi?`))) return
   await api.del(`/rude-words/${w.id}`)
   if (editing.value === w.id) edit(null)
   await load()
@@ -85,7 +86,7 @@ async function remove(w: Word) {
     </div>
 
     <div class="flex flex-wrap items-start gap-[18px]">
-      <form class="card min-w-0 flex-[1_1_340px] px-5 py-[18px] lg:sticky lg:top-4" @submit.prevent="save">
+      <form class="card min-w-0 flex-[1_1_340px] px-5 py-[18px] lg:sticky lg:top-[88px] lg:max-h-[calc(100dvh-104px)] lg:overflow-y-auto lg:overscroll-contain" @submit.prevent="save">
         <h2 class="text-lg font-bold">{{ editing ? 'Sözni tahrirlaş' : 'Yangi söz qöşiş' }}</h2>
         <div class="mt-3.5 grid gap-3.5">
           <div>

@@ -7,6 +7,7 @@ import LangTabs from '@/components/LangTabs.vue'
 import type { I18n, MediaDoc } from '@/lib/api'
 import { LANGS, type Lang } from '@/lib/constants'
 import { mediaUrl } from '@/lib/posts'
+import { askConfirm } from '@/lib/confirm'
 
 // Kartali bloklar (saytda matndagi [[kartalar-N]] joyida). Soddalaştirilgan tahrir:
 // bitta til tanlanadi; bloklar va ro'yxatlar yig'ilgan holda, bosilsa oçiladi; böş qismlar «+ …» tugmasi bilan qöşiladi.
@@ -62,8 +63,8 @@ function addBlock() {
   save([...blocks(), emptyBlock()])
   openBlock.value = blocks().length - 1
 }
-function removeBlock(i: number) {
-  if (!confirm(`${i + 1}-blok öçirilsinmi? Matndagi [[kartalar-${i + 1}]] qatorini ham olib taşlang.`)) return
+async function removeBlock(i: number) {
+  if (!(await askConfirm(`${i + 1}-blok öçirilsinmi? Matndagi [[kartalar-${i + 1}]] qatorini ham olib taşlang.`))) return
   save(blocks().filter((_, n) => n !== i))
   openBlock.value = null
 }
@@ -104,8 +105,8 @@ function addColumn(bi: number) {
   setBlock(bi, { columns: [...cols, { title: {}, icon: 'circle-check', style: 'numbers', items: {} }] })
   openColumn.value = `${bi}-${cols.length}`
 }
-function removeColumn(bi: number, ci: number) {
-  if (!confirm('Röyxat öçirilsinmi?')) return
+async function removeColumn(bi: number, ci: number) {
+  if (!(await askConfirm('Röyxat öçirilsinmi?'))) return
   setBlock(bi, { columns: blocks()[bi]!.columns.filter((_, n) => n !== ci) })
   openColumn.value = null
 }

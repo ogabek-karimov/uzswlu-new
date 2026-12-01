@@ -7,6 +7,7 @@ import I18nFields from '@/components/I18nFields.vue'
 import EditorBar from '@/components/EditorBar.vue'
 import Icon from '@/components/Icon.vue'
 import ToggleSwitch from '@/components/ToggleSwitch.vue'
+import { askConfirm } from '@/lib/confirm'
 
 // Bosh sahifadagi «Tezkor xizmatlar»: kartalar shu yerda qöşiladi, tartiblanadi va yashiriladi
 type Quick = { id: number; icon: string; url: string; title: I18n; text: I18n; order?: number | null; visible: boolean }
@@ -93,7 +94,7 @@ async function toggle(q: Quick) {
 }
 
 async function remove() {
-  if (typeof editing.value !== 'number' || !confirm('Karta saytdan olib taşlansinmi?')) return
+  if (typeof editing.value !== 'number' || !(await askConfirm('Karta saytdan olib taşlansinmi?'))) return
   await api.del(`/quick-links/${editing.value}`)
   await load()
   close()

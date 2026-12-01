@@ -9,6 +9,7 @@ import { api, ApiError, type I18n, type Paginated } from '@/lib/api'
 import type { Lang } from '@/lib/constants'
 import { dateTime } from '@/lib/format'
 import { loadSiteSettings } from '@/lib/settings'
+import { askConfirm } from '@/lib/confirm'
 
 /** Bino: bosh sahifadagi «Biz bilan bog'lanish» kartasi va Aloqa sahifasi. coords — koordinata yoki Yandex/Google Maps havolasi (backend koordinataga aylantiradi) */
 type Campus = { key?: string; name: I18n; address: I18n; phone?: string | null; email?: string | null; coords?: string | null; mapUrl?: string | null; facultyId?: number | null }
@@ -68,13 +69,13 @@ async function save(text = 'Saqlandi') {
 async function resetSection(section: Section) {
   const first = (await api.get<Paginated<Version>>('/globals/settings/versions', { sort: 'createdAt', limit: 1 })).docs[0]
   if (!first) return
-  if (!window.confirm('Bu bölim asl holiga qaytarilsinmi? Hozirgi qiymatlar tarixda saqlanib qoladi.')) return
+  if (!(await askConfirm('Bu bölim asl holiga qaytarilsinmi? Hozirgi qiymatlar tarixda saqlanib qoladi.'))) return
   Object.assign(form[section], JSON.parse(JSON.stringify(first.version[section])))
   await save('Asl holiga qaytarildi')
 }
 
 async function restoreVersion(v: Version) {
-  if (!window.confirm(`Sozlamalar ${dateTime(v.updatedAt)} dagi holatiga qaytarilsinmi?`)) return
+  if (!(await askConfirm(`Sozlamalar ${dateTime(v.updatedAt)} dagi holatiga qaytarilsinmi?`))) return
   await api.post(`/globals/settings/versions/${v.id}`)
   flash('Tanlangan holatga qaytarildi')
   await load()
@@ -93,8 +94,8 @@ function moveCampus(i: number, step: -1 | 1) {
   const [item] = list.splice(i, 1)
   if (item) list.splice(i + step, 0, item)
 }
-function removeCampus(i: number) {
-  if (window.confirm(`«${form.contact.campuses[i]?.name.uz || 'Yangi bino'}» öçirilsinmi? (Saqlaşdan keyin saytdan ham olinadi)`)) form.contact.campuses.splice(i, 1)
+async function removeCampus(i: number) {
+  if ((await askConfirm(`«${form.contact.campuses[i]?.name.uz || 'Yangi bino'}» öçirilsinmi? (Saqlaşdan keyin saytdan ham olinadi)`))) form.contact.campuses.splice(i, 1)
 }
 
 /** Xarita oldindan körinişi (saytdagi bilan bir xil — Yandex): koordinata (yoki havoladagi koordinata), bo'lmasa — manzil bo'yicha */

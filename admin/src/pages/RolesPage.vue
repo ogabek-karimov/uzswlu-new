@@ -6,6 +6,7 @@ import PermissionMatrix from '@/components/PermissionMatrix.vue'
 import PermissionSetsPanel from '@/components/PermissionSetsPanel.vue'
 import { type Action, api, ApiError, type Paginated } from '@/lib/api'
 import { actionsLabel, type PermissionSetDoc, type RoleDoc, SECTIONS } from '@/lib/roles'
+import { askConfirm } from '@/lib/confirm'
 
 // Superadmin rol yaratadi: har bo'lim uchun amallar (ko'rish / qo'shish / tahrirlash / o'chirish) va ruxsatlar kutubxonasidan to'plamlar.
 // Rolning yakuniy ruxsati — o'z belgilari + to'plamlar yig'indisi (server ham shunday hisoblaydi).
@@ -80,7 +81,7 @@ async function save() {
 }
 
 async function remove(r: RoleDoc) {
-  if (!confirm(`«${r.name}» roli öçirilsinmi?` + (r.users ? ` ${r.users} ta foydalanuvçi ruxsatsiz qoladi (hisobi saqlanadi) — keyin ularga yangi rol bering.` : ''))) return
+  if (!(await askConfirm(`«${r.name}» roli öçirilsinmi?` + (r.users ? ` ${r.users} ta foydalanuvçi ruxsatsiz qoladi (hisobi saqlanadi) — keyin ularga yangi rol bering.` : '')))) return
   try {
     await api.del(`/roles/${r.id}`)
     flash('Rol öçirildi')

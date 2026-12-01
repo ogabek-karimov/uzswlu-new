@@ -7,6 +7,7 @@ import { dateTime, fileSize } from '@/lib/format'
 import { MEDIA_BASE } from '@/lib/constants'
 import Icon from '@/components/Icon.vue'
 import I18nFields from '@/components/I18nFields.vue'
+import { askConfirm } from '@/lib/confirm'
 
 // Media kutubxona: rasm, PDF va audio. Ishlatilayotgan faylni o'chirib bo'lmaydi.
 type Media = MediaDoc & { folder?: string | null; originalSize?: number | null; createdAt?: string; uploadedBy?: { name?: string } | number | null }
@@ -129,7 +130,7 @@ async function copyLink() {
 const copied = ref(false)
 
 async function remove() {
-  if (!sel.value || used.value?.length || !confirm(`${sel.value.filename} butunlay öçirilsinmi? Bu amalni qaytarib bölmaydi.`)) return
+  if (!sel.value || used.value?.length || !(await askConfirm(`${sel.value.filename} butunlay öçirilsinmi? Bu amalni qaytarib bölmaydi.`))) return
   try {
     await api.del(`/media/${sel.value.id}`)
     items.value = items.value.filter(m => m.id !== sel.value?.id)
@@ -233,6 +234,15 @@ const diskPct = computed(() => (stats.value?.disk ? Math.min(100, Math.round(((s
           <p class="text-[15px] font-bold break-all">{{ sel.filename }}</p>
           <p class="mt-1 text-xs text-muted">{{ metaLine(sel) }}</p>
         </div>
+        <div class="flex gap-2">
+          <button type="button" class="btn-ghost h-10! flex-1 text-[13px]!" @click="copyLink">{{ copied ? 'Nusxalandi ✓' : 'Havolani nusxalaş' }}</button>
+          <a v-if="sel.url" :href="sel.url" target="_blank" rel="noopener" class="btn-ghost h-10! px-3! text-[13px]!" aria-label="Faylni oçiş"><Icon name="external" :size="15" /></a>
+          <button
+            v-if="canDelete" type="button" class="btn h-10! px-3.5! text-[13px]!"
+            :class="used?.length ? 'cursor-not-allowed border border-line bg-canvas text-[#9B97AE]' : 'border border-[#F6C9C4] bg-white text-[#B42318] hover:bg-red-50'"
+            :aria-disabled="!!used?.length" :title="used?.length ? 'Işlatilayotgan faylni öçirib bölmaydi — avval sahifalardan olib taşlang' : 'Öçiriş'" @click="remove"
+          >Öçiriş</button>
+        </div>
         <div class="rounded-xl bg-[#DDFBF0] px-3 py-2.5 text-xs leading-normal text-[#0B5A43]">{{ saving(sel) }}</div>
         <form v-if="isImage(sel)" class="flex flex-col gap-2" @submit.prevent="saveAlt">
           <I18nFields v-model="alt" label="Tavsif (alt matn)" layout="rows" />
@@ -245,15 +255,6 @@ const diskPct = computed(() => (stats.value?.disk ? Math.min(100, Math.round(((s
             <li v-if="!used.length" class="rounded-[10px] bg-canvas px-2.5 py-2 text-muted">Hali heç qayerda işlatilmagan</li>
             <li v-for="u in used" :key="u" class="rounded-[10px] bg-canvas px-2.5 py-2">{{ u }}</li>
           </ul>
-        </div>
-        <div class="flex gap-2">
-          <button type="button" class="btn-ghost h-10! flex-1 text-[13px]!" @click="copyLink">{{ copied ? 'Nusxalandi ✓' : 'Havolani nusxalaş' }}</button>
-          <a v-if="sel.url" :href="sel.url" target="_blank" rel="noopener" class="btn-ghost h-10! px-3! text-[13px]!" aria-label="Faylni oçiş"><Icon name="external" :size="15" /></a>
-          <button
-            v-if="canDelete" type="button" class="btn h-10! px-3.5! text-[13px]!"
-            :class="used?.length ? 'cursor-not-allowed border border-line bg-canvas text-[#9B97AE]' : 'border border-[#F6C9C4] bg-white text-[#B42318] hover:bg-red-50'"
-            :aria-disabled="!!used?.length" :title="used?.length ? 'Işlatilayotgan faylni öçirib bölmaydi — avval sahifalardan olib taşlang' : 'Öçiriş'" @click="remove"
-          >Öçiriş</button>
         </div>
       </aside>
     </div>

@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { api } from '@/lib/api'
 import { fileSize } from '@/lib/format'
 import Icon from '@/components/Icon.vue'
+import { askConfirm } from '@/lib/confirm'
 
 // BRM hujjatlari hali eski saytda (uzswlu.uz) bo'lsa — bir tugma bilan o'zimizning serverga ko'chirish.
 // Server fayllarni fon jarayonida bittadan yuklab, tekshirib saqlaydi; bu sahifa holatni har 2 soniyada so'rab turadi.
@@ -41,7 +42,7 @@ onMounted(async () => { await poll(); seenDone = done.value.length })
 onBeforeUnmount(() => clearTimeout(timer))
 
 async function act(action: 'start' | 'stop') {
-  if (action === 'start' && !confirm(`${total.value} ta hujjat eski saytdan (uzswlu.uz) serverimizga köçirilsinmi? Katta fayllar bor — jarayon bir necha daqiqa davom etadi (sahifani yopsangiz ham serverda davom etadi).`)) return
+  if (action === 'start' && !(await askConfirm(`${total.value} ta hujjat eski saytdan (uzswlu.uz) serverimizga köçirilsinmi? Katta fayllar bor — jarayon bir necha daqiqa davom etadi (sahifani yopsangiz ham serverda davom etadi).`))) return
   busy.value = true
   try {
     await api.post('/panel/legacy-files', { action })

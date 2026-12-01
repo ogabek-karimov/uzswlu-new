@@ -6,6 +6,7 @@ import { useSortable } from '@/lib/sortable'
 import I18nFields from '@/components/I18nFields.vue'
 import EditorBar from '@/components/EditorBar.vue'
 import Icon from '@/components/Icon.vue'
+import { askConfirm } from '@/lib/confirm'
 
 // Video darsliklar: videolar YouTube'da turadi, sayt faqat ko'rsatadi
 type Category = { id: number; key: string; title: I18n; greeting?: string | null; order?: number }
@@ -101,7 +102,7 @@ async function save() {
 }
 
 async function remove() {
-  if (typeof editing.value !== 'number' || !confirm('Video saytdan olib taşlansinmi? (YouTube’dagi videoga tegilmaydi)')) return
+  if (typeof editing.value !== 'number' || !(await askConfirm('Video saytdan olib taşlansinmi? (YouTube’dagi videoga tegilmaydi)'))) return
   await api.del(`/videos/${editing.value}`)
   await load()
   close()

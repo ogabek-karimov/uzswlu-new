@@ -10,6 +10,7 @@ import Icon from '@/components/Icon.vue'
 import ImageField from '@/components/ImageField.vue'
 import I18nFields from '@/components/I18nFields.vue'
 import HomeBannerCard from '@/components/HomeBannerCard.vue'
+import { askConfirm } from '@/lib/confirm'
 
 // Bosh sahifa karuseli: shu slaydlar xodim sahifalari pastida ham chiqadi (bitta manba)
 type Slide = { id: number; name: string; image: MediaDoc | number | null; alt?: I18n; link?: string | null; startsAt?: string | null; endsAt?: string | null; order?: number | null }
@@ -94,7 +95,7 @@ async function save() {
 }
 
 async function remove() {
-  if (typeof sel.value !== 'number' || !confirm(`“${form.name}” slaydini olib taşlaysizmi? Rasm media kutubxonada qoladi.`)) return
+  if (typeof sel.value !== 'number' || !(await askConfirm(`“${form.name}” slaydini olib taşlaysizmi? Rasm media kutubxonada qoladi.`))) return
   await api.del(`/slides/${sel.value}`)
   sel.value = null
   await load()

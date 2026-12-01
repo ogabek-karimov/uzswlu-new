@@ -7,6 +7,7 @@ import Icon from '@/components/Icon.vue'
 import { api, type I18n, type Paginated } from '@/lib/api'
 import { type Camera, camerasHtml, cameraUrl, parseCameras, stripCameras } from '@/lib/cameras'
 import { LANGS, type Lang, SITE_URL } from '@/lib/constants'
+import { confirmLeave } from '@/lib/confirm'
 
 type PageDoc = { id: number; slug?: string | null; body?: I18n }
 const SLUG = 'online-translatsiya'
@@ -37,7 +38,7 @@ function reset() {
 const warn = (e: BeforeUnloadEvent) => { if (dirty.value) e.preventDefault() }
 onMounted(() => window.addEventListener('beforeunload', warn))
 onBeforeUnmount(() => { window.removeEventListener('beforeunload', warn); clearTimeout(savedTimer) })
-onBeforeRouteLeave(() => !dirty.value || confirm('Saqlanmagan özgarişlar bor. Sahifadan çiqilsinmi?'))
+onBeforeRouteLeave(() => !dirty.value || confirmLeave())
 
 async function load() {
   loading.value = true

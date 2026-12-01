@@ -16,6 +16,7 @@ import { LANGS, type Lang, POST_TYPES, type PostType, SITE_URL } from '@/lib/con
 import { dateTime, fromInputs, longDateTime, toInputs } from '@/lib/format'
 import { type Attachment, langFill, type Post, postState, STATE_BADGE } from '@/lib/posts'
 import { detectPostDate } from '@/lib/textdate'
+import { askConfirm, confirmLeave } from '@/lib/confirm'
 
 const route = useRoute()
 const router = useRouter()
@@ -208,9 +209,26 @@ async function save(status: 'draft' | 'published') {
   }
 }
 
+// Savatga — postni öçirmaydi, «Savat» bölimiga taşlaydi (u yerdan qaytariş mumkin)
+async function trash() {
+  if (!id.value || !(await askConfirm(`«${form.title.uz || 'Post'}» savatga taşlansinmi? Savatdan qaytariş mumkin.`))) return
+  saving.value = true
+  try {
+    await api.del('/posts', { where: { id: { equals: id.value } } })
+    dirty.value = false
+    router.push(`/postlar/${form.type}`)
+  }
+  catch (e) {
+    error.value = e instanceof ApiError ? e.message : 'Savatga taşlab bölmadi.'
+  }
+  finally {
+    saving.value = false
+  }
+}
+
 // Sessiya tugasa yoki brauzer yopilsa — saqlanmagan post yo'qolmasin (lib/session.ts)
 trackUnsaved(dirty)
-onBeforeRouteLeave(() => !dirty.value || window.confirm('Saqlanmagan özgarişlar bor. Sahifadan çiqasizmi?'))
+onBeforeRouteLeave(() => !dirty.value || confirmLeave())
 
 const state = computed(() => postState({ status: form.status, publishedAt: form.publishedAt }))
 const publishLabel = computed(() => (!form.hidden && isFuture.value ? 'Rejalaştiriş' : form.status === 'published' ? 'Saqlaş va naşr' : 'Naşr qiliş'))
@@ -236,6 +254,9 @@ const siteLink = computed(() => (form.slug ? `${SITE_URL}${lang.value === 'uz' ?
         <a v-if="id && state === 'published' && !form.hidden && siteLink" :href="siteLink" target="_blank" rel="noopener" class="btn-ghost"><Icon name="external" :size="16" />Saytda köriş</a>
         <button type="button" class="btn-ghost" :disabled="saving" @click="save('draft')">Qoralama saqlaş</button>
         <button type="button" class="btn-primary px-5" :disabled="saving" @click="save('published')">{{ saving ? 'Saqlanmoqda…' : publishLabel }}</button>
+        <button v-if="id && auth.can(form.type, 'delete')" type="button" class="btn-ghost gap-1.5 text-red-700 hover:border-red-300 hover:bg-red-50" :disabled="saving" @click="trash"><Icon name="trash" :size="16" /> Savatga</button>
+        <!-- Yopiş — röyxatga qaytadi; saqlanmagan özgariş bölsa onBeforeRouteLeave tasdiq söraydi -->
+        <RouterLink :to="`/postlar/${form.type}`" class="btn-ghost gap-1.5"><Icon name="x" :size="16" /> Yopiş</RouterLink>
       </div>
     </div>
 

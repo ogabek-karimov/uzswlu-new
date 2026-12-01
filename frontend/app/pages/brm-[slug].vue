@@ -34,6 +34,8 @@ const reportLinks = computed(() => (overview.value?.reports ?? []).filter((r, i,
 const tab = ref(0)
 const section = computed(() => goal.value?.sections[tab.value])
 // Hujjatlar: bölimga biriktirilganlari shu tab ichida, qolganlari sahifa pastida
+// Matndagi «ÖzDJTU telegram kanaliga ötiş» kabi alohida qatordagi ijtimoiy tarmoq havolalari — ikonkali tugma
+const sectionParts = computed(() => splitSocial(section.value?.body ?? ''))
 const sectionDocs = computed(() => (goal.value?.documents ?? []).filter(d => d.section && d.section === section.value?.id))
 const generalDocs = computed(() => (goal.value?.documents ?? []).filter(d => !d.section || !goal.value?.sections.some(s => s.id === d.section)))
 
@@ -144,14 +146,24 @@ useSeo({
         </div>
         <div v-if="section" id="sdg-panel" role="tabpanel" :aria-labelledby="goal.sections.length > 1 ? `sdg-tab-${section.id}` : undefined" class="mt-5 rounded-[26px] border border-line bg-white p-6 sm:p-7">
           <h2 class="font-display text-[32px] font-semibold">{{ section.title }}</h2>
-          <ProseHtml :html="section.body" class="mt-3" />
+          <template v-for="(part, i) in sectionParts" :key="i">
+            <ProseHtml v-if="'html' in part" :html="part.html" :class="i ? 'mt-4' : 'mt-3'" />
+            <p v-else :class="i ? 'mt-4' : 'mt-3'">
+              <a :href="part.url" target="_blank" rel="noopener" class="group inline-flex max-w-full items-center gap-3 rounded-full border border-line bg-white py-1.5 pr-4 pl-1.5 font-semibold text-ink transition-colors hover:border-accent-500 hover:bg-brand-50/40">
+                <span class="grid size-9 shrink-0 place-items-center rounded-full text-white" :class="siteNetworks[part.social].fill" aria-hidden="true"><Icon :name="siteNetworks[part.social].icon" class="size-[18px] text-[18px]" /></span>
+                <span class="min-w-0 [overflow-wrap:anywhere]">{{ part.label }}</span>
+                <Icon name="lucide:arrow-up-right" class="shrink-0 text-lg text-muted transition-colors group-hover:text-ink" aria-hidden="true" />
+              </a>
+            </p>
+          </template>
           <div v-if="section.images.length" class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
             <img v-for="src in section.images" :key="src" :src="src" alt="" loading="lazy" class="aspect-[4/3] w-full rounded-2xl object-cover">
           </div>
           <ul v-if="sectionDocs.length" class="mt-5 flex flex-col gap-2" :aria-label="t('sdg.goal.documents')">
             <li v-for="(d, i) in sectionDocs" :key="i">
               <a :href="d.url" target="_blank" rel="noopener" class="group flex items-center gap-3.5 rounded-2xl border border-line px-4 py-3 transition-colors hover:border-accent-500 hover:bg-brand-50/40">
-                <span class="grid h-11 w-9 shrink-0 place-items-center rounded-lg text-[10px] font-extrabold" :class="d.kind === 'pdf' ? 'bg-red-50 text-red-700' : 'bg-brand-50 text-brand-700'">{{ d.kind === 'pdf' ? 'PDF' : 'URL' }}</span>
+                <span v-if="d.kind !== 'pdf' && socialOf(d.url)" class="grid size-10 shrink-0 place-items-center rounded-full text-white" :class="siteNetworks[socialOf(d.url)!].fill" aria-hidden="true"><Icon :name="siteNetworks[socialOf(d.url)!].icon" class="size-5 text-[20px]" /></span>
+                <span v-else class="grid h-11 w-9 shrink-0 place-items-center rounded-lg text-[10px] font-extrabold" :class="d.kind === 'pdf' ? 'bg-red-50 text-red-700' : 'bg-brand-50 text-brand-700'">{{ d.kind === 'pdf' ? 'PDF' : 'URL' }}</span>
                 <span class="min-w-0 flex-1">
                   <span class="block font-semibold [overflow-wrap:anywhere]">{{ d.title }}</span>
                   <span v-if="d.meta" class="mt-0.5 block text-[13px] text-muted">{{ d.meta }}</span>

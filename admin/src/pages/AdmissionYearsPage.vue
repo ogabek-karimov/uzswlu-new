@@ -2,9 +2,11 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { api, type I18n, type Paginated } from '@/lib/api'
 import { SITE_URL } from '@/lib/constants'
+import EditorBar from '@/components/EditorBar.vue'
 import Icon from '@/components/Icon.vue'
 import I18nFields from '@/components/I18nFields.vue'
 import ToggleSwitch from '@/components/ToggleSwitch.vue'
+import { askConfirm } from '@/lib/confirm'
 
 // Qabul yillari: qoralama → faol (bittasi, saytning hamma joyida) → arxiv (saytda ko'rsatish/yashirish).
 // Faol qilish oldingi faol yilni arxivga o'tkazadi va o'sha paytdagi yo'nalishlar/narxlarni saqlaydi.
@@ -86,7 +88,7 @@ async function createYear() {
 
 async function activate() {
   if (!current.value) return
-  const ok = confirm(`DIQQAT! «${current.value.year}» faol qilinsinmi?\n\nSaytning hamma joyida (header, menyu, Qabul sahifasi) darhol şu yil körinadi. «${active.value?.year ?? ''}» arxivga ötadi.\n\nFaqat yuqori tashkilotlar qabul parametrlarini rasman tasdiqlaganidan keyin bosing.`)
+  const ok = (await askConfirm(`DIQQAT! «${current.value.year}» faol qilinsinmi?\n\nSaytning hamma joyida (header, menyu, Qabul sahifasi) darhol şu yil körinadi. «${active.value?.year ?? ''}» arxivga ötadi.\n\nFaqat yuqori tashkilotlar qabul parametrlarini rasman tasdiqlaganidan keyin bosing.`))
   if (!ok) return
   try {
     await api.patch(`/admission-years/${current.value.id}`, { status: 'active' })
@@ -103,7 +105,7 @@ async function togglePublic(y: Year) {
 }
 
 async function remove() {
-  if (!current.value || !confirm(`«${current.value.year}» butunlay öçirilsinmi? Qaytarib bölmaydi.`)) return
+  if (!current.value || !(await askConfirm(`«${current.value.year}» butunlay öçirilsinmi? Qaytarib bölmaydi.`))) return
   await api.del(`/admission-years/${current.value.id}`)
   selected.value = null
   await load()
@@ -139,7 +141,7 @@ function move<T>(list: T[] | undefined, i: number, d: number) {
 
     <div class="flex flex-wrap items-start gap-[18px]">
       <!-- Yillar ro'yxati -->
-      <section class="card min-w-0 flex-[1_1_300px] px-5 py-[18px] lg:sticky lg:top-4">
+      <section class="card min-w-0 flex-[1_1_300px] px-5 py-[18px] lg:sticky lg:top-[88px] lg:max-h-[calc(100dvh-104px)] lg:overflow-y-auto lg:overscroll-contain">
         <h2 class="text-lg font-bold">Yillar</h2>
         <ul class="mt-3 flex flex-col gap-2">
           <li v-for="y in items" :key="y.id" class="flex items-center gap-2 rounded-[14px] border px-3 py-2.5" :class="selected === y.id ? 'border-2 border-brand-700' : 'border-[#F0EEF6]'">
@@ -176,14 +178,13 @@ function move<T>(list: T[] | undefined, i: number, d: number) {
         <p class="mt-2 max-w-md text-[15px] leading-relaxed text-muted">Çapdagi röyxatdan öquv yilini bosing yoki pastdagi «Yangi öquv yili» orqali yangisini oçing.</p>
       </section>
       <form v-else class="card min-w-0 flex-[3_1_560px] px-5 py-[18px]" @submit.prevent="save">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <EditorBar submit :saving="saving" @close="close">
           <h2 class="text-lg font-bold">Qabul {{ current.year }} <span class="ml-2 rounded-full px-2 py-0.5 align-middle text-xs font-semibold" :class="STATUS[current.status].cls">{{ STATUS[current.status].label }}</span></h2>
-          <div class="flex flex-wrap gap-2">
-            <button v-if="current.status !== 'active'" type="button" class="h-[46px] rounded-full bg-[#C5192D] px-5 text-sm font-bold text-white transition hover:bg-[#A31424]" @click="activate">Faol qiliş</button>
-            <button v-if="current.status !== 'active'" type="button" class="btn-ghost h-[46px] text-[#C5192D]" @click="remove">Öçiriş</button>
-            <button type="button" class="btn-ghost h-[46px] gap-1.5" @click="close"><Icon name="x" :size="16" /> Yopiş</button>
-          </div>
-        </div>
+          <template #actions>
+            <button v-if="current.status !== 'active'" type="button" class="h-9 rounded-full bg-[#C5192D] px-4 text-sm font-bold text-white transition hover:bg-[#A31424]" @click="activate">Faol qiliş</button>
+            <button v-if="current.status !== 'active'" type="button" class="btn-ghost h-9! px-3! text-sm! text-[#C5192D]" @click="remove">Öçiriş</button>
+          </template>
+        </EditorBar>
         <p v-if="current.status === 'archive'" class="mt-2 text-sm text-muted">Arxiv: {{ current.programsCount }} ta yönalish va narxlari {{ current.year }} holatida saqlangan. Saytda: {{ current.public ? `/qabul/${current.slug}` : 'yaşirin' }}.</p>
 
         <div class="mt-4 grid gap-3.5 sm:grid-cols-2">
@@ -239,9 +240,6 @@ function move<T>(list: T[] | undefined, i: number, d: number) {
         </ol>
 
         <p class="mt-5 text-xs text-muted">Yönalişlar va kontrakt narxlari «Ta’lim yönalişlari» bölimidan olinadi (qabulda körsatiladiganlari). Yil arxivga ötganda ular şu yil uçun saqlab qolinadi.</p>
-        <div class="mt-4 flex gap-2">
-          <button class="btn-primary h-[46px]" :disabled="saving">{{ saving ? 'Saqlanmoqda…' : 'Saqlaş' }}</button>
-        </div>
       </form>
     </div>
   </div>

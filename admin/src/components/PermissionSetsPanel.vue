@@ -4,6 +4,7 @@ import Icon from '@/components/Icon.vue'
 import PermissionMatrix from '@/components/PermissionMatrix.vue'
 import { type Action, api, ApiError } from '@/lib/api'
 import { actionsLabel, type PermissionSetDoc, SECTIONS } from '@/lib/roles'
+import { askConfirm } from '@/lib/confirm'
 
 // Ruxsat to'plamlari («Rollar va ruxsatlar» sahifasidagi tab, faqat superadmin): qayta ishlatiladigan to'plamlar — masalan, «Yangilik muharriri»
 // (yangiliklar: ko'rish, qo'shish, tahrirlash). Rolga bir nechta to'plam biriktiriladi; to'plam o'zgarsa — unga bog'langan rollar ham o'zgaradi.
@@ -40,7 +41,7 @@ async function save() {
 }
 
 async function remove(s: PermissionSetDoc) {
-  if (!confirm(`«${s.name}» töplami öçirilsinmi?` + (s.roles ? ` U ${s.roles} ta roldan olib taşlanadi (rollarning öz belgilari qoladi).` : ''))) return
+  if (!(await askConfirm(`«${s.name}» töplami öçirilsinmi?` + (s.roles ? ` U ${s.roles} ta roldan olib taşlanadi (rollarning öz belgilari qoladi).` : '')))) return
   try {
     await api.del(`/permission-sets/${s.id}`)
     flash('Töplam öçirildi')

@@ -8,6 +8,7 @@ import { useSortable } from '@/lib/sortable'
 import Icon from '@/components/Icon.vue'
 import EditorBar from '@/components/EditorBar.vue'
 import ImageField from '@/components/ImageField.vue'
+import { askConfirm } from '@/lib/confirm'
 
 // Saytdagi "Rektorat" sahifasi: rektor, prorektorlar, matbuot kotibi
 type Kind = 'rector' | 'prorector' | 'press'
@@ -76,7 +77,7 @@ async function save() {
 }
 
 async function remove() {
-  if (typeof sel.value !== 'number' || !confirm(`${form.name} — rektorat sahifasidan olib taşlansinmi?`)) return
+  if (typeof sel.value !== 'number' || !(await askConfirm(`${form.name} — rektorat sahifasidan olib taşlansinmi?`))) return
   await api.del(`/leaders/${sel.value}`)
   sel.value = null
   await load()

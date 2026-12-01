@@ -6,6 +6,7 @@ import { api, ApiError, type Paginated, type User } from '@/lib/api'
 import { auth, initials } from '@/lib/auth'
 import type { RoleDoc } from '@/lib/roles'
 import { relative } from '@/lib/format'
+import { askConfirm } from '@/lib/confirm'
 
 const users = ref<User[]>([])
 const lastLogin = ref<Record<number, string>>({})
@@ -65,7 +66,7 @@ async function onPick(s: { id: string; name: string } | null) {
 }
 
 async function remove(u: User) {
-  if (!confirm(`«${u.name || u.username}» hisobi butunlay öçirilsinmi? Bu amalni qaytarib bölmaydi (yozgan postlari saqlanadi). Vaqtincha öçirish uçun «Yopiş» dan foydalaning.`)) return
+  if (!(await askConfirm(`«${u.name || u.username}» hisobi butunlay öçirilsinmi? Bu amalni qaytarib bölmaydi (yozgan postlari saqlanadi). Vaqtincha öçirish uçun «Yopiş» dan foydalaning.`))) return
   try {
     await api.del(`/users/${u.id}`)
     flash('Hisob öçirildi')
@@ -101,7 +102,7 @@ async function unlock(u: User) {
 }
 
 async function resetTwoFactor(u: User) {
-  if (!confirm(`${u.name} uçun 2FA bekor qilinsinmi? Foydalanuvchi uni qaytadan sozlaydi.`)) return
+  if (!(await askConfirm(`${u.name} uçun 2FA bekor qilinsinmi? Foydalanuvchi uni qaytadan sozlaydi.`))) return
   await api.post('/users/2fa/reset', { username: u.username })
   flash('2FA bekor qilindi')
   await load()

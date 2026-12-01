@@ -9,6 +9,7 @@ import Icon from '@/components/Icon.vue'
 import LegacyFilesCard from '@/components/LegacyFilesCard.vue'
 import MediaPicker from '@/components/MediaPicker.vue'
 import RichEditor from '@/components/RichEditor.vue'
+import { askConfirm } from '@/lib/confirm'
 
 // BRM — 17 maqsad sahifasi: tavsif, ichki bo'limlar (saytdagi tablar), hisobotlar va THE Impact natijasi.
 // Yangilik qo'shilganda BRM tanlansa, u maqsad sahifasining "Faoliyat" qismida o'z-o'zidan chiqadi.
@@ -98,8 +99,8 @@ function moveSection(i: number, d: number) {
   form.sections.splice(j, 0, s!)
   openSection.value = openSection.value === i ? j : openSection.value
 }
-function removeSection(i: number) {
-  if (!confirm(`“${form.sections[i]?.title.uz}” bölimi olib taşlansinmi?`)) return
+async function removeSection(i: number) {
+  if (!(await askConfirm(`“${form.sections[i]?.title.uz}” bölimi olib taşlansinmi?`))) return
   form.sections.splice(i, 1)
   openSection.value = null
 }

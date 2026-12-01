@@ -7,6 +7,7 @@ import { computed, ref } from 'vue'
 import RichEditor from '@/components/RichEditor.vue'
 import { LANGS, type Lang } from '@/lib/constants'
 import type { I18n } from '@/lib/api'
+import { askConfirm } from '@/lib/confirm'
 
 export type InfoSection = { key: string; custom: boolean; title: I18n; hint?: string; html: I18n }
 
@@ -39,8 +40,8 @@ function addCustom() {
   open.value = key
   lang.value = 'uz'
 }
-function remove(s: InfoSection) {
-  if (plain(s.html.uz) && !confirm(`«${s.title.uz || 'Bölim'}» bölimi öçirilsinmi?`)) return
+async function remove(s: InfoSection) {
+  if (plain(s.html.uz) && !(await askConfirm(`«${s.title.uz || 'Bölim'}» bölimi öçirilsinmi?`))) return
   emit('update:modelValue', props.modelValue.filter(x => x.key !== s.key))
   if (open.value === s.key) open.value = null
 }

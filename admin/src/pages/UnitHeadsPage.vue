@@ -4,10 +4,12 @@ import { api, type I18n, type MediaDoc, type Paginated } from '@/lib/api'
 import { SITE_URL } from '@/lib/constants'
 import { mediaUrl } from '@/lib/posts'
 import { useSortable } from '@/lib/sortable'
+import EditorBar from '@/components/EditorBar.vue'
 import Icon from '@/components/Icon.vue'
 import I18nFields from '@/components/I18nFields.vue'
 import ImageField from '@/components/ImageField.vue'
 import ToggleSwitch from '@/components/ToggleSwitch.vue'
+import { askConfirm } from '@/lib/confirm'
 
 // Bo'limlar sahifasi (/bolimlar) kartalari: bo'lim/markaz rahbari — surat, F.I.Sh., lavozim, telefon, bo'lim sahifasiga havola
 type Unit = { id: number; name: string; position: I18n; photo?: MediaDoc | number | null; phone: string; ext: string; email: string; url: string; order?: number | null; visible: boolean }
@@ -45,7 +47,9 @@ async function edit(u: Unit | null) {
   error.value = ''
   Object.assign(form, empty(), u ? { name: u.name, position: { ...u.position }, photo: typeof u.photo === 'object' ? u.photo : null, phone: u.phone, ext: u.ext, email: u.email, url: u.url, visible: u.visible } : {})
   await nextTick()
-  formEl.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  // Keng ekranda forma öz içida aylanadi — sahifa sakramaydi, forma boşiga qaytadi; telefonda formaga suriladi
+  if (matchMedia('(min-width: 1024px)').matches) formEl.value?.scrollTo({ top: 0 })
+  else formEl.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 async function save() {
@@ -69,7 +73,7 @@ async function toggle(u: Unit) {
 }
 
 async function remove() {
-  if (typeof editing.value !== 'number' || !confirm('Karta öçirilsinmi?')) return
+  if (typeof editing.value !== 'number' || !(await askConfirm('Karta öçirilsinmi?'))) return
   await api.del(`/unit-heads/${editing.value}`)
   await load()
   close()
@@ -90,11 +94,11 @@ async function remove() {
     </div>
 
     <div class="flex flex-wrap items-start gap-[18px]">
-      <form v-if="editing !== null" ref="formEl" class="card min-w-0 flex-[1_1_380px] px-5 py-[18px] lg:sticky lg:top-4" @submit.prevent="save">
-        <div class="flex items-center justify-between gap-2">
+      <form v-if="editing !== null" ref="formEl" class="card min-w-0 flex-[1_1_380px] px-5 py-[18px] lg:sticky lg:top-[88px] lg:max-h-[calc(100dvh-104px)] lg:overflow-y-auto lg:overscroll-contain" @submit.prevent="save">
+        <EditorBar submit :saving="saving" class="lg:top-0!" @close="close">
           <h2 class="text-lg font-bold">{{ editing === 'new' ? 'Yangi karta' : 'Kartani tahrirlaş' }}</h2>
-          <button type="button" class="btn-ghost h-10 gap-1.5 text-sm" @click="close"><Icon name="x" :size="16" /> Yopiş</button>
-        </div>
+          <template v-if="editing !== 'new'" #actions><button type="button" class="btn-ghost h-9! px-3! text-sm! text-[#C5192D]" @click="remove">Öçiriş</button></template>
+        </EditorBar>
         <div class="mt-3.5 flex gap-4">
           <div class="w-[96px] shrink-0"><ImageField v-model="form.photo" compact folder="staff" label="Rasm" /></div>
           <div class="min-w-0 flex-1">
@@ -117,10 +121,6 @@ async function remove() {
           <ToggleSwitch v-model="form.visible" label="Saytda körinadi" />
         </div>
         <p v-if="error" class="mt-3 text-sm font-semibold text-[#C5192D]" role="alert">{{ error }}</p>
-        <div class="mt-4 flex flex-wrap gap-2">
-          <button class="btn-primary h-[46px]" :disabled="saving">{{ saving ? 'Saqlanmoqda…' : 'Saqlaş' }}</button>
-          <button v-if="editing !== 'new'" type="button" class="btn-ghost h-[46px] text-[#C5192D]" @click="remove">Öçiriş</button>
-        </div>
       </form>
 
       <section class="card min-w-0 flex-[2_1_520px] px-5 py-[18px]">

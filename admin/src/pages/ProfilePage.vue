@@ -176,7 +176,13 @@ const typeLabel = (t: string) => POST_TYPES.find(p => p.value === t)?.label ?? t
     <div v-else class="grid items-start gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <div class="flex min-w-0 flex-col gap-5">
         <section class="card flex flex-col gap-3.5 p-[22px]">
-          <div><h2 class="text-base font-bold">Ma’lumotlarim</h2><p class="mt-1 text-[13px] text-muted">Yangilik muallifi sifatida saytda şu ism va lavozim çiqadi.</p></div>
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div><h2 class="text-base font-bold">Ma’lumotlarim</h2><p class="mt-1 text-[13px] text-muted">Yangilik muallifi sifatida saytda şu ism va lavozim çiqadi.</p></div>
+            <div class="flex items-center gap-3">
+              <span v-if="dirty" class="text-[13px] text-[#8A5A00]">Saqlanmagan özgarişlar bor</span>
+              <button type="button" class="btn-primary h-9! px-4! text-sm!" :disabled="saving || !dirty" @click="saveInfo">{{ saving ? 'Saqlanmoqda…' : 'Saqlaş' }}</button>
+            </div>
+          </div>
           <div><label for="pr-name" class="label">F.I.Ş.</label><input id="pr-name" v-model="info.name" class="field"></div>
           <div class="grid gap-3.5 sm:grid-cols-2">
             <div><label for="pr-pos" class="label">Lavozim</label><input id="pr-pos" v-model="info.position" class="field" placeholder="Masalan: Matbuot xizmati"></div>
@@ -189,10 +195,6 @@ const typeLabel = (t: string) => POST_TYPES.find(p => p.value === t)?.label ?? t
               <span v-else class="grid size-10 place-items-center rounded-full bg-night text-sm font-bold text-mint">{{ initials(info.name) }}</span>
               <span class="leading-tight"><b class="block text-sm">{{ info.name || '—' }}</b><span class="text-xs text-muted">{{ info.position || 'lavozim' }}</span></span>
             </div>
-          </div>
-          <div class="flex items-center justify-end gap-3">
-            <span v-if="dirty" class="text-[13px] text-[#8A5A00]">Saqlanmagan özgarişlar bor</span>
-            <button type="button" class="btn-primary" :disabled="saving || !dirty" @click="saveInfo">{{ saving ? 'Saqlanmoqda…' : 'Saqlaş' }}</button>
           </div>
         </section>
 

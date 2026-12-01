@@ -14,6 +14,49 @@ export const siteNetworks: Record<Network, { label: string; icon: string; ink: s
   youtube: { label: 'YouTube', icon: 'simple-icons:youtube', ink: 'text-[#ff0000]', fill: 'bg-[#ff0000]' },
 }
 
+const HOSTS: [RegExp, Network][] = [
+  [/^(t\.me|telegram\.me)$/, 'telegram'],
+  [/(^|\.)instagram\.com$/, 'instagram'],
+  [/(^|\.)facebook\.com$|^fb\.com$/, 'facebook'],
+  [/(^|\.)youtube\.com$|^youtu\.be$/, 'youtube'],
+  [/^(x|twitter)\.com$/, 'x'],
+]
+
+/** Havola qaysi ijtimoiy tarmoqqa olib boradi (t.me → telegram); boshqa sayt bo'lsa — null */
+export function socialOf(url?: string | null): Network | null {
+  try {
+    const host = new URL(url ?? '').hostname.replace(/^www\./, '').toLowerCase()
+    return HOSTS.find(([re]) => re.test(host))?.[1] ?? null
+  }
+  catch {
+    return null
+  }
+}
+
+export type ProsePart = { html: string } | { social: Network; url: string; label: string }
+
+// Alohida qatordagi bitta havola: <p>(<strong>)<a href="…">matn</a>(</strong>)</p> — matn ichida boshqa <a> yo'q
+const SOCIAL_P = /<p(?:\s[^>]*)?>\s*(?:<(strong|b|em)>\s*)?<a\s[^>]*?href="([^"]+)"[^>]*>((?:(?!<\/?a[\s>])[\s\S])*?)<\/a>\s*(?:<\/\1>\s*)?<\/p>/gi
+const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ')
+
+/** Matndagi alohida qatorda turgan ijtimoiy tarmoq havolalarini ajratadi — ular ikonkali tugma bo'lib chiqadi, qolgani oddiy matn */
+export function splitSocial(html: string): ProsePart[] {
+  const out: ProsePart[] = []
+  let last = 0
+  for (const m of html.matchAll(SOCIAL_P)) {
+    const url = decode(m[2]!)
+    const social = socialOf(url)
+    if (!social) continue
+    const before = html.slice(last, m.index)
+    if (before.trim()) out.push({ html: before })
+    out.push({ social, url, label: decode(m[3]!.replace(/<[^>]+>/g, '')).trim() || siteNetworks[social].label })
+    last = m.index! + m[0].length
+  }
+  const rest = html.slice(last)
+  if (rest.trim() || !out.length) out.push({ html: rest })
+  return out
+}
+
 /** Admin panelda kiritilgan havolalar (GET /site → socials), eski saytdagi tartibda */
 export const sortSocials = (list: SocialLink[]) =>
   list.filter(s => siteNetworks[s.network]).sort((a, b) => ORDER.indexOf(a.network) - ORDER.indexOf(b.network))

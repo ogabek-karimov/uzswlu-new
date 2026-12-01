@@ -18,6 +18,7 @@ import CamerasField from '@/components/CamerasField.vue'
 import { type Camera, joinCameras, splitCameras } from '@/lib/cameras'
 import VideoTourCard from '@/components/VideoTourCard.vue'
 import ToggleSwitch from '@/components/ToggleSwitch.vue'
+import { askConfirm } from '@/lib/confirm'
 
 // Sahifalar daraxti: sahifa ichida sahifa, nomini o'zgartirish, tartib — sayt menyusi o'z-o'zidan yangilanadi
 type Template = 'group' | 'text' | 'special' | 'link'
@@ -206,7 +207,7 @@ function addPage() {
 async function remove() {
   if (!current.value) return
   if (kids(current.value.id).length) { error.value = 'Avval içidagi sahifalarni köçiring yoki öçiring'; return }
-  if (!confirm(`“${current.value.title.uz}” sahifasi öçirilsinmi?`)) return
+  if (!(await askConfirm(`“${current.value.title.uz}” sahifasi öçirilsinmi?`))) return
   try {
     await api.del(`/pages/${current.value.id}`)
     sel.value = null
@@ -258,29 +259,29 @@ const LANG_LABEL = computed(() => LANGS.find(l => l.code === lang.value)?.label)
 
     <div class="flex flex-wrap items-start gap-[18px]">
       <!-- Daraxt -->
-      <section class="card min-w-0 flex-[1_1_340px] p-3.5 xl:max-w-[400px]">
-        <label class="flex h-10 items-center gap-2 rounded-[10px] border border-field px-3 text-muted">
-          <Icon name="search" :size="15" />
-          <input v-model="q" aria-label="Sahifa qidiriş" placeholder="Sahifa qidiriş…" class="min-w-0 flex-1 bg-transparent text-[13px] outline-none">
+      <section class="card min-w-0 flex-[1_1_380px] p-4 xl:max-w-[460px]">
+        <label class="flex h-11 items-center gap-2.5 rounded-xl border border-field px-3.5 text-muted">
+          <Icon name="search" :size="17" />
+          <input v-model="q" aria-label="Sahifa qidiriş" placeholder="Sahifa qidiriş…" class="min-w-0 flex-1 bg-transparent text-[15px] outline-none">
         </label>
         <ul role="tree" aria-label="Sayt sahifalari" class="mt-3 flex max-h-[70dvh] flex-col gap-px overflow-y-auto">
           <li
             v-for="r in rows" :key="r.page.id" role="treeitem" :aria-expanded="r.count ? open.has(r.page.id) : undefined" :aria-selected="sel === r.page.id"
-            class="group flex min-h-[38px] items-center gap-1 rounded-[10px] pr-2" :class="sel === r.page.id && 'bg-brand-50 shadow-[inset_3px_0_0_var(--color-brand-700)]'"
-            :style="{ paddingLeft: `${6 + r.depth * 20}px` }"
+            class="group flex min-h-[46px] items-center gap-1.5 rounded-xl pr-2.5" :class="sel === r.page.id && 'bg-brand-50 shadow-[inset_3px_0_0_var(--color-brand-700)]'"
+            :style="{ paddingLeft: `${6 + r.depth * 24}px` }"
           >
-            <button type="button" class="size-[22px] shrink-0 text-xs text-muted" :aria-label="r.count ? (open.has(r.page.id) ? 'Yiğiş' : 'Oçiş') : 'Iç sahifa yöq'" :disabled="!r.count" @click="toggle(r.page.id)">{{ r.count ? (open.has(r.page.id) || q ? '▾' : '▸') : '' }}</button>
-            <button type="button" class="min-w-0 flex-1 truncate px-1 py-2 text-left text-sm" :class="r.depth === 0 ? 'font-bold' : sel === r.page.id ? 'font-semibold' : 'font-medium'" @click="pick(r.page.id)">{{ r.page.title.uz }}</button>
-            <span class="hidden shrink-0 group-hover:flex">
-              <button type="button" class="h-6 px-0.5 text-[10px] text-subtle" :aria-label="`${r.page.title.uz} — yuqoriga`" @click="move(r.page, -1)">▲</button>
-              <button type="button" class="h-6 px-0.5 text-[10px] text-subtle" :aria-label="`${r.page.title.uz} — pastga`" @click="move(r.page, 1)">▼</button>
+            <button type="button" class="grid size-8 shrink-0 place-items-center rounded-lg text-muted transition-colors enabled:hover:bg-brand-50 enabled:hover:text-ink" :aria-label="r.count ? (open.has(r.page.id) ? 'Yiğiş' : 'Oçiş') : 'Iç sahifa yöq'" :disabled="!r.count" @click="toggle(r.page.id)"><Icon v-if="r.count" name="chevronDown" :size="18" class="transition-transform duration-200" :class="!(open.has(r.page.id) || q) && '-rotate-90'" /></button>
+            <button type="button" class="min-w-0 flex-1 truncate px-1 py-2.5 text-left" :class="r.depth === 0 ? 'text-base font-bold' : ['text-[15px]', sel === r.page.id ? 'font-semibold' : 'font-medium']" @click="pick(r.page.id)">{{ r.page.title.uz }}</button>
+            <span class="hidden shrink-0 gap-0.5 group-focus-within:flex group-hover:flex">
+              <button type="button" class="grid size-8 place-items-center rounded-lg text-subtle transition-colors hover:bg-brand-50 hover:text-ink" :title="'Yuqoriga'" :aria-label="`${r.page.title.uz} — yuqoriga`" @click="move(r.page, -1)"><Icon name="chevronUp" :size="18" /></button>
+              <button type="button" class="grid size-8 place-items-center rounded-lg text-subtle transition-colors hover:bg-brand-50 hover:text-ink" :title="'Pastga'" :aria-label="`${r.page.title.uz} — pastga`" @click="move(r.page, 1)"><Icon name="chevronDown" :size="18" /></button>
             </span>
-            <button type="button" class="grid size-7 shrink-0 place-items-center rounded-lg transition-colors hover:bg-brand-50" :class="r.page.published === false ? 'text-[#F79009]' : 'text-subtle hover:text-brand-700'" :title="r.page.published === false ? 'Saytda körinmaydi — körsatiş' : 'Saytda körinadi — yaşiriş'" :aria-label="`${r.page.title.uz} — ${r.page.published === false ? 'saytda körsatiş' : 'saytdan yaşiriş'}`" :aria-pressed="r.page.published !== false" @click="toggleVisible(r.page)"><Icon :name="r.page.published === false ? 'eye-off' : 'eye'" :size="15" /></button>
-            <span :title="dot(r.page)[1]" class="size-[7px] shrink-0 rounded-full" :style="{ background: dot(r.page)[0] }" />
-            <span class="min-w-[22px] shrink-0 text-right text-[11px] text-subtle">{{ r.count || '' }}</span>
+            <button type="button" class="grid size-8 shrink-0 place-items-center rounded-lg transition-colors hover:bg-brand-50" :class="r.page.published === false ? 'text-[#F79009]' : 'text-subtle hover:text-brand-700'" :title="r.page.published === false ? 'Saytda körinmaydi — körsatiş' : 'Saytda körinadi — yaşiriş'" :aria-label="`${r.page.title.uz} — ${r.page.published === false ? 'saytda körsatiş' : 'saytdan yaşiriş'}`" :aria-pressed="r.page.published !== false" @click="toggleVisible(r.page)"><Icon :name="r.page.published === false ? 'eye-off' : 'eye'" :size="18" /></button>
+            <span :title="dot(r.page)[1]" class="size-2 shrink-0 rounded-full" :style="{ background: dot(r.page)[0] }" />
+            <span class="min-w-[26px] shrink-0 text-right text-[13px] text-subtle">{{ r.count || '' }}</span>
           </li>
         </ul>
-        <p class="mx-1 mt-3 flex flex-wrap gap-3.5 text-xs text-subtle">
+        <p class="mx-1 mt-3.5 flex flex-wrap gap-4 text-[13px] text-subtle">
           <span class="flex items-center gap-1.5"><span class="size-[7px] rounded-full bg-[#12B76A]" />naşr qilingan</span>
           <span class="flex items-center gap-1.5"><span class="size-[7px] rounded-full bg-[#F79009]" />qoralama</span>
           <span class="flex items-center gap-1.5"><span class="size-[7px] rounded-full bg-[#C9C5D6]" />menyuda yöq</span>
@@ -301,6 +302,7 @@ const LANG_LABEL = computed(() => LANGS.find(l => l.code === lang.value)?.label)
               <button type="button" class="btn-ghost h-10! px-3!" title="Barça bölimlarni yoyiş" @click="setAllCollapsed(false)">Yoyiş</button>
               <a v-if="siteUrl && sel !== null" :href="siteUrl" target="_blank" rel="noopener" class="btn-ghost h-10!">Saytda köriş ↗</a>
               <button type="submit" class="btn-primary h-10!" :disabled="saving">{{ saving ? 'Saqlanmoqda…' : 'Saqlaş' }}</button>
+              <button v-if="sel !== null" type="button" class="btn-ghost h-10! px-3! text-[#C5192D]" @click="remove">Öçiriş</button>
               <button type="button" class="btn-ghost h-10! gap-1 px-3!" @click="editorOpen = false; sel = null"><Icon name="x" :size="15" /> Yopiş</button>
             </div>
           </div>
@@ -428,9 +430,6 @@ const LANG_LABEL = computed(() => LANGS.find(l => l.code === lang.value)?.label)
           <PageDocsField v-model="form.attachments" :lang="lang" :lang-label="LANG_LABEL" />
         </template>
 
-        <div v-if="sel !== null" class="flex justify-end">
-          <button type="button" class="btn-danger h-10!" @click="remove">Sahifani öçiriş</button>
-        </div>
       </form>
     </div>
   </div>

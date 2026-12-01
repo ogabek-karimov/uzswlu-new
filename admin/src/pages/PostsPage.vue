@@ -7,6 +7,7 @@ import { LANGS, POST_TYPES, type PostType, SDG_COLORS, SDG_NAMES, SITE_URL } fro
 import { auth } from '@/lib/auth'
 import { dateTime } from '@/lib/format'
 import { langFill, mediaUrl, type Post, postState, STATE_BADGE } from '@/lib/posts'
+import { askConfirm } from '@/lib/confirm'
 
 const route = useRoute()
 const router = useRouter()
@@ -82,8 +83,16 @@ async function bulk(data: Record<string, unknown>, done: string) {
 
 async function bulkTrash() {
   const ids = [...picked.value]
-  if (!ids.length || !confirm(`${ids.length} ta post savatga taşlansinmi? Savatdan qaytariş mumkin.`)) return
+  if (!ids.length || !(await askConfirm(`${ids.length} ta post savatga taşlansinmi? Savatdan qaytariş mumkin.`))) return
   await api.del('/posts', { where: { id: { in: ids.join(',') } } })
+  flash('Savatga taşlandi')
+  await load()
+}
+
+async function trashOne(p: Post) {
+  if (!(await askConfirm(`«${p.title?.uz || 'Post'}» savatga taşlansinmi? Savatdan qaytariş mumkin.`))) return
+  await api.del('/posts', { where: { id: { equals: p.id } } })
+  picked.value = new Set([...picked.value].filter(x => x !== p.id))
   flash('Savatga taşlandi')
   await load()
 }
@@ -96,7 +105,7 @@ async function restore(p: Post) {
 
 // Savat: butunlay öçiriş (qaytarib bölmaydi) — bitta, tanlanganlar yoki şu turdagi hammasi
 async function purge(where: Record<string, unknown>, n: number, done: string) {
-  if (!n || !confirm(`${n} ta post butunlay öçirilsinmi? Bu amalni qaytarib bölmaydi (rasm va fayllar media kutubxonada qoladi).`)) return
+  if (!n || !(await askConfirm(`${n} ta post butunlay öçirilsinmi? Bu amalni qaytarib bölmaydi (rasm va fayllar media kutubxonada qoladi).`))) return
   try {
     const res = await api.del<{ docs: { id: number }[]; errors: { message: string }[] }>('/posts', { where, trash: 'true' })
     flash(res.errors?.length ? `${res.docs.length} ta öçirildi, ${res.errors.length} tasiga ruxsat yöq` : done)
@@ -249,6 +258,7 @@ const authorName = (p: Post) => (p.author && typeof p.author === 'object' ? p.au
                 <template v-else>
                   <RouterLink :to="`/postlar/${p.type}/${p.id}`" class="inline-grid size-[34px] place-items-center rounded-[9px] border border-line text-muted hover:border-brand-700 hover:text-brand-700" aria-label="Tahrirlaş"><Icon name="edit" :size="15" /></RouterLink>
                   <a v-if="postState(p) === 'published' && !p.hidden" :href="siteLink(p)" target="_blank" rel="noopener" class="ml-1 inline-grid size-[34px] place-items-center rounded-[9px] border border-line text-muted hover:border-brand-700 hover:text-brand-700" aria-label="Saytda köriş"><Icon name="external" :size="15" /></a>
+                  <button v-if="auth.can(type, 'delete')" type="button" class="ml-1 inline-grid size-[34px] place-items-center rounded-[9px] border border-line text-muted hover:border-red-600 hover:bg-red-50 hover:text-red-700" aria-label="Savatga taşlaş" title="Savatga taşlaş" @click="trashOne(p)"><Icon name="trash" :size="15" /></button>
                 </template>
               </td>
             </tr>

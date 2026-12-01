@@ -7,6 +7,7 @@ import { LANGS, PDF_MODES, SITE_URL } from '@/lib/constants'
 import Icon from '@/components/Icon.vue'
 import I18nFields from '@/components/I18nFields.vue'
 import PdfSlot from '@/components/PdfSlot.vue'
+import { askConfirm } from '@/lib/confirm'
 
 // Me'yoriy hujjatlar: har bir tilda alohida PDF yoki tashqi havola; saytdagi ko'rinishi; qaysi sahifalarda
 type Lang = 'uz' | 'ru' | 'en' | 'zh'
@@ -112,7 +113,7 @@ async function save() {
 }
 
 async function remove() {
-  if (typeof editing.value !== 'number' || !confirm('Hujjat saytdan olib taşlansinmi? PDF fayl media kutubxonada qoladi.')) return
+  if (typeof editing.value !== 'number' || !(await askConfirm('Hujjat saytdan olib taşlansinmi? PDF fayl media kutubxonada qoladi.'))) return
   await api.del(`/documents/${editing.value}`)
   editing.value = null
   await load()

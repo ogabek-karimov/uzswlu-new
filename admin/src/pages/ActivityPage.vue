@@ -4,6 +4,7 @@ import Icon from '@/components/Icon.vue'
 import { api, type Paginated } from '@/lib/api'
 import { dateTime, relative } from '@/lib/format'
 import { SECTIONS } from '@/lib/roles'
+import { askConfirm } from '@/lib/confirm'
 
 type Entry = { id: number; userName: string; action: string; entity: string; entityId?: string; label?: string; changes?: Record<string, { before: unknown; after: unknown }>; ip?: string; createdAt: string }
 type Version = { id: number; updatedAt: string; version: { title?: { uz?: string }; status?: string; hidden?: boolean } }
@@ -63,7 +64,7 @@ async function toggle(e: Entry) {
 }
 
 async function restore(v: Version) {
-  if (!window.confirm(`Post ${dateTime(v.updatedAt)} dagi holatiga qaytarilsinmi? Hozirgi holat ham tarixda saqlanib qoladi.`)) return
+  if (!(await askConfirm(`Post ${dateTime(v.updatedAt)} dagi holatiga qaytarilsinmi? Hozirgi holat ham tarixda saqlanib qoladi.`))) return
   await api.post(`/posts/versions/${v.id}`)
   message.value = 'Oldingi holatga qaytarildi'
   setTimeout(() => (message.value = ''), 3000)
