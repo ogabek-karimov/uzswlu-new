@@ -24,6 +24,18 @@ limit_conn_zone $server_name zone=backend_total:1m;
 limit_conn_status 429;
 limit_conn_log_level warn;
 
+# Kesh kaliti manzil + query-string ($request_uri). Har xil tasodifiy query (`/?r=1`, `/?r=2`…) keshni chetlab Node'ga boradi:
+# sinov (2026-12-01) — bitta IP'dan 60 parallel shunday so'rov Node'ni to'ldirib, keshda yo'q sahifalarni 2–4 s ga sekinlatdi.
+# Shuning uchun FAQAT query-string'li sahifa so'rovlariga IP bo'yicha tezlik chegarasi (query'siz sahifalar — cheklanmaydi;
+# kalit bo'sh bo'lsa nginx sanamaydi). Odam (sahifalash, filtr) buni sezmaydi. Qiymat — ildiz .env: LIMIT_REQ_QUERY_RATE.
+map $args $query_client {
+  ""      "";
+  default $binary_remote_addr;
+}
+limit_req_zone $query_client zone=perip_query:20m rate=${LIMIT_REQ_QUERY_RATE};
+limit_req_status 429;
+limit_req_log_level warn;
+
 proxy_cache_path /var/cache/nginx/site levels=1:2 keys_zone=site:50m max_size=1g inactive=10m use_temp_path=off;
 
 # Backend admin saqlaganda shu sarlavha bilan sahifani so'raydi → nginx keshni chetlab o'tib YANGI nusxani saqlaydi.
@@ -143,9 +155,10 @@ server {
     gunzip on;                             # siqishni bilmaydigan kam uchraydigan mijozga nginx ochib beradi
     proxy_ignore_headers Vary;             # kesh Vary bo'yicha bo'linib ketmasin: har brauzer Accept-Encoding'ni boshqacha yozadi (gzip, deflate, br...) — aks holda har variant alohida MISS bo'lardi
 
+    limit_req zone=perip_query burst=60 nodelay;   # faqat query-string'li so'rovlar (yuqoridagi map): keshni chetlab Node'ni to'ldirmasin
     proxy_cache site;
     proxy_cache_key $scheme$host$request_uri;
-    proxy_cache_valid 200 30s;             # Nuxt `Cache-Control: no-store/private` bergan sahifalar (kabinet, qidiruv) keshlanmaydi
+    proxy_cache_valid 200 30s;            # Nuxt `Cache-Control: no-store/private` bergan sahifalar (kabinet, qidiruv) keshlanmaydi
     proxy_cache_lock on;                   # bir xil sahifaga ming so'rov — Node'ga bittasi boradi (single-flight)
     proxy_cache_lock_timeout 10s;
     proxy_cache_background_update on;       # eskirgan nusxa darrov beriladi, yangisi fonda olinadi (stale-while-revalidate)

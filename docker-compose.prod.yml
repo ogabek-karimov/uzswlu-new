@@ -118,6 +118,8 @@ services:
       LIMIT_CONN_PER_IP: ${LIMIT_CONN_PER_IP:-100}
       LIMIT_CONN_API_PER_IP: ${LIMIT_CONN_API_PER_IP:-30}
       LIMIT_CONN_BACKEND: ${LIMIT_CONN_BACKEND:-300}
+      # Query-string'li sahifa so'rovlari (keshni chetlab Node'ga boradigan) — bitta IP'dan tezlik (+60 qisqa to'lqin)
+      LIMIT_REQ_QUERY_RATE: ${LIMIT_REQ_QUERY_RATE:-10r/s}
     ulimits:
       nofile: { soft: 65535, hard: 65535 }   # nginx.conf: worker_rlimit_nofile
     ports:

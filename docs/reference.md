@@ -544,7 +544,7 @@ Har faylning boshidagi izohdan olinadi.
 | `backend/config/settings_test.py` | Test sozlamalari — `python manage.py test` avtomatik shuni ishlatadi (manage.py). |
 | `backend/config/urls.py` | — |
 
-### Backend testlari xaritasi (483 ta test)
+### Backend testlari xaritasi (484 ta test)
 
 Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl: `python manage.py test tests.security.test_files`.
 
@@ -579,7 +579,7 @@ Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl:
 | `backend/tests/hemis/test_sync_deanery.py` | 1 | HEMIS sinxronlash: fakultet dekanati HEMIS'dagi fakultet xodimlaridan olinadi (saytda qo'lda kiritilmaydi). |
 | `backend/tests/hemis/test_sync_subjects.py` | 3 | HEMIS sinxronlash: fakultetda o'qitiladigan fanlar o'quv rejalaridan (faqat so'nggi o'quv yili, takrorlanmasdan). |
 | `backend/tests/panel/test_cabinet_cms.py` | 8 | Kabinet → panel ko'prigi: sayt ichidagi kabinetdan yangilik/e'lon/tadbir yozish (rol ruxsatlari admin paneldagi bilan bir xil). |
-| `backend/tests/panel/test_collections.py` | 13 | Admin panel API (`/api/cms/*`): har bir kolleksiya uchun o'qish → o'zini PATCH → nusxa yaratish → o'chirish aylanishi, · `slow` |
+| `backend/tests/panel/test_collections.py` | 14 | Admin panel API (`/api/cms/*`): har bir kolleksiya uchun o'qish → o'zini PATCH → nusxa yaratish → o'chirish aylanishi, · `slow` |
 | `backend/tests/panel/test_legacy_files.py` | 5 | BRM: eski saytdagi hujjatlarni admin panel orqali serverga ko'chirish (`apps.pages.legacy_files`, /api/cms/panel/legacy-files). |
 | `backend/tests/panel/test_notifications.py` | 7 | Bildirishnomalar: hodisalar (post boshqa odam tomonidan o'zgardi/o'chdi, rol o'zgardi), faqat egasiga ko'rinishi |
 | `backend/tests/panel/test_pagination.py` | 5 | Sahifalash: har bir kolleksiyada barcha sahifalarni aylanib chiqqanda yozuvlar yo'qolmaydi va takrorlanmaydi; · `slow` |

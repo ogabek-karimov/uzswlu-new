@@ -21,6 +21,7 @@
     "@nuxt/icon": "^2.5.1",
     "@nuxtjs/i18n": "^10.6.0",
     "@tailwindcss/vite": "^4.3.3",
+    "ioredis": "^5.11.1",
     "nuxt": "4.6.4",
     "pdfjs-dist": "4.10.38",
     "tailwindcss": "^4.3.3",

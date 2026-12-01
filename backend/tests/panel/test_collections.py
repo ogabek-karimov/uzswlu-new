@@ -150,6 +150,20 @@ class SessionLifecycleTests(SeededTestCase):
         self.assertIn(self.login(password='wrong').status_code, (400, 401))
         self.assertIn(self.client.get('/api/cms/posts').status_code, (401, 403))
 
+    def test_anonymous_writes_rejected_without_500(self):
+        # Kirmagan mijoz har bir kolleksiyaga yozsa — 401/403 (avval PATCH yozuvni o'qib, scope() da None.role bilan 500 berardi)
+        for slug in REGISTRY:
+            for method in ('patch', 'delete'):
+                r = getattr(self.client, method)(f'/api/cms/{slug}/1', data='{"hidden": true}', content_type='application/json')
+                self.assertIn(r.status_code, (401, 403), f'{method.upper()} {slug}: {r.status_code}')
+            r = self.client.post(f'/api/cms/{slug}', data='{}', content_type='application/json')
+            self.assertIn(r.status_code, (401, 403, 405), f'POST {slug}: {r.status_code}')
+        # Versiyalar: ro'yxat faqat GET, qaytarish faqat POST — noto'g'ri metod 500 emas, 405
+        self.client.force_login(self.superadmin)
+        for base in ('/api/cms/posts/versions', '/api/cms/globals/settings/versions'):
+            self.assertEqual(self.client.post(base).status_code, 405, base)
+            self.assertEqual(self.client.get(f'{base}/1').status_code, 405, base)
+
     def test_login_me_logout(self):
         r = self.login()
         self.assertEqual(r.status_code, 200, r.content[:200])

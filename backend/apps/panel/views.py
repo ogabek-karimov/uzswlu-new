@@ -338,6 +338,9 @@ class DocView(PanelView):
         coll = collection_or_404(slug)
         if not coll:
             return error('Topilmadi', 404)
+        u = request.user
+        if not (u and u.is_authenticated and u.status != 'disabled'):  # kirmagan — yozuvni o'qimasdan rad (aks holda scope() None'da 500 berardi)
+            return error('Ruxsat yo‘q', 403)                           # ruxsat yozuv darajasida pastda (o'z profili, o'z posti)
 
         def update():
             obj = self.get_obj(coll, request, pk)
@@ -373,7 +376,9 @@ VERSION_FIELDS = {'parent': 'entity_id', 'createdAt': 'created_at', 'updatedAt':
 @extend_schema(tags=['Admin panel: versiyalar'])
 class VersionsView(PanelView):
     @extend_schema(summary='Saqlangan holatlar (post, sahifa)', parameters=LIST_PARAMS, responses=OpenApiTypes.OBJECT)
-    def get(self, request, slug):
+    def get(self, request, slug, vid=None):
+        if vid is not None:  # .../versions/<id> — faqat POST (qaytarish); GET bo'lsa 500 emas, 405
+            return error('Metod ruxsat etilmagan', 405)
         coll = collection_or_404(slug)
         if not coll or not coll.versions or not coll.can(request.user, 'read'):
             return error('Ruxsat yo‘q', 403)
@@ -388,7 +393,9 @@ class VersionsView(PanelView):
         return Response(paginate(qs, request.query_params, version_out))
 
     @extend_schema(summary='Shu holatga qaytarish', request=None, responses=OpenApiTypes.OBJECT)
-    def post(self, request, slug, vid):
+    def post(self, request, slug, vid=None):
+        if vid is None:  # .../versions — faqat GET (ro'yxat)
+            return error('Metod ruxsat etilmagan', 405)
         coll = collection_or_404(slug)
         if not coll or not coll.versions or not coll.can(request.user, 'update'):
             return error('Ruxsat yo‘q', 403)
@@ -452,7 +459,9 @@ def ensure_first_version(g, current: dict):
 @extend_schema(tags=['Admin panel: versiyalar'])
 class GlobalVersionsView(PanelView):
     @extend_schema(summary='Sozlamalar tarixi', parameters=LIST_PARAMS, responses=OpenApiTypes.OBJECT)
-    def get(self, request, slug):
+    def get(self, request, slug, vid=None):
+        if vid is not None:  # .../versions/<id> — faqat POST (qaytarish); GET bo'lsa 500 emas, 405
+            return error('Metod ruxsat etilmagan', 405)
         g = GLOBALS.get(slug)
         if not g or not g.versions or not g.can(request.user, 'update'):
             return error('Ruxsat yo‘q', 403)
@@ -463,7 +472,9 @@ class GlobalVersionsView(PanelView):
         return Response(paginate(qs, request.query_params, version_out))
 
     @extend_schema(summary='Shu holatga qaytarish', request=None, responses=OpenApiTypes.OBJECT)
-    def post(self, request, slug, vid):
+    def post(self, request, slug, vid=None):
+        if vid is None:  # .../versions — faqat GET (ro'yxat)
+            return error('Metod ruxsat etilmagan', 405)
         g = GLOBALS.get(slug)
         if not g or not g.versions or not g.can(request.user, 'update'):
             return error('Ruxsat yo‘q', 403)

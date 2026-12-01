@@ -142,7 +142,7 @@ def permissions_of(user) -> dict:
 
 def is_custom(user) -> bool:
     """Superadmindan boshqa har qanday rol: ruxsati bazadagi bo'limlari bo'yicha."""
-    return user.role not in SYSTEM_ROLES
+    return getattr(user, 'role', None) not in SYSTEM_ROLES  # kirmagan (None) — eng tor ruxsat
 
 
 def edits_all_posts(user) -> bool:
