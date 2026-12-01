@@ -45,6 +45,17 @@ const external = (url: string) => /^https?:\/\//.test(url)
 const tel = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`
 
 useSeo({ title: () => t('admission.title', { year: data.value?.year ?? '' }), description: () => lead.value })
+
+// «Qabul komissiyasi» kartasi: rang (admin) — fon, chap/o'ng qatlam va soya shu rangdan (o'rtasi shaffof — bino ko'rinadi)
+const contactCard = computed(() => {
+  const c = /^#[0-9a-f]{6}$/i.test(data.value?.contact.color ?? '') ? data.value!.contact.color! : '#3d8ee6'
+  const mix = (p: number) => `color-mix(in srgb, ${c} ${p}%, transparent)`
+  return {
+    image: data.value?.contact.image || '/images/admission-building.webp',
+    box: { backgroundColor: c, boxShadow: `0 34px 70px -34px ${mix(55)}` },
+    overlay: { background: `linear-gradient(90deg, ${mix(82)} 0%, ${mix(62)} 36%, ${mix(12)} 46%, ${mix(10)} 62%, ${mix(45)} 72%, ${mix(62)} 100%)` },
+  }
+})
 </script>
 
 <template>
@@ -205,11 +216,12 @@ useSeo({ title: () => t('admission.title', { year: data.value?.year ?? '' }), de
     <!-- Qabul komissiyasi -->
     <section id="contact" class="mx-auto max-w-7xl scroll-mt-32 px-4 py-24 sm:px-6 lg:px-8">
       <!-- Fon: asosiy bino surati, ustida och ko'k qatlam (yonlari yengil — bino ko'rinadi); chapda matn, o'ngda tugmalar -->
-      <div class="shine relative isolate flex flex-wrap items-center justify-between gap-8 overflow-hidden rounded-[32px] bg-[#3d8ee6] p-7 text-white shadow-[0_34px_70px_-34px_rgb(61_142_230/0.55)] sm:p-12">
-        <img src="/images/admission-building.webp" alt="" width="1727" height="521" loading="lazy" decoding="async" class="decor pointer-events-none absolute inset-y-0 left-[-5%] -z-20 h-full w-[116%] max-w-none object-cover object-[center_35%]">
-        <span class="decor pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(52_131_224/0.82)_0%,rgb(66_146_232/0.62)_36%,rgb(66_146_232/0.12)_46%,rgb(66_146_232/0.1)_62%,rgb(60_150_225/0.45)_72%,rgb(52_131_224/0.62)_100%)]" aria-hidden="true" />
+      <!-- Rang, fon rasmi va sarlavha — admin → Qabul yillari (bo'sh bo'lsa standart och ko'k va bino surati) -->
+      <div class="shine relative isolate flex flex-wrap items-center justify-between gap-8 overflow-hidden rounded-[32px] p-7 text-white sm:p-12" :style="contactCard.box">
+        <img :src="contactCard.image" alt="" width="1727" height="521" loading="lazy" decoding="async" class="decor pointer-events-none absolute inset-y-0 left-[-5%] -z-20 h-full w-[116%] max-w-none object-cover object-[center_35%]">
+        <span class="decor pointer-events-none absolute inset-0 -z-10" :style="contactCard.overlay" aria-hidden="true" />
         <div class="max-w-md">
-          <h2 class="font-display text-4xl leading-tight font-semibold [text-shadow:0_2px_12px_rgb(20_60_120/0.4)] sm:text-[40px]">{{ t('admissionPage.commission') }}</h2>
+          <h2 class="font-display text-4xl leading-tight font-semibold [text-shadow:0_2px_12px_rgb(20_60_120/0.4)] sm:text-[40px]">{{ data.contact.title || t('admissionPage.commission') }}</h2>
           <p class="mt-3 leading-relaxed text-white/90 [text-shadow:0_1px_8px_rgb(20_60_120/0.45)]">{{ data.contact.address }} · {{ data.contact.hours }}</p>
         </div>
         <div class="flex flex-wrap gap-3">

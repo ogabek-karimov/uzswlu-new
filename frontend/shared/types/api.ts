@@ -786,7 +786,8 @@ export interface Admission {
   documents: string[]
   documentsUrl?: string | null
   faq: { q: string; a: string }[]
-  contact: { address: string; hours: string; phone: string; telegram: string }
+  /** title/image — bo'sh bo'lsa standart; color — karta rangi (#rrggbb), admin → Qabul yillari */
+  contact: { address: string; hours: string; phone: string; telegram: string; title?: string | null; image?: string | null; color?: string }
   /** «Qabul bo'yicha ma'lumotlar» ichki sahifalari: Qabul fanlari, kvota, ijodiy imtihonlar… (docs — PDF soni) */
   guides?: { title: string; url: string; icon?: string | null; docs: number }[]
   /** Sahifa boshidagi matn (admin → Qabul yillari); bo'sh — sayt tarjimasi */

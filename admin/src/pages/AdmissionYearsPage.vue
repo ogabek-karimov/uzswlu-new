@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { api, type I18n, type Paginated } from '@/lib/api'
+import { api, type I18n, type MediaDoc, type Paginated } from '@/lib/api'
 import { SITE_URL } from '@/lib/constants'
 import EditorBar from '@/components/EditorBar.vue'
 import Icon from '@/components/Icon.vue'
 import I18nFields from '@/components/I18nFields.vue'
+import ImageField from '@/components/ImageField.vue'
 import ToggleSwitch from '@/components/ToggleSwitch.vue'
 import { askConfirm } from '@/lib/confirm'
 
@@ -24,6 +25,7 @@ const CARD_ICONS: { key: string; label: string }[] = [
 type Year = {
   id: number; year: string; slug: string; status: Status; public: boolean
   applyUrl: string; documents: I18n; documentsUrl: string; address: I18n; hours: I18n; phone: string; telegram: string
+  contactTitle: I18n; contactImage: MediaDoc | null; contactColor: string
   dates: DateRow[]; faq: FaqRow[]; programsCount: number
   lead: I18n; stepsTitle: I18n; steps: StepRow[]; cards: CardRow[]
 }
@@ -42,7 +44,7 @@ const notice = ref('')
 const newYear = ref('')
 
 async function load(keep?: number) {
-  const r = await api.get<Paginated<Year>>('/admission-years', { sort: '-year', limit: 100, depth: 0 })
+  const r = await api.get<Paginated<Year>>('/admission-years', { sort: '-year', limit: 100, depth: 1 })
   items.value = r.docs
   // Kirganda tahrir yopiq (hec bir yil tanlanmaydi) — faqat yangi oçilgan / faol qilingan yil oçiq qoladi
   const pick = keep ? items.value.find(y => y.id === keep) : null
@@ -74,8 +76,11 @@ async function save() {
   saving.value = true
   error.value = ''
   try {
-    const { year, applyUrl, documents, documentsUrl, address, hours, phone, telegram, dates, faq, lead, stepsTitle, steps, cards } = form
-    await api.patch(`/admission-years/${current.value.id}`, { year, applyUrl, documents, documentsUrl, address, hours, phone, telegram, dates, faq, lead, stepsTitle, steps, cards })
+    const { year, applyUrl, documents, documentsUrl, address, hours, phone, telegram, dates, faq, lead, stepsTitle, steps, cards, contactTitle, contactImage, contactColor } = form
+    await api.patch(`/admission-years/${current.value.id}`, {
+      year, applyUrl, documents, documentsUrl, address, hours, phone, telegram, dates, faq, lead, stepsTitle, steps, cards,
+      contactTitle, contactImage: contactImage?.id ?? null, contactColor,
+    })
     notice.value = `${year} saqlandi`
     await load()  // saqlangaç tahrir yopiladi
   }
@@ -207,6 +212,33 @@ function move<T>(list: T[] | undefined, i: number, d: number) {
         <div class="mt-3.5 grid gap-3.5">
           <I18nFields v-model="form.address" label="Qabul komissiyasi manzili" layout="rows" id-prefix="ay-addr" />
           <I18nFields v-model="form.hours" label="Iş vaqti" layout="rows" id-prefix="ay-hours" />
+          <!-- Sahifa pastidagi «Qabul komissiyasi» kartasi: sarlavha, fon rasmi, rang (bo'sh — standart) -->
+          <div class="rounded-2xl border border-line p-4">
+            <p class="text-sm font-bold">«Qabul komissiyasi» kartasi <span class="font-normal text-muted">— sahifa pastida; böş qoldirilsa standart</span></p>
+            <div class="mt-3 grid gap-3.5">
+              <I18nFields v-model="form.contactTitle" label="Sarlavha (böş — «Qabul komissiyasi»)" layout="rows" id-prefix="ay-ctitle" />
+              <div class="grid gap-3.5 sm:grid-cols-[1fr_auto] sm:items-start">
+                <ImageField :model-value="form.contactImage ?? null" label="Fon rasmi (böş — bosh bino surati)" folder="carousel" compact @update:model-value="m => (form.contactImage = m)" />
+                <div>
+                  <label for="ay-color" class="label">Rang</label>
+                  <div class="flex items-center gap-2">
+                    <input id="ay-color" v-model="form.contactColor" type="color" class="h-11 w-14 cursor-pointer rounded-xl border border-field bg-white p-1" aria-label="Rang tanlaş">
+                    <input v-model="form.contactColor" class="field w-28! font-mono" aria-label="Rang kodi" placeholder="#3d8ee6" maxlength="7">
+                  </div>
+                  <div class="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Tayyor ranglar">
+                    <button v-for="c in ['#3d8ee6', '#1258c8', '#16264f', '#0b5a43', '#5b4bc4', '#c5192d']" :key="c" type="button" class="size-7 rounded-lg ring-1 ring-black/10" :class="form.contactColor === c && 'ring-2 ring-ink ring-offset-2'" :style="{ background: c }" :aria-label="c" :aria-pressed="form.contactColor === c" @click="form.contactColor = c" />
+                  </div>
+                </div>
+              </div>
+              <!-- Kiçik körinish -->
+              <div class="relative isolate overflow-hidden rounded-2xl p-5 text-white" :style="{ backgroundColor: form.contactColor || '#3d8ee6' }" aria-label="Kartaning taxminiy körinişi">
+                <img :src="form.contactImage?.url || `${SITE_URL}/images/admission-building.webp`" alt="" class="absolute inset-0 -z-20 size-full object-cover">
+                <span class="absolute inset-0 -z-10" :style="{ background: `linear-gradient(90deg, color-mix(in srgb, ${form.contactColor || '#3d8ee6'} 82%, transparent), color-mix(in srgb, ${form.contactColor || '#3d8ee6'} 12%, transparent) 50%, color-mix(in srgb, ${form.contactColor || '#3d8ee6'} 62%, transparent))` }" />
+                <p class="font-display text-2xl font-semibold">{{ form.contactTitle?.uz || 'Qabul komissiyasi' }}</p>
+                <p class="mt-1 text-sm text-white/90">{{ form.address?.uz }} · {{ form.hours?.uz }}</p>
+              </div>
+            </div>
+          </div>
           <I18nFields v-model="form.documents" label="Kerakli hujjatlar (har qatorda bittadan)" textarea :rows="4" layout="rows" id-prefix="ay-docs" />
           <div><label for="ay-docurl" class="label">Hujjatlar röyxati havolasi</label><input id="ay-docurl" v-model="form.documentsUrl" class="field"></div>
         </div>

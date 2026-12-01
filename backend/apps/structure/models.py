@@ -206,6 +206,10 @@ class AdmissionYear(models.Model):
     steps_title = I18nField('Qadamlar sarlavhasi')
     steps = models.JSONField('Qadamlar ([{title, text}])', default=list, blank=True)
     cards = models.JSONField('Ma’lumot kartalari ([{icon, title, text, cta, url}])', default=list, blank=True)
+    # «Qabul komissiyasi» kartasi (sahifa pastida): sarlavha, fon rasmi va rangi — bo'sh bo'lsa standart
+    contact_title = I18nField('Qabul komissiyasi kartasi: sarlavha')
+    contact_image = models.ForeignKey('core.Media', null=True, blank=True, on_delete=models.SET_NULL, related_name='+', verbose_name='Qabul komissiyasi kartasi: fon rasmi')
+    contact_color = models.CharField('Qabul komissiyasi kartasi: rang', max_length=7, default='#3d8ee6')
 
     class Meta:
         verbose_name = 'Qabul yili'
