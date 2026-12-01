@@ -785,6 +785,8 @@ def admission_out(lang: str, year: str | None = None) -> dict | None:
         'contact': {'address': tr(a.address, lang), 'hours': tr(a.hours, lang), 'phone': a.phone, 'telegram': a.telegram,
                     # Karta ko'rinishi (admin → Qabul yillari): bo'sh bo'lsa sayt standart sarlavha/rasmni ko'rsatadi
                     'title': tr(a.contact_title, lang) or None, 'image': img(a.contact_image, 'hero'), 'color': a.contact_color or '#3d8ee6'},
+        # Sahifa boshidagi blok: fon rasmi va rangi (admin → Qabul yillari)
+        'hero': {'image': img(a.hero_image, 'hero'), 'color': a.hero_color or '#382b85'},
         # «Qabul bo'yicha ma'lumotlar» ichki sahifalari (Qabul fanlari, kvota, ijodiy imtihonlar…) — admin → Sahifalar
         'guides': admission_guides(lang),
         # Sahifa matnlari va kartalar — admin → Qabul yillari (bo'sh bo'lsa sayt o'z tarjimasini ko'rsatadi)

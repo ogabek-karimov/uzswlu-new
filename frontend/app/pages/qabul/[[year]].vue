@@ -46,6 +46,17 @@ const tel = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`
 
 useSeo({ title: () => t('admission.title', { year: data.value?.year ?? '' }), description: () => lead.value })
 
+// Sahifa boshidagi blok: rasm va rang (admin) — standart #382b85: quyuq indigo → binafsha (avvalgi ko'rinish)
+const heroLook = computed(() => {
+  const c = /^#[0-9a-f]{6}$/i.test(data.value?.hero?.color ?? '') ? data.value!.hero!.color : '#382b85'
+  const tone = (shade: string, p: number, a: number) => `color-mix(in srgb, color-mix(in srgb, ${c} ${p}%, ${shade}) ${a}%, transparent)`
+  return {
+    image: data.value?.hero?.image || '/images/main-building.webp',
+    box: { backgroundColor: `color-mix(in srgb, ${c} 55%, black)` },
+    overlay: { background: `linear-gradient(120deg, ${tone('black', 50, 96)} 0%, ${tone('black', 100, 86)} 45%, ${tone('white', 80, 70)} 100%)` },
+  }
+})
+
 // «Qabul komissiyasi» kartasi: rang (admin) — fon, chap/o'ng qatlam va soya shu rangdan (o'rtasi shaffof — bino ko'rinadi)
 const contactCard = computed(() => {
   const c = /^#[0-9a-f]{6}$/i.test(data.value?.contact.color ?? '') ? data.value!.contact.color! : '#3d8ee6'
@@ -62,11 +73,11 @@ const contactCard = computed(() => {
   <div v-if="data">
     <!-- Hero: ekran bo'ylab emas — pastdagi bo'limlar kengligida (max-w-7xl), burchaklari yumaloq karta -->
     <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
-    <section class="relative isolate overflow-hidden rounded-[28px] bg-brand-900 text-white sm:rounded-[32px]">
+    <section class="relative isolate overflow-hidden rounded-[28px] bg-brand-900 text-white sm:rounded-[32px]" :style="heroLook.box">
       <!-- Fon: asosiy bino surati, ustida chuqur indigo → binafsha gradient va mint/binafsha yog'dular -->
       <div class="decor pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-        <img src="/images/main-building.webp" alt="" width="1920" height="1080" loading="eager" class="bg-kb absolute inset-0 size-full object-cover opacity-35">
-        <span class="absolute inset-0 bg-[linear-gradient(120deg,rgb(28_21_72/0.96)_0%,rgb(56_43_133/0.86)_45%,rgb(91_75_190/0.7)_100%)]" />
+        <img :src="heroLook.image" alt="" width="1920" height="1080" loading="eager" class="bg-kb absolute inset-0 size-full object-cover opacity-35">
+        <span class="absolute inset-0" :style="heroLook.overlay" />
         <span class="absolute -top-40 -left-24 size-[34rem] rounded-full bg-accent-400/20 blur-3xl" />
         <span class="absolute -right-32 -bottom-48 size-[38rem] rounded-full bg-brand-400/35 blur-3xl" />
       </div>

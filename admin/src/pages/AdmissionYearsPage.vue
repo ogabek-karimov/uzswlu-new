@@ -5,7 +5,7 @@ import { SITE_URL } from '@/lib/constants'
 import EditorBar from '@/components/EditorBar.vue'
 import Icon from '@/components/Icon.vue'
 import I18nFields from '@/components/I18nFields.vue'
-import ImageField from '@/components/ImageField.vue'
+import LookField from '@/components/LookField.vue'
 import ToggleSwitch from '@/components/ToggleSwitch.vue'
 import { askConfirm } from '@/lib/confirm'
 
@@ -25,7 +25,7 @@ const CARD_ICONS: { key: string; label: string }[] = [
 type Year = {
   id: number; year: string; slug: string; status: Status; public: boolean
   applyUrl: string; documents: I18n; documentsUrl: string; address: I18n; hours: I18n; phone: string; telegram: string
-  contactTitle: I18n; contactImage: MediaDoc | null; contactColor: string
+  contactTitle: I18n; contactImage: MediaDoc | null; contactColor: string; heroImage: MediaDoc | null; heroColor: string
   dates: DateRow[]; faq: FaqRow[]; programsCount: number
   lead: I18n; stepsTitle: I18n; steps: StepRow[]; cards: CardRow[]
 }
@@ -76,10 +76,10 @@ async function save() {
   saving.value = true
   error.value = ''
   try {
-    const { year, applyUrl, documents, documentsUrl, address, hours, phone, telegram, dates, faq, lead, stepsTitle, steps, cards, contactTitle, contactImage, contactColor } = form
+    const { year, applyUrl, documents, documentsUrl, address, hours, phone, telegram, dates, faq, lead, stepsTitle, steps, cards, contactTitle, contactImage, contactColor, heroImage, heroColor } = form
     await api.patch(`/admission-years/${current.value.id}`, {
       year, applyUrl, documents, documentsUrl, address, hours, phone, telegram, dates, faq, lead, stepsTitle, steps, cards,
-      contactTitle, contactImage: contactImage?.id ?? null, contactColor,
+      contactTitle, contactImage: contactImage?.id ?? null, contactColor, heroImage: heroImage?.id ?? null, heroColor,
     })
     notice.value = `${year} saqlandi`
     await load()  // saqlangaç tahrir yopiladi
@@ -125,6 +125,12 @@ async function remove() {
   await load()
 }
 
+// Ko'rinish maydonlari (LookField v-model; bo'sh — standart)
+const field = <K extends 'heroImage' | 'contactImage' | 'heroColor' | 'contactColor'>(k: K, d: Year[K]) => computed({ get: () => (form[k] ?? d) as Year[K], set: (v: Year[K]) => { form[k] = v } })
+const heroImage = field('heroImage', null)
+const contactImage = field('contactImage', null)
+const heroColor = field('heroColor', '#382b85')
+const contactColor = field('contactColor', '#3d8ee6')
 const addDate = () => form.dates?.push({ title: {}, period: {}, current: false })
 const addFaq = () => form.faq?.push({ question: {}, answer: {} })
 const addStep = () => form.steps?.push({ title: {}, text: {} })
@@ -203,139 +209,155 @@ function move<T>(list: T[] | undefined, i: number, d: number) {
         </EditorBar>
         <p v-if="current.status === 'archive'" class="mt-2 text-sm text-muted">Arxiv: {{ current.programsCount }} ta yönaliş {{ current.year }} holatida saqlangan. Saytda: {{ current.public ? `/qabul/${current.slug}` : 'yaşirin' }}.</p>
 
-        <div class="mt-4 grid gap-3.5 sm:grid-cols-2">
-          <div><label for="ay-year" class="label">Öquv yili</label><input id="ay-year" v-model="form.year" class="field" placeholder="2027/2028"></div>
-          <div><label for="ay-apply" class="label">Ariza topşiriş havolasi</label><input id="ay-apply" v-model="form.applyUrl" class="field" placeholder="https://my.uzbmb.uz"></div>
-          <div><label for="ay-phone" class="label">Telefon</label><input id="ay-phone" v-model="form.phone" class="field"></div>
-          <div><label for="ay-tg" class="label">Telegram</label><input id="ay-tg" v-model="form.telegram" class="field"></div>
-        </div>
-        <div class="mt-3.5 grid gap-3.5">
-          <I18nFields v-model="form.address" label="Qabul komissiyasi manzili" layout="rows" id-prefix="ay-addr" />
-          <I18nFields v-model="form.hours" label="Iş vaqti" layout="rows" id-prefix="ay-hours" />
-          <!-- Sahifa pastidagi «Qabul komissiyasi» kartasi: sarlavha, fon rasmi, rang (bo'sh — standart) -->
-          <div class="rounded-2xl border border-line p-4">
-            <p class="text-sm font-bold">«Qabul komissiyasi» kartasi <span class="font-normal text-muted">— sahifa pastida; böş qoldirilsa standart</span></p>
-            <div class="mt-3 grid gap-3.5">
-              <I18nFields v-model="form.contactTitle" label="Sarlavha (böş — «Qabul komissiyasi»)" layout="rows" id-prefix="ay-ctitle" />
-              <div class="grid gap-3.5 sm:grid-cols-[1fr_auto] sm:items-start">
-                <ImageField :model-value="form.contactImage ?? null" label="Fon rasmi (böş — bosh bino surati)" folder="carousel" compact @update:model-value="m => (form.contactImage = m)" />
-                <div>
-                  <label for="ay-color" class="label">Rang</label>
-                  <div class="flex items-center gap-2">
-                    <input id="ay-color" v-model="form.contactColor" type="color" class="h-11 w-14 cursor-pointer rounded-xl border border-field bg-white p-1" aria-label="Rang tanlaş">
-                    <input v-model="form.contactColor" class="field w-28! font-mono" aria-label="Rang kodi" placeholder="#3d8ee6" maxlength="7">
+        <section class="mt-5 rounded-2xl border border-line p-4 sm:p-5">
+          <div class="flex items-start justify-between gap-3">
+            <div><h3 class="text-base font-bold"><span class="mr-1.5 text-muted">1.</span>Asosiy ma’lumot</h3><p class="mt-0.5 text-xs text-muted">Öquv yili va ariza havolasi.</p></div>
+          </div>
+          <div class="mt-3.5 grid gap-3.5 sm:grid-cols-2">
+            <div><label for="ay-year" class="label">Öquv yili</label><input id="ay-year" v-model="form.year" class="field" placeholder="2027/2028"></div>
+            <div><label for="ay-apply" class="label">Ariza topşiriş havolasi</label><input id="ay-apply" v-model="form.applyUrl" class="field" placeholder="https://my.uzbmb.uz"></div>
+          </div>
+        </section>
+        <section class="mt-5 rounded-2xl border border-line p-4 sm:p-5">
+          <div class="flex items-start justify-between gap-3">
+            <div><h3 class="text-base font-bold"><span class="mr-1.5 text-muted">2.</span>Sahifa boşi</h3><p class="mt-0.5 text-xs text-muted">Tepadagi katta blok: «Qabul 2026/2027», matn, fon va öng tomondagi qadamlar.</p></div>
+          </div>
+          <div class="mt-3.5 grid gap-3.5">
+            <I18nFields v-model="form.lead" label="Sarlavha ostidagi matn" textarea :rows="2" layout="rows" id-prefix="ay-lead" />
+            <LookField v-model:image="heroImage" v-model:color="heroColor" default-color="#382b85" :presets="['#382b85', '#1f2a6b', '#0b5a43', '#7a1f3d', '#16264f']" id-prefix="ay-hero" />
+            <div class="relative isolate overflow-hidden rounded-2xl p-5 text-white" :style="{ backgroundColor: heroColor }" aria-label="Taxminiy körinişi">
+              <img :src="form.heroImage?.url || `${SITE_URL}/images/main-building.webp`" alt="" class="absolute inset-0 -z-20 size-full object-cover opacity-35">
+              <span class="absolute inset-0 -z-10" :style="{ background: `linear-gradient(120deg, color-mix(in srgb, ${heroColor} 55%, black), color-mix(in srgb, ${heroColor} 86%, transparent))` }" />
+              <p class="font-display text-2xl font-semibold">Qabul {{ form.year }}</p>
+              <p class="mt-1 line-clamp-2 text-sm text-white/85">{{ form.lead?.uz }}</p>
+            </div>
+            <I18nFields v-model="form.stepsTitle" label="Qadamlar sarlavhasi (masalan, «Tört qadamda talaba böling»)" layout="rows" id-prefix="ay-st" />
+          </div>
+          <ol class="mt-3 grid gap-2.5">
+            <li v-for="(x, i) in form.steps" :key="i" class="rounded-[14px] border border-[#F0EEF6] p-3">
+              <div class="mb-2 flex items-center justify-between gap-2">
+                <span class="text-sm font-bold text-muted">{{ i + 1 }}-qadam</span>
+                <span class="flex gap-1">
+                  <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.steps, i, -1)">↑</button>
+                  <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.steps, i, 1)">↓</button>
+                  <button type="button" class="btn-ghost h-8 px-2 text-xs text-[#C5192D]" @click="form.steps?.splice(i, 1)">Öçiriş</button>
+                </span>
+              </div>
+              <div class="grid gap-2.5">
+                <I18nFields v-model="x.title" label="Qadam nomi" :id-prefix="`ay-s${i}t`" />
+                <I18nFields v-model="x.text" label="Izoh" :id-prefix="`ay-s${i}x`" />
+              </div>
+            </li>
+          </ol>
+          <div class="mt-2.5 flex items-center justify-between gap-2"><p v-if="!form.steps?.length" class="text-xs text-muted">Qadam yöq — saytda standart 4 qadam körinadi.</p><button type="button" class="btn-ghost ml-auto h-9 gap-1.5 text-sm" @click="addStep"><Icon name="plus" :size="15" /> Qadam qöşiş</button></div>
+        </section>
+        <section class="mt-5 rounded-2xl border border-line p-4 sm:p-5">
+          <div class="flex items-start justify-between gap-3">
+            <div><h3 class="text-base font-bold"><span class="mr-1.5 text-muted">3.</span>Ma’lumot kartalari</h3><p class="mt-0.5 text-xs text-muted">Yönalişlar röyxatidan keyingi kartalar (masalan, «Kontrakt narxlari»). Karta yöq bölsa — bölim saytda körinmaydi.</p></div>
+            <button type="button" class="btn-ghost h-9 shrink-0 gap-1.5 text-sm" @click="addCard"><Icon name="plus" :size="15" /> Karta</button>
+          </div>
+          <ol class="mt-2 grid gap-2.5">
+            <li v-for="(c, i) in form.cards" :key="i" class="rounded-[14px] border border-[#F0EEF6] p-3">
+              <div class="mb-2 flex items-center justify-between gap-2">
+                <span class="text-sm font-bold text-muted">{{ i + 1 }}-karta</span>
+                <span class="flex gap-1">
+                  <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.cards, i, -1)">↑</button>
+                  <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.cards, i, 1)">↓</button>
+                  <button type="button" class="btn-ghost h-8 px-2 text-xs text-[#C5192D]" @click="form.cards?.splice(i, 1)">Öçiriş</button>
+                </span>
+              </div>
+              <div class="grid gap-2.5">
+                <div class="grid gap-2.5 sm:grid-cols-2">
+                  <div>
+                    <label :for="`ay-c${i}i`" class="label">Belgi</label>
+                    <select :id="`ay-c${i}i`" v-model="c.icon" class="field">
+                      <option v-for="ic in CARD_ICONS" :key="ic.key" :value="ic.key">{{ ic.label }}</option>
+                    </select>
                   </div>
-                  <div class="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Tayyor ranglar">
-                    <button v-for="c in ['#3d8ee6', '#1258c8', '#16264f', '#0b5a43', '#5b4bc4', '#c5192d']" :key="c" type="button" class="size-7 rounded-lg ring-1 ring-black/10" :class="form.contactColor === c && 'ring-2 ring-ink ring-offset-2'" :style="{ background: c }" :aria-label="c" :aria-pressed="form.contactColor === c" @click="form.contactColor = c" />
-                  </div>
+                  <div><label :for="`ay-c${i}u`" class="label">Havola</label><input :id="`ay-c${i}u`" v-model="c.url" class="field" placeholder="/tolov-kontrakt-miqdori yoki https://…"></div>
                 </div>
+                <I18nFields v-model="c.title" label="Sarlavha" :id-prefix="`ay-c${i}t`" />
+                <I18nFields v-model="c.text" label="Matn" textarea :rows="2" :id-prefix="`ay-c${i}x`" />
+                <I18nFields v-model="c.cta" label="Tugma matni" :id-prefix="`ay-c${i}b`" />
               </div>
-              <!-- Kiçik körinish -->
-              <div class="relative isolate overflow-hidden rounded-2xl p-5 text-white" :style="{ backgroundColor: form.contactColor || '#3d8ee6' }" aria-label="Kartaning taxminiy körinişi">
-                <img :src="form.contactImage?.url || `${SITE_URL}/images/admission-building.webp`" alt="" class="absolute inset-0 -z-20 size-full object-cover">
-                <span class="absolute inset-0 -z-10" :style="{ background: `linear-gradient(90deg, color-mix(in srgb, ${form.contactColor || '#3d8ee6'} 82%, transparent), color-mix(in srgb, ${form.contactColor || '#3d8ee6'} 12%, transparent) 50%, color-mix(in srgb, ${form.contactColor || '#3d8ee6'} 62%, transparent))` }" />
-                <p class="font-display text-2xl font-semibold">{{ form.contactTitle?.uz || 'Qabul komissiyasi' }}</p>
-                <p class="mt-1 text-sm text-white/90">{{ form.address?.uz }} · {{ form.hours?.uz }}</p>
+            </li>
+          </ol>
+        </section>
+        <section class="mt-5 rounded-2xl border border-line p-4 sm:p-5">
+          <div class="flex items-start justify-between gap-3">
+            <div><h3 class="text-base font-bold"><span class="mr-1.5 text-muted">4.</span>Kerakli hujjatlar</h3><p class="mt-0.5 text-xs text-muted">Har qatorda bitta hujjat.</p></div>
+          </div>
+          <div class="mt-3.5 grid gap-3.5">
+            <I18nFields v-model="form.documents" label="Hujjatlar" textarea :rows="4" layout="rows" id-prefix="ay-docs" />
+            <div><label for="ay-docurl" class="label">Töliq röyxat havolasi</label><input id="ay-docurl" v-model="form.documentsUrl" class="field"></div>
+          </div>
+        </section>
+        <section class="mt-5 rounded-2xl border border-line p-4 sm:p-5">
+          <div class="flex items-start justify-between gap-3">
+            <div><h3 class="text-base font-bold"><span class="mr-1.5 text-muted">5.</span>Muhim sanalar</h3><p class="mt-0.5 text-xs text-muted">Qabul bosqiçlari va muddatlari.</p></div>
+            <button type="button" class="btn-ghost h-9 shrink-0 gap-1.5 text-sm" @click="addDate"><Icon name="plus" :size="15" /> Bosqiç</button>
+          </div>
+          <ol class="mt-2 grid gap-2.5">
+            <li v-for="(d, i) in form.dates" :key="i" class="rounded-[14px] border border-[#F0EEF6] p-3">
+              <div class="mb-2 flex items-center justify-between gap-2">
+                <span class="text-sm font-bold text-muted">{{ i + 1 }}-bosqiç</span>
+                <span class="flex gap-1">
+                  <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.dates, i, -1)">↑</button>
+                  <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.dates, i, 1)">↓</button>
+                  <button type="button" class="btn-ghost h-8 px-2 text-xs text-[#C5192D]" @click="form.dates?.splice(i, 1)">Öçiriş</button>
+                </span>
               </div>
+              <div class="grid gap-2.5">
+                <I18nFields v-model="d.title" label="Bosqiç nomi" :id-prefix="`ay-d${i}t`" />
+                <I18nFields v-model="d.period" label="Muddat" :id-prefix="`ay-d${i}p`" />
+                <ToggleSwitch v-model="d.current" label="Hozirgi bosqiç (saytda ajratib körsatiladi)" />
+              </div>
+            </li>
+          </ol>
+        </section>
+        <section class="mt-5 rounded-2xl border border-line p-4 sm:p-5">
+          <div class="flex items-start justify-between gap-3">
+            <div><h3 class="text-base font-bold"><span class="mr-1.5 text-muted">6.</span>Köp söraladigan savollar</h3><p class="mt-0.5 text-xs text-muted">Savol va javoblar.</p></div>
+            <button type="button" class="btn-ghost h-9 shrink-0 gap-1.5 text-sm" @click="addFaq"><Icon name="plus" :size="15" /> Savol</button>
+          </div>
+          <ol class="mt-2 grid gap-2.5">
+            <li v-for="(x, i) in form.faq" :key="i" class="rounded-[14px] border border-[#F0EEF6] p-3">
+              <div class="mb-2 flex items-center justify-between gap-2">
+                <span class="text-sm font-bold text-muted">{{ i + 1 }}-savol</span>
+                <span class="flex gap-1">
+                  <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.faq, i, -1)">↑</button>
+                  <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.faq, i, 1)">↓</button>
+                  <button type="button" class="btn-ghost h-8 px-2 text-xs text-[#C5192D]" @click="form.faq?.splice(i, 1)">Öçiriş</button>
+                </span>
+              </div>
+              <div class="grid gap-2.5">
+                <I18nFields v-model="x.question" label="Savol" :id-prefix="`ay-f${i}q`" />
+                <I18nFields v-model="x.answer" label="Javob" textarea :rows="3" :id-prefix="`ay-f${i}a`" />
+              </div>
+            </li>
+          </ol>
+        </section>
+        <section class="mt-5 rounded-2xl border border-line p-4 sm:p-5">
+          <div class="flex items-start justify-between gap-3">
+            <div><h3 class="text-base font-bold"><span class="mr-1.5 text-muted">7.</span>Qabul komissiyasi kartasi</h3><p class="mt-0.5 text-xs text-muted">Sahifa pastidagi karta: sarlavha, manzil, aloqa, fon rasmi va rangi.</p></div>
+          </div>
+          <div class="mt-3.5 grid gap-3.5">
+            <I18nFields v-model="form.contactTitle" label="Sarlavha (böş — «Qabul komissiyasi»)" layout="rows" id-prefix="ay-ctitle" />
+            <I18nFields v-model="form.address" label="Manzil" layout="rows" id-prefix="ay-addr" />
+            <I18nFields v-model="form.hours" label="Iş vaqti" layout="rows" id-prefix="ay-hours" />
+            <div class="grid gap-3.5 sm:grid-cols-2">
+              <div><label for="ay-phone" class="label">Telefon</label><input id="ay-phone" v-model="form.phone" class="field"></div>
+              <div><label for="ay-tg" class="label">Telegram</label><input id="ay-tg" v-model="form.telegram" class="field"></div>
+            </div>
+            <LookField v-model:image="contactImage" v-model:color="contactColor" default-color="#3d8ee6" :presets="['#3d8ee6', '#1258c8', '#16264f', '#0b5a43', '#5b4bc4', '#c5192d']" id-prefix="ay-contact" />
+            <div class="relative isolate overflow-hidden rounded-2xl p-5 text-white" :style="{ backgroundColor: contactColor }" aria-label="Taxminiy körinişi">
+              <img :src="form.contactImage?.url || `${SITE_URL}/images/admission-building.webp`" alt="" class="absolute inset-0 -z-20 size-full object-cover">
+              <span class="absolute inset-0 -z-10" :style="{ background: `linear-gradient(90deg, color-mix(in srgb, ${contactColor} 82%, transparent), color-mix(in srgb, ${contactColor} 12%, transparent) 50%, color-mix(in srgb, ${contactColor} 62%, transparent))` }" />
+              <p class="font-display text-2xl font-semibold">{{ form.contactTitle?.uz || 'Qabul komissiyasi' }}</p>
+              <p class="mt-1 text-sm text-white/90">{{ form.address?.uz }} · {{ form.hours?.uz }}</p>
             </div>
           </div>
-          <I18nFields v-model="form.documents" label="Kerakli hujjatlar (har qatorda bittadan)" textarea :rows="4" layout="rows" id-prefix="ay-docs" />
-          <div><label for="ay-docurl" class="label">Hujjatlar röyxati havolasi</label><input id="ay-docurl" v-model="form.documentsUrl" class="field"></div>
-        </div>
-
-        <!-- Sahifa boşi: hero matni va «Tört qadamda talaba böling» -->
-        <div class="mt-6 flex items-center justify-between"><h3 class="text-base font-bold">Sahifa boşi</h3><button type="button" class="btn-ghost h-10 gap-1.5 text-sm" @click="addStep"><Icon name="plus" :size="15" /> Qadam</button></div>
-        <div class="mt-2 grid gap-3.5">
-          <I18nFields v-model="form.lead" label="Sarlavha ostidagi matn" textarea :rows="2" layout="rows" id-prefix="ay-lead" />
-          <I18nFields v-model="form.stepsTitle" label="Qadamlar sarlavhasi" layout="rows" id-prefix="ay-st" />
-        </div>
-        <ol class="mt-2.5 grid gap-2.5">
-          <li v-for="(x, i) in form.steps" :key="i" class="rounded-[14px] border border-[#F0EEF6] p-3">
-            <div class="mb-2 flex items-center justify-between gap-2">
-              <span class="text-sm font-bold text-muted">{{ i + 1 }}-qadam</span>
-              <span class="flex gap-1">
-                <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.steps, i, -1)">↑</button>
-                <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.steps, i, 1)">↓</button>
-                <button type="button" class="btn-ghost h-8 px-2 text-xs text-[#C5192D]" @click="form.steps?.splice(i, 1)">Öçiriş</button>
-              </span>
-            </div>
-            <div class="grid gap-2.5">
-              <I18nFields v-model="x.title" label="Qadam nomi" :id-prefix="`ay-s${i}t`" />
-              <I18nFields v-model="x.text" label="Izoh" :id-prefix="`ay-s${i}x`" />
-            </div>
-          </li>
-        </ol>
-        <p v-if="!form.steps?.length" class="mt-2 text-xs text-muted">Qadam yöq — saytda standart 4 qadam körinadi.</p>
-
-        <!-- Ma'lumot kartalari (kontrakt narxlari, grantlar…) -->
-        <div class="mt-6 flex items-center justify-between"><h3 class="text-base font-bold">Ma’lumot kartalari</h3><button type="button" class="btn-ghost h-10 gap-1.5 text-sm" @click="addCard"><Icon name="plus" :size="15" /> Karta</button></div>
-        <p class="mt-1 text-xs text-muted">Yönalişlar röyxatidan keyingi kartalar (masalan, «Kontrakt narxlari», «Grant va stipendiyalar»). Karta yöq bölsa — bu bölim saytda körinmaydi.</p>
-        <ol class="mt-2 grid gap-2.5">
-          <li v-for="(c, i) in form.cards" :key="i" class="rounded-[14px] border border-[#F0EEF6] p-3">
-            <div class="mb-2 flex items-center justify-between gap-2">
-              <span class="text-sm font-bold text-muted">{{ i + 1 }}-karta</span>
-              <span class="flex gap-1">
-                <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.cards, i, -1)">↑</button>
-                <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.cards, i, 1)">↓</button>
-                <button type="button" class="btn-ghost h-8 px-2 text-xs text-[#C5192D]" @click="form.cards?.splice(i, 1)">Öçiriş</button>
-              </span>
-            </div>
-            <div class="grid gap-2.5">
-              <div class="grid gap-2.5 sm:grid-cols-2">
-                <div>
-                  <label :for="`ay-c${i}i`" class="label">Belgi</label>
-                  <select :id="`ay-c${i}i`" v-model="c.icon" class="field">
-                    <option v-for="ic in CARD_ICONS" :key="ic.key" :value="ic.key">{{ ic.label }}</option>
-                  </select>
-                </div>
-                <div><label :for="`ay-c${i}u`" class="label">Havola</label><input :id="`ay-c${i}u`" v-model="c.url" class="field" placeholder="/tolov-kontrakt-miqdori yoki https://…"></div>
-              </div>
-              <I18nFields v-model="c.title" label="Sarlavha" :id-prefix="`ay-c${i}t`" />
-              <I18nFields v-model="c.text" label="Matn" textarea :rows="2" :id-prefix="`ay-c${i}x`" />
-              <I18nFields v-model="c.cta" label="Tugma matni" :id-prefix="`ay-c${i}b`" />
-            </div>
-          </li>
-        </ol>
-
-        <!-- Muhim sanalar -->
-        <div class="mt-6 flex items-center justify-between"><h3 class="text-base font-bold">Muhim sanalar</h3><button type="button" class="btn-ghost h-10 gap-1.5 text-sm" @click="addDate"><Icon name="plus" :size="15" /> Bosqiç</button></div>
-        <ol class="mt-2 grid gap-2.5">
-          <li v-for="(d, i) in form.dates" :key="i" class="rounded-[14px] border border-[#F0EEF6] p-3">
-            <div class="mb-2 flex items-center justify-between gap-2">
-              <span class="text-sm font-bold text-muted">{{ i + 1 }}-bosqiç</span>
-              <span class="flex gap-1">
-                <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.dates, i, -1)">↑</button>
-                <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.dates, i, 1)">↓</button>
-                <button type="button" class="btn-ghost h-8 px-2 text-xs text-[#C5192D]" @click="form.dates?.splice(i, 1)">Öçiriş</button>
-              </span>
-            </div>
-            <div class="grid gap-2.5">
-              <I18nFields v-model="d.title" label="Bosqiç nomi" :id-prefix="`ay-d${i}t`" />
-              <I18nFields v-model="d.period" label="Muddat" :id-prefix="`ay-d${i}p`" />
-              <ToggleSwitch v-model="d.current" label="Hozirgi bosqiç (saytda ajratib körsatiladi)" />
-            </div>
-          </li>
-        </ol>
-
-        <!-- Savol-javob -->
-        <div class="mt-6 flex items-center justify-between"><h3 class="text-base font-bold">Köp söraladigan savollar</h3><button type="button" class="btn-ghost h-10 gap-1.5 text-sm" @click="addFaq"><Icon name="plus" :size="15" /> Savol</button></div>
-        <ol class="mt-2 grid gap-2.5">
-          <li v-for="(x, i) in form.faq" :key="i" class="rounded-[14px] border border-[#F0EEF6] p-3">
-            <div class="mb-2 flex items-center justify-between gap-2">
-              <span class="text-sm font-bold text-muted">{{ i + 1 }}-savol</span>
-              <span class="flex gap-1">
-                <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.faq, i, -1)">↑</button>
-                <button type="button" class="btn-ghost h-8 px-2 text-xs" @click="move(form.faq, i, 1)">↓</button>
-                <button type="button" class="btn-ghost h-8 px-2 text-xs text-[#C5192D]" @click="form.faq?.splice(i, 1)">Öçiriş</button>
-              </span>
-            </div>
-            <div class="grid gap-2.5">
-              <I18nFields v-model="x.question" label="Savol" :id-prefix="`ay-f${i}q`" />
-              <I18nFields v-model="x.answer" label="Javob" textarea :rows="3" :id-prefix="`ay-f${i}a`" />
-            </div>
-          </li>
-        </ol>
-
+        </section>
         <p class="mt-5 text-xs text-muted">Yönalişlar HEMIS'dan keladi — saytda körinadiganlarini «Qabul yönalişlari» bölimida belgilang. Yil arxivga ötganda ular şu yil uçun saqlab qolinadi.</p>
       </form>
     </div>

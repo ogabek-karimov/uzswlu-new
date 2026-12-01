@@ -210,6 +210,9 @@ class AdmissionYear(models.Model):
     contact_title = I18nField('Qabul komissiyasi kartasi: sarlavha')
     contact_image = models.ForeignKey('core.Media', null=True, blank=True, on_delete=models.SET_NULL, related_name='+', verbose_name='Qabul komissiyasi kartasi: fon rasmi')
     contact_color = models.CharField('Qabul komissiyasi kartasi: rang', max_length=7, default='#3d8ee6')
+    # Sahifa boshidagi blok (hero): fon rasmi va rangi — bo'sh bo'lsa standart
+    hero_image = models.ForeignKey('core.Media', null=True, blank=True, on_delete=models.SET_NULL, related_name='+', verbose_name='Sahifa boshi: fon rasmi')
+    hero_color = models.CharField('Sahifa boshi: rang', max_length=7, default='#382b85')
 
     class Meta:
         verbose_name = 'Qabul yili'

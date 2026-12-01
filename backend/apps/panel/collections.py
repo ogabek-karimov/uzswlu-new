@@ -890,6 +890,7 @@ class AdmissionYears(Collection):
             'applyUrl': e.apply_url, 'documents': i18n_out(e.documents), 'documentsUrl': e.documents_url,
             'address': i18n_out(e.address), 'hours': i18n_out(e.hours), 'phone': e.phone, 'telegram': e.telegram,
             'contactTitle': i18n_out(e.contact_title), 'contactImage': media_out(e.contact_image, depth), 'contactColor': e.contact_color,
+            'heroImage': media_out(e.hero_image, depth), 'heroColor': e.hero_color,
             'dates': [{'title': i18n_out(d.title), 'period': i18n_out(d.period), 'current': d.current} for d in e.dates.all()],
             'faq': [{'question': i18n_out(x.question), 'answer': i18n_out(x.answer)} for x in e.faq.all()],
             'lead': i18n_out(e.lead), 'stepsTitle': i18n_out(e.steps_title),
@@ -925,11 +926,14 @@ class AdmissionYears(Collection):
                                 'text': i18n_in(x.get('text')), 'cta': i18n_in(x.get('cta')), 'url': url})
         if 'contactImage' in data:
             e.contact_image = media_ref(data.get('contactImage'))
-        if 'contactColor' in data:
-            color = text(data.get('contactColor')).lower() or '#3d8ee6'
-            if not re.fullmatch(r'#[0-9a-f]{6}', color):
-                raise ValidationError('Rang #3d8ee6 ko‘rinishida bo‘lsin')
-            e.contact_color = color
+        for key, attr, default in (('contactColor', 'contact_color', '#3d8ee6'), ('heroColor', 'hero_color', '#382b85')):
+            if key in data:
+                color = text(data.get(key)).lower() or default
+                if not re.fullmatch(r'#[0-9a-f]{6}', color):
+                    raise ValidationError(f'Rang {default} ko‘rinishida bo‘lsin')
+                setattr(e, attr, color)
+        if 'heroImage' in data:
+            e.hero_image = media_ref(data.get('heroImage'))
         m = re.fullmatch(r'(\d{4})/(\d{4})', e.year or '')
         if not m or int(m.group(2)) != int(m.group(1)) + 1:
             raise ValidationError('O‘quv yili 2027/2028 ko‘rinishida bo‘lsin (ikkinchi yil birinchisidan bitta katta)')
@@ -939,7 +943,7 @@ class AdmissionYears(Collection):
             e.status = 'draft'
             src = AdmissionYear.objects.filter(pk=data.get('copyFrom')).first() if data.get('copyFrom') else None
             if src:
-                for f in ('apply_url', 'documents', 'documents_url', 'address', 'hours', 'phone', 'telegram', 'lead', 'steps_title', 'steps', 'cards', 'contact_title', 'contact_image', 'contact_color'):
+                for f in ('apply_url', 'documents', 'documents_url', 'address', 'hours', 'phone', 'telegram', 'lead', 'steps_title', 'steps', 'cards', 'contact_title', 'contact_image', 'contact_color', 'hero_image', 'hero_color'):
                     if not data.get({'apply_url': 'applyUrl', 'documents_url': 'documentsUrl', 'steps_title': 'stepsTitle'}.get(f, f)):
                         setattr(e, f, deepcopy(getattr(src, f)))
             fill_admission_defaults(e)

@@ -1560,6 +1560,13 @@ components:
             title: { type: [string, 'null'], description: 'Qabul komissiyasi kartasi sarlavhasi (bo''sh — standart)' }
             image: { type: [string, 'null'], description: 'Karta fon rasmi (bo''sh — standart bino surati)' }
             color: { type: string, pattern: '^#[0-9a-f]{6}$', example: '#3d8ee6', description: Karta rangi }
+        hero:
+          type: object
+          description: Sahifa boshidagi blok ko'rinishi (admin → Qabul yillari)
+          required: [color]
+          properties:
+            image: { type: [string, 'null'], description: 'Fon rasmi (bo''sh — standart bino surati)' }
+            color: { type: string, pattern: '^#[0-9a-f]{6}$', example: '#382b85', description: Fon rangi }
         guides:
           type: array
           description: "«Qabul bo'yicha ma'lumotlar» ichki sahifalari (Qabul fanlari, kvota, ijodiy imtihonlar…)"
