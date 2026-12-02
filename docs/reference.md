@@ -548,7 +548,7 @@ Har faylning boshidagi izohdan olinadi.
 | `backend/config/settings_test.py` | Test sozlamalari — `python manage.py test` avtomatik shuni ishlatadi (manage.py). |
 | `backend/config/urls.py` | — |
 
-### Backend testlari xaritasi (488 ta test)
+### Backend testlari xaritasi (490 ta test)
 
 Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl: `python manage.py test tests.security.test_files`.
 
@@ -567,6 +567,7 @@ Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl:
 | `backend/tests/api/test_page_staff.py` | 12 | Sahifadagi bo'lim xodimlari (masalan, «Axborot-resurs markazi»): HEMIS'dan avtomatik, admin zaxirasi, karta kontaktlari. |
 | `backend/tests/api/test_post_neighbors.py` | 1 |  |
 | `backend/tests/api/test_search.py` | 9 | Sayt qidiruvi (GET /search): nima qidiriladi va yozuv farqlari (tutuq, yangi alifbo, kirill, qo'shimchalar). |
+| `backend/tests/api/test_search_throttle.py` | 2 | Qidiruv chegarasi (THROTTLE_SEARCH) tashrifchi bo'yicha: sayt serveri (Nuxt) token bilan so'raydi va tashrifchining IP'sini |
 | `backend/tests/api/test_showcase_intro.py` | 1 |  |
 | `backend/tests/api/test_swagger.py` | 13 | Swagger to'liqligi: kodda ishlaydigan har bir amal hujjatda bo'lishi shart (yangi endpoint/kolleksiya qo'shilganda |
 | `backend/tests/api/test_swagger_roles.py` | 5 | Swagger «Rollar» bo'limi va `x-roles` bazadagi rollardan: superadmin yaratgan rol ham, o'zgartirilgan ruxsat ham darhol ko'rinadi. |

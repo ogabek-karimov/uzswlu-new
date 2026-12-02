@@ -1096,6 +1096,8 @@
     "open": "打开",
     "empty": "未找到与“{q}”相关的内容",
     "emptyHint": "请尝试其他写法或更短的关键词。",
+    "tooMany": "搜索请求过于频繁",
+    "tooManyHint": "请一分钟后再试。",
     "notFound": "没有找到需要的内容？",
     "popular": "热门搜索：",
     "scholarships": "奖学金"

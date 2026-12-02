@@ -93,8 +93,22 @@ export function backendFetch<T>(event: H3Event, path: string, query?: Record<str
     baseURL: apiBase,
     query,
     timeout: 8000,
-    headers: apiToken ? { Authorization: `Bearer ${apiToken}` } : undefined,
+    headers: backendHeaders(event, apiToken),
   }), mediaOrigins(event)))
+}
+
+/**
+ * Token + tashrifchining IP'si. Backend so'rov chegaralarini (masalan qidiruv — `THROTTLE_SEARCH`, 40/min) IP bo'yicha
+ * sanaydi; IP uzatilmasa barcha tashrifchilar sayt serveri IP'sidan bitta odam bo'lib ko'rinardi va chegara butun saytga
+ * qo'llanardi (daqiqada 41-qidiruvdan keyin hamma uchun xato). nginx `X-Forwarded-For` ni o'zi qo'yadi (soxtalashtirib bo'lmaydi),
+ * backend uni `NUM_PROXIES` bo'yicha o'qiydi.
+ */
+function backendHeaders(event: H3Event, apiToken?: string): Record<string, string> | undefined {
+  const headers: Record<string, string> = {}
+  if (apiToken) headers.Authorization = `Bearer ${apiToken}`
+  const ip = getRequestIP(event, { xForwardedFor: true })
+  if (ip) headers['X-Forwarded-For'] = ip
+  return Object.keys(headers).length ? headers : undefined
 }
 
 /** O'zimizning CMS (Payload) ochiq API'si: yangiliklar, e'lonlar, tadbirlar */

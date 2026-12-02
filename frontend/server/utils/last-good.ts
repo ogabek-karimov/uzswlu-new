@@ -9,6 +9,8 @@
  *    404/422 kabi 4xx — haqiqiy javob, shuning uchun o'z holicha yuqoriga uzatiladi.
  *  - Xato bo'lgach `cooldownMs` davomida backendga bormaydi: har so'rov 8 soniya kutib qotmaydi
  *    va o'lik backend ortiqcha yuk olmaydi. Keyin bitta so'rov «tekshiruv» sifatida boradi.
+ *    429 (bitta tashrifchining so'rov chegarasi, masalan qidiruv) cooldown BOSHLAMAYDI: backend sog', aks holda
+ *    bitta odamning ko'p qidiruvi butun saytni 15 soniya eski nusxaga o'tkazardi (sinov 2026-12-02).
  *  - Backendga umuman yetib bo'lmasa (tarmoq/DNS/timeout yoki 502/503/504) va so'ralgan ma'lumotning
  *    eski nusxasi yo'q bo'lsa — cooldown ichida kutmay darhol 503 xato qaytadi (oldin keshda yo'q har
  *    ma'lumot 8 s kutardi, sahifa 16–32 s qotib, baribir chala chiqardi). Bitta endpoint'ning 500/429 xatosi
@@ -46,6 +48,11 @@ export interface LastGoodResult<T> {
   value: T
   /** Eski javob bo'lsa — uning yoshi (ms) */
   staleAgeMs?: number
+}
+
+function statusOf(error: unknown): number | undefined {
+  const e = error as { status?: number, statusCode?: number, response?: { status?: number } } | null
+  return e?.status ?? e?.statusCode ?? e?.response?.status
 }
 
 /** Backend ishlamayotganini bildiruvchi xato: tarmoq/timeout (status yo'q), 5xx yoki 429 */
@@ -136,7 +143,7 @@ export function createLastGood(options: LastGoodOptions) {
         return value
       }
       catch (error) {
-        if (isBackendFailure(error)) {
+        if (isBackendFailure(error) && statusOf(error) !== 429) {
           downUntil = now() + options.cooldownMs
           unreachable = isBackendDown(error)
           if (onWarn && now() - lastWarn > options.cooldownMs) {

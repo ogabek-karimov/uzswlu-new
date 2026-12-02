@@ -1096,6 +1096,8 @@
     "open": "Oçiş",
     "empty": "“{q}” böyiça heç narsa topilmadi",
     "emptyHint": "Sözni boşqaça yozib köring yoki qisqaroq sörov bering.",
+    "tooMany": "Qidiruv sörovlari juda köp",
+    "tooManyHint": "Bir daqiqadan keyin qayta urinib köring.",
     "notFound": "Kerakli narsani topmadingizmi?",
     "popular": "Köp qidiriladi:",
     "scholarships": "Stipendiyalar"

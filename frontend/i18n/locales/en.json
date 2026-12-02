@@ -1096,6 +1096,8 @@
     "open": "Open",
     "empty": "Nothing found for “{q}”",
     "emptyHint": "Try different wording or a shorter query.",
+    "tooMany": "Too many searches",
+    "tooManyHint": "Please try again in a minute.",
     "notFound": "Didn’t find what you need?",
     "popular": "Popular searches:",
     "scholarships": "Scholarships"

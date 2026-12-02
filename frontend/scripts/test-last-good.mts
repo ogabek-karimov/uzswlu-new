@@ -83,6 +83,11 @@ await assert.rejects(lg.run('e1', bad(500)))
 calls = 0; assert.deepEqual(await lg.run('e2', ok('z')), { value: 'z' }); assert.equal(calls, 1)
 lg = mk(); await assert.rejects(lg.run('e1', bad(429)))
 calls = 0; assert.deepEqual(await lg.run('e3', ok('z')), { value: 'z' }); assert.equal(calls, 1)
+// 13b. 429 (bitta tashrifchining chegarasi) cooldown boshlamaydi: keshdagi boshqa kalit ham backenddan YANGI olinadi
+lg = mk(); t = 0
+await lg.run('e4', ok('eski')); t += 1e3
+await assert.rejects(lg.run('qidiruv', bad(429)))
+calls = 0; assert.deepEqual(await lg.run('e4', ok('yangi')), { value: 'yangi' }); assert.equal(calls, 1)
 
 // 14. isBackendDown
 assert.equal(isBackendDown(err()), true)

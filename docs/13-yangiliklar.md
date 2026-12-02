@@ -2,6 +2,15 @@
 
 Eng yangisi tepada. **Har bir o‘zgarishdan keyin shu yerga yozing** (qoida: `CLAUDE.md`). Format: sana sarlavha, so‘ng toifa bo‘yicha qisqa punktlar; har yozuv oxirida commit.
 
+## 2026-12-02
+
+- **Versiya — 1.23.0** (yangi ish kunining birinchi push'i: minor +1). `admin/src/lib/constants.ts`, `admin/package.json`.
+- **Xavfsizlik va barqarorlik: qidiruv chegarasi butun saytga emas, har bir tashrifchiga** — lokal prod'da 14 000 so‘rovli yuklama sinovi o‘tkazildi: 5xx yo‘q, uzilish yo‘q. API'dagi 429 — bitta IP'dan 30 ulanish chegarasi (nginx himoyasi). Sinovda ikki muammo topildi:
+  - **Qidiruv chegarasi (`THROTTLE_SEARCH`, 40/min) haqiqiy serverda butun saytga qo‘llanardi.** Sayt serveri (Nuxt) backend'ga tashrifchining IP'sini uzatmasdi, shuning uchun hamma tashrifchi sayt serveri IP'sidan bitta odam bo‘lib ko‘rinardi. Natijada butun sayt bo‘yicha daqiqasiga 41-qidiruvdan keyin hamma uchun xato chiqardi (lokal prod `DEBUG=true` bo‘lgani uchun bu yerda chegara o‘chiq edi va sezilmagan). Endi Nuxt backend'ga `X-Forwarded-For` bilan tashrifchi IP'sini uzatadi (nginx uni o‘zi qo‘yadi, soxtalashtirib bo‘lmaydi). Tekshirildi (`DEBUG=false`): 45 xil tashrifchi — hammasi 200; bitta tashrifchi — 40 tadan keyin 429, boshqalarga ta’sir qilmaydi.
+  - **Bitta 429 butun saytni 15 soniya eski nusxaga o‘tkazardi.** «Oxirgi yaxshi javob» qatlami 429 ni «backend ishlamayapti» deb hisoblab, cooldown boshlardi: bu vaqtda keshda nusxasi bor hamma sahifa backend'ga bormay eski nusxadan berilardi (admin o‘zgarishi kechikardi). Endi 429 cooldown boshlamaydi.
+  - Qidiruv sahifasi: daqiqada juda ko‘p qidirgan tashrifchiga bo‘sh sahifa o‘rniga «Qidiruv so‘rovlari juda ko‘p — bir daqiqadan keyin qayta urinib ko‘ring» (4 tilda).
+  - `frontend/server/utils/backend.ts`, `frontend/server/utils/last-good.ts`, `frontend/app/pages/search.vue`, `frontend/i18n/locales/*.json`; testlar `frontend/scripts/test-last-good.mts`, `backend/tests/api/test_search_throttle.py`.
+
 ## 2026-12-01
 
 - **Qabul komissiyasi kartasi: standart rang — to‘q ko‘k #16264f** (avval och ko‘k #3d8ee6). Admin’da «Standart rang» va tayyor ranglarning birinchisi shu; eski standartda qolgan yillar migratsiyada yangisiga o‘tkazildi (`structure.0019`).

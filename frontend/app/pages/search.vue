@@ -15,7 +15,7 @@ const q = computed(() => str(route.query.q).trim())
 const type = computed(() => (KINDS as string[]).includes(str(route.query.type)) ? str(route.query.type) as SearchKind : '')
 const page = computed(() => Math.max(1, Number.parseInt(str(route.query.page), 10) || 1))
 
-const { data, status } = await useFetch<SearchResults>('/api/search', {
+const { data, status, error } = await useFetch<SearchResults>('/api/search', {
   key: 'search',
   query: { lang: locale, q, type, page },
 })
@@ -117,6 +117,12 @@ useSeo({ title: () => (q.value ? `${q.value} — ${t('search.title')}` : t('sear
 
         <AppPagination :page="page" :total-pages="totalPages" class="mt-8" />
       </template>
+      <!-- Bitta tashrifchi daqiqada juda ko'p qidirdi (backend chegarasi THROTTLE_SEARCH) -->
+      <div v-else-if="q && error?.statusCode === 429" role="status" class="rounded-3xl border border-dashed border-brand-200 bg-white px-6 py-14 text-center">
+        <Icon name="lucide:timer" class="mx-auto size-10 text-brand-300" />
+        <p class="mt-4 text-lg font-semibold">{{ t('search.tooMany') }}</p>
+        <p class="mt-1 text-muted">{{ t('search.tooManyHint') }}</p>
+      </div>
 
       <div class="mt-8 rounded-[22px] bg-brand-50 p-6">
         <p class="font-semibold">{{ t('search.notFound') }}</p>
