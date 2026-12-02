@@ -21,5 +21,19 @@ export default defineEventHandler(async (event): Promise<SearchResults> => {
     return getMockSearch(lang, { q, type, page, perPage }, posts)
   }
 
-  return backendFetch<SearchResults>(event, '/search', { lang, q, type, page, perPage })
+  try {
+    return await backendFetch<SearchResults>(event, '/search', { lang, q, type, page, perPage })
+  }
+  catch (error) {
+    // Tashrifchi daqiqada juda ko'p qidirdi (backend THROTTLE_SEARCH) — kutilgan holat, xato emas: toza 429 qaytaramiz.
+    // Aks holda Nitro uni «[request error] [unhandled]» deb to'liq xato izi bilan logga yozardi (yuklama sinovi 2026-12-02:
+    // 943 ta 429 → ~2800 qator log, haqiqiy xatolar ko'rinmay qolardi).
+    const e = error as { status?: number, statusCode?: number, response?: { status?: number, headers?: Headers } }
+    if ((e?.status ?? e?.statusCode ?? e?.response?.status) === 429) {
+      const retry = e.response?.headers?.get('retry-after')
+      if (retry) setResponseHeader(event, 'retry-after', retry)
+      throw createError({ statusCode: 429, statusMessage: 'Too many searches' })
+    }
+    throw error
+  }
 })
