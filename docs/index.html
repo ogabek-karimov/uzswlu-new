@@ -489,6 +489,7 @@ Zaxira arxivini (va <code>.json</code> ni) <code>backend/backups/</code> ga qo�
 <h2 id="doc-07-zaxira--qoidalar-va-tavsiyalar">Qoidalar va tavsiyalar<a class="anchor" href="#doc-07-zaxira--qoidalar-va-tavsiyalar" aria-label="Havola">#</a></h2>
 <ul><li>
 <strong>Faqat shu serverdagi zaxira yetarli emas</strong>: <code>BACKUP_COPY_TO</code> (boshqa disk/ulangan tarmoq papkasi) yoki <code>backups/</code> ni <code>rsync</code>/<code>rclone</code> bilan tashqariga oling (<code>uzswlu.W009</code> ogohlantiradi).
+ <strong>Docker’da (<code>docker-compose.prod.yml</code>):</strong> ildiz <code>.env</code> ga <code>BACKUP_COPY_DIR=/mnt/backup2</code> (Windows: <code>D:/uzswlu-zaxira</code>) yozing — papka <code>backend</code> va <code>nightly</code> ga <code>/app/backup-copy</code> bo‘lib ulanadi va <code>BACKUP_COPY_TO</code> avtomatik yoqiladi; so‘ng <code>docker compose -f docker-compose.prod.yml up -d backend nightly</code>. Tekshirish: <code>docker compose exec backend python manage.py backup --label sinov</code> → chiqishda «nusxa: /app/backup-copy/…» va fayl o‘sha diskda.
 </li><li>
 Zaxiralar maxfiy ma’lumot (parol xeshlari, fuqaro murojaatlari) — <code>backups/</code> git'ga tushmaydi, unga ruxsatni cheklang.
 </li><li>
@@ -1283,6 +1284,7 @@ docker compose up -d</code></pre></div>
 <h2 id="doc-ru-07-zaxira--правила-и-советы">Правила и советы<a class="anchor" href="#doc-ru-07-zaxira--правила-и-советы" aria-label="Havola">#</a></h2>
 <ul><li>
 <strong>Копии только на этом сервере недостаточно</strong>: <code>BACKUP_COPY_TO</code> (другой диск/подключённая сетевая папка) или выносите <code>backups/</code> наружу через <code>rsync</code>/<code>rclone</code> (предупреждает <code>uzswlu.W009</code>).
+ <strong>В Docker (<code>docker-compose.prod.yml</code>):</strong> в корневой <code>.env</code> укажите <code>BACKUP_COPY_DIR=/mnt/backup2</code> (Windows: <code>D:/uzswlu-zaxira</code>) — папка подключается к <code>backend</code> и <code>nightly</code> как <code>/app/backup-copy</code>, и <code>BACKUP_COPY_TO</code> включается автоматически; затем <code>docker compose -f docker-compose.prod.yml up -d backend nightly</code>. Проверка: <code>docker compose exec backend python manage.py backup --label sinov</code> → в выводе «nusxa: /app/backup-copy/…», и файл на том диске.
 </li><li>
 Копии — конфиденциальные данные (хеши паролей, обращения граждан): <code>backups/</code> не попадает в git, ограничьте к ней доступ.
 </li><li>
@@ -2077,6 +2079,7 @@ Put the backup archive (and its <code>.json</code>) into <code>backend/backups/<
 <h2 id="doc-en-07-zaxira--rules-and-advice">Rules and advice<a class="anchor" href="#doc-en-07-zaxira--rules-and-advice" aria-label="Havola">#</a></h2>
 <ul><li>
 <strong>A backup only on this server is not enough</strong>: use <code>BACKUP_COPY_TO</code> (another disk/mounted network folder) or ship <code>backups/</code> elsewhere with <code>rsync</code>/<code>rclone</code> (<code>uzswlu.W009</code> warns about it).
+ <strong>In Docker (<code>docker-compose.prod.yml</code>):</strong> set <code>BACKUP_COPY_DIR=/mnt/backup2</code> (Windows: <code>D:/uzswlu-zaxira</code>) in the root <code>.env</code> — the folder is mounted into <code>backend</code> and <code>nightly</code> as <code>/app/backup-copy</code> and <code>BACKUP_COPY_TO</code> is enabled automatically; then <code>docker compose -f docker-compose.prod.yml up -d backend nightly</code>. Check: <code>docker compose exec backend python manage.py backup --label sinov</code> → the output shows “nusxa: /app/backup-copy/…” and the file is on that disk.
 </li><li>
 Backups are confidential (password hashes, citizens’ appeals): <code>backups/</code> never goes into git; restrict access to it.
 </li><li>
@@ -2506,6 +2509,10 @@ More: <a href="#doc-en-06-testlar">06-testlar</a>.
 <p>Eng yangisi tepada. <strong>Har bir o‘zgarishdan keyin shu yerga yozing</strong> (qoida: <code>CLAUDE.md</code>). Format: sana sarlavha, so‘ng toifa bo‘yicha qisqa punktlar; har yozuv oxirida commit.</p>
 <h2 id="doc-13-yangiliklar--2026-12-02">2026-12-02<a class="anchor" href="#doc-13-yangiliklar--2026-12-02" aria-label="Havola">#</a></h2>
 <ul><li>
+<strong>Zaxira: ikkinchi nusxa boshqa diskka (Docker)</strong> — <code>docker-compose.prod.yml</code> da zaxirani konteynerdan tashqaridagi papkaga yozish yo‘li yo‘q edi: <code>BACKUP_COPY_TO</code> berib bo‘lmasdi va nusxa faqat server diskida qolardi (<code>uzswlu.W009</code>). Endi ildiz <code>.env</code> ga <code>BACKUP_COPY_DIR=&lt;boshqa disk papkasi&gt;</code> yozilsa, u <code>backend</code> va <code>nightly</code> ga <code>/app/backup-copy</code> bo‘lib ulanadi va <code>BACKUP_COPY_TO</code> o‘zi yoqiladi (berilmasa — avvalgidek, hech narsa o‘zgarmaydi). Lokal prod’da sinaldi: 234 MB zaxira olindi, tekshirildi va nusxasi <code>D:/uzswlu-zaxira</code> ga tushdi; W009 yo‘qoldi. <code>docker-compose.prod.yml</code>, <code>.env.example</code>. Qo‘llanma: <a href="#doc-07-zaxira">07-zaxira</a> (+ ru, en).
+</li><li>
+<strong>Versiya — 1.23.5</strong> (shu kunning keyingi push'i: patch +1). <code>admin/src/lib/constants.ts</code>, <code>admin/package.json</code>.
+</li><li>
 <strong>Rejalashtirilgan kontent o‘z vaqtida chiqadi</strong> — rejalashtirilgan yangilik/e’lon nashr vaqtida, tadbir boshlanganda yoki tugaganda, karusel slaydining ko‘rsatilish oynasi ochilganda/yopilganda hech kim «Saqlash» ni bosmaydi, shuning uchun sayt keshlar muddati tugaguncha (1–1,5 daqiqa) eski ko‘rinardi. Endi <code>nightly</code> jarayoni kutish paytida har ≤15 s da tekshiradi va vaqti kelgan yozuv bo‘lsa sayt keshini darhol yangilaydi. Lokal prod o‘lchovi: rejalashtirilgan yangilik nashr vaqtidan <strong>4,7 s</strong> keyin bosh sahifada va yangiliklar ro‘yxatida. <code>backend/apps/content/scheduled.py</code>, <code>run_nightly</code>; test <code>tests/core/test_scheduled_refresh.py</code>. Qo‘llanma: <a href="#doc-08-hemis-kesh">08</a>, <a href="#doc-09-front-admin">09</a> (+ ru, en).
 </li><li>
 <strong>O‘chirilgan/qoralamaga olingan yangilik sahifasi</strong> — tekshirildi: bugungi «ochilgan sahifalarni yangilash» bilan to‘g‘ridan-to‘g‘ri havolada ham bir necha soniyada 404 bo‘ladi (o‘lchov: 9 s; avval ~30 s ochilib turardi). Alohida o‘zgarish shart emas.

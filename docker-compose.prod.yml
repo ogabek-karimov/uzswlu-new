@@ -29,6 +29,8 @@ x-backend: &backend
     EDGE_PURGE_URL: http://frontend:3000/api/_purge
     EDGE_REFRESH_URLS: http://nginx/,http://nginx/ru,http://nginx/en,http://nginx/zh
     EDGE_REFRESH_TOKEN: ${EDGE_REFRESH_TOKEN:?ildiz .env da EDGE_REFRESH_TOKEN yozing (uzun tasodifiy qator)}
+    # Zaxiraning ikkinchi nusxasi: ildiz .env da BACKUP_COPY_DIR (host papkasi, boshqa disk) berilsa — avtomatik yoqiladi
+    BACKUP_COPY_TO: ${BACKUP_COPY_DIR:+/app/backup-copy}
   depends_on:
     db: { condition: service_healthy }
     redis: { condition: service_healthy }
@@ -65,6 +67,9 @@ services:
       - media:/app/media
       - private:/app/private
       - backups:/app/backups
+      # Zaxiraning ikkinchi nusxasi (boshqa disk / tarmoq papkasi): ildiz .env da BACKUP_COPY_DIR=/mnt/backup2 (Windows: D:/uzswlu-zaxira).
+      # Berilmasa — oddiy volume, ishlatilmaydi (BACKUP_COPY_TO bo'sh). docs/07-zaxira.md
+      - ${BACKUP_COPY_DIR:-backup_copy}:/app/backup-copy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/healthz', timeout=3)"]
       interval: 10s
@@ -81,6 +86,9 @@ services:
       - media:/app/media
       - private:/app/private
       - backups:/app/backups
+      # Zaxiraning ikkinchi nusxasi (boshqa disk / tarmoq papkasi): ildiz .env da BACKUP_COPY_DIR=/mnt/backup2 (Windows: D:/uzswlu-zaxira).
+      # Berilmasa — oddiy volume, ishlatilmaydi (BACKUP_COPY_TO bo'sh). docs/07-zaxira.md
+      - ${BACKUP_COPY_DIR:-backup_copy}:/app/backup-copy
     depends_on:
       backend: { condition: service_healthy }
 
@@ -135,4 +143,5 @@ volumes:
   media:
   private:
   backups:
+  backup_copy:
   nginx_cache:

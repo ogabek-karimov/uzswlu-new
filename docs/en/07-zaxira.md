@@ -87,6 +87,7 @@ Take a backup with `BACKUP_DB_FORMAT=json` in the source environment; in the tar
 ## Rules and advice
 
 - **A backup only on this server is not enough**: use `BACKUP_COPY_TO` (another disk/mounted network folder) or ship `backups/` elsewhere with `rsync`/`rclone` (`uzswlu.W009` warns about it).
+  **In Docker (`docker-compose.prod.yml`):** set `BACKUP_COPY_DIR=/mnt/backup2` (Windows: `D:/uzswlu-zaxira`) in the root `.env` — the folder is mounted into `backend` and `nightly` as `/app/backup-copy` and `BACKUP_COPY_TO` is enabled automatically; then `docker compose -f docker-compose.prod.yml up -d backend nightly`. Check: `docker compose exec backend python manage.py backup --label sinov` → the output shows “nusxa: /app/backup-copy/…” and the file is on that disk.
 - Backups are confidential (password hashes, citizens’ appeals): `backups/` never goes into git; restrict access to it.
 - **Test a restore from time to time** (into a separate empty database): an untested backup is not a backup.
 - Monitoring: call `backup --status` from cron or an uptime service — it reports a late backup.

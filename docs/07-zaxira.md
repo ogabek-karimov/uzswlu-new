@@ -87,6 +87,7 @@ Manba muhitda `BACKUP_DB_FORMAT=json` bilan zaxira oling, maqsad muhitda `migrat
 ## Qoidalar va tavsiyalar
 
 - **Faqat shu serverdagi zaxira yetarli emas**: `BACKUP_COPY_TO` (boshqa disk/ulangan tarmoq papkasi) yoki `backups/` ni `rsync`/`rclone` bilan tashqariga oling (`uzswlu.W009` ogohlantiradi).
+  **Docker’da (`docker-compose.prod.yml`):** ildiz `.env` ga `BACKUP_COPY_DIR=/mnt/backup2` (Windows: `D:/uzswlu-zaxira`) yozing — papka `backend` va `nightly` ga `/app/backup-copy` bo‘lib ulanadi va `BACKUP_COPY_TO` avtomatik yoqiladi; so‘ng `docker compose -f docker-compose.prod.yml up -d backend nightly`. Tekshirish: `docker compose exec backend python manage.py backup --label sinov` → chiqishda «nusxa: /app/backup-copy/…» va fayl o‘sha diskda.
 - Zaxiralar maxfiy ma’lumot (parol xeshlari, fuqaro murojaatlari) — `backups/` git'ga tushmaydi, unga ruxsatni cheklang.
 - Tiklashni **vaqti-vaqti bilan sinab ko‘ring** (alohida bo‘sh bazada): tekshirilmagan zaxira — zaxira emas.
 - Monitoring: cron yoki uptime-xizmatdan `backup --status` ni chaqiring — kechikkan zaxira haqida xabar beradi.

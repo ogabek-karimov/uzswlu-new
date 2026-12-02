@@ -87,6 +87,7 @@ docker compose up -d
 ## Правила и советы
 
 - **Копии только на этом сервере недостаточно**: `BACKUP_COPY_TO` (другой диск/подключённая сетевая папка) или выносите `backups/` наружу через `rsync`/`rclone` (предупреждает `uzswlu.W009`).
+  **В Docker (`docker-compose.prod.yml`):** в корневой `.env` укажите `BACKUP_COPY_DIR=/mnt/backup2` (Windows: `D:/uzswlu-zaxira`) — папка подключается к `backend` и `nightly` как `/app/backup-copy`, и `BACKUP_COPY_TO` включается автоматически; затем `docker compose -f docker-compose.prod.yml up -d backend nightly`. Проверка: `docker compose exec backend python manage.py backup --label sinov` → в выводе «nusxa: /app/backup-copy/…», и файл на том диске.
 - Копии — конфиденциальные данные (хеши паролей, обращения граждан): `backups/` не попадает в git, ограничьте к ней доступ.
 - **Время от времени проверяйте восстановление** (в отдельной пустой базе): непроверенная копия — не копия.
 - Мониторинг: вызывайте `backup --status` из cron или uptime-сервиса — он сообщит о запоздавшей копии.
