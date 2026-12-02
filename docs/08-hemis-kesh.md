@@ -8,6 +8,8 @@
 
 `docker compose` dagi `nightly` konteyneri `python manage.py run_nightly` ni doimiy ishlatadi (cron/Celery kerak emas). Har kuni `HEMIS_SYNC_AT` (+ tasodifiy kechikish) da, tinch oyna ichida **tartib bilan** bajaradi (biri yiqilsa qolganlari davom etadi):
 
+**Vaqti kelgan kontent (kun bo‘yi):** shu jarayon kutish paytida har ≤15 s da tekshiradi: rejalashtirilgan post nashr vaqti, tadbirning boshlanishi/tugashi yoki karusel slaydining ko‘rsatilish oynasi kelgan bo‘lsa — sayt keshi darhol yangilanadi (`apps/content/scheduled.py`). Saytda ~15–20 s ichida ko‘rinadi (avval keshlar muddati — 1–1,5 daqiqa). `nightly` konteyneri ishlamasa ham kontent baribir chiqadi, faqat kechroq.
+
 | Vazifa | Nima qiladi |
 |---|---|
 | `backup` | zaxira nusxa → tekshirish → eskilarini tozalash ([07-zaxira](07-zaxira.md)) |

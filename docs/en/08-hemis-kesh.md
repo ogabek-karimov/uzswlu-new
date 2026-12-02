@@ -8,6 +8,8 @@
 
 The `nightly` container in `docker compose` runs `python manage.py run_nightly` permanently (no cron/Celery needed). Every day at `HEMIS_SYNC_AT` (+ a random delay), inside the quiet window, it runs **in order** (if one fails, the rest continue):
 
+**Scheduled content (all day):** while waiting, the same process checks every ≤15 s: when a scheduled post's publish time, an event's start/end or a carousel slide's display window arrives, the site cache is refreshed at once (`apps/content/scheduled.py`). It shows on the site within ~15–20 s (previously when the caches expired — 1–1.5 minutes). If the `nightly` container is not running, the content still appears, just later.
+
 | Job | What it does |
 |---|---|
 | `backup` | backup → verify → remove old ones ([07-zaxira](07-zaxira.md)) |

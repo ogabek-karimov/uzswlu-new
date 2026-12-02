@@ -88,7 +88,7 @@ npm run build                               # typecheck + vite build (и в CI)
 | Состояние входа, проверка роли | `src/lib/auth.ts` |
 | Поле на 4 языках | `components/I18nFields.vue`, `LangTabs.vue` |
 | Текстовый редактор | `components/RichEditor.vue` (TipTap) |
-| Время публикации поста (сейчас / дата из текста / заданное время) | `pages/PostEditPage.vue`; поиск даты в тексте — `src/lib/textdate.ts` (`detectPostDate`): узбекский (латиница, кириллица), русский, английский, китайский и записи `20.10.2026`, `2026-10-20`; нет года → текущий год (если выходит в будущее — прошлый), нет времени → 09:00, нет дня → 1-е число. Время в будущем — планирование (`Post.visible`: `published_at <= сейчас`). Тесты: `admin/scripts/test-api.mts` (раздел 11) |
+| Время публикации поста (сейчас / дата из текста / заданное время) | `pages/PostEditPage.vue`; поиск даты в тексте — `src/lib/textdate.ts` (`detectPostDate`): узбекский (латиница, кириллица), русский, английский, китайский и записи `20.10.2026`, `2026-10-20`; нет года → текущий год (если выходит в будущее — прошлый), нет времени → 09:00, нет дня → 1-е число. Время в будущем — планирование (`Post.visible`: `published_at <= сейчас`; когда время наступает, `nightly` обновляет кэш сайта за ~15 с ([08](08-hemis-kesh.md))). Тесты: `admin/scripts/test-api.mts` (раздел 11) |
 | Уведомление «Сохранено» | `src/lib/toast.ts`, `components/AppToaster.vue` — вызывается из `api.ts` после успешного сохранения/удаления |
 | Выбор картинки/файла | `MediaPicker.vue`, `ImageField.vue`, `PdfAttachments.vue` |
 | Стили | `src/styles.css` (Tailwind 4; здесь же глобальное правило `cursor: pointer` для кнопок) |

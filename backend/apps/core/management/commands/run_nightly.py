@@ -4,6 +4,9 @@
     python manage.py run_nightly --once     # hozir bir marta ishga tushirib chiqadi
     python manage.py run_nightly --once --only hemis --force
 
+Kutish paytida har ≤15 s da vaqti kelgan rejalashtirilgan postlar/tadbirlar tekshiriladi (apps/content/scheduled.py) —
+shunday post bo'lsa sayt keshi darhol yangilanadi.
+
 Qoidalar: jarayon qayta ishga tushsa darhol sinxronlamaydi (faqat jadvaldagi vaqtda); ish tinch oynadan tashqarida
 boshlanmaydi; HEMIS yiqilsa oyna tugamaguncha 20 daqiqada bir marta, ko'pi bilan 3 marta qayta uriniladi.
 """
@@ -15,11 +18,13 @@ from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
+from apps.content.scheduled import refresh_if_due
 from apps.core import nightly
 from apps.hemis.models import HemisSnapshot
 from apps.hemis.schedule import in_window, next_run, parse_time, parse_window, window_end
 
 RETRY_MINUTES, MAX_RETRIES = 20, 3
+SCHEDULE_TICK = 15   # soniya: rejalashtirilgan post saytda shuncha kechikish bilan (+ ~2–4 s yangilash) chiqadi
 
 
 class Command(BaseCommand):
@@ -53,8 +58,19 @@ class Command(BaseCommand):
 
     def sleep_until(self, when) -> bool:
         while not self.stop and timezone.localtime() < when:
-            time.sleep(min(30, max(1, (when - timezone.localtime()).total_seconds())))  # SIGTERM tez ishlashi uchun qisqa uxlaymiz
+            time.sleep(min(SCHEDULE_TICK, max(1, (when - timezone.localtime()).total_seconds())))  # SIGTERM tez ishlashi uchun qisqa uxlaymiz
+            self.publish_due()
         return not self.stop
+
+    def publish_due(self):
+        """Rejalashtirilgan post nashr vaqti / tadbir boshlanishi kelgan bo'lsa — sayt keshini yangilash."""
+        try:
+            n = refresh_if_due()
+        except Exception as exc:  # noqa: BLE001 — kechki jadval to'xtamasin (masalan, baza qisqa uzildi)
+            self.stderr.write(f'Rejalashtirilgan postlarni tekshirib bo‘lmadi: {exc}')
+            return
+        if n:
+            self.stdout.write(f'Vaqti kelgan postlar: {n} — sayt keshi yangilandi')
 
     def run_with_retries(self, window):
         results = nightly.run_all()

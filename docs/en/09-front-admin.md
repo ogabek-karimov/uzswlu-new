@@ -88,7 +88,7 @@ Pages and who sees them: [reference → Admin panel sahifalari](../reference.md)
 | Sign-in state, role check | `src/lib/auth.ts` |
 | A field in 4 languages | `components/I18nFields.vue`, `LangTabs.vue` |
 | Text editor | `components/RichEditor.vue` (TipTap) |
-| Post publish time (now / date from the text / a set time) | `pages/PostEditPage.vue`; finding a date in the text — `src/lib/textdate.ts` (`detectPostDate`): Uzbek (Latin, Cyrillic), Russian, English, Chinese and the forms `20.10.2026`, `2026-10-20`; no year → current year (last year if it would be in the future), no time → 09:00, no day → the 1st. A future time means scheduling (`Post.visible`: `published_at <= now`). Tests: `admin/scripts/test-api.mts` (section 11) |
+| Post publish time (now / date from the text / a set time) | `pages/PostEditPage.vue`; finding a date in the text — `src/lib/textdate.ts` (`detectPostDate`): Uzbek (Latin, Cyrillic), Russian, English, Chinese and the forms `20.10.2026`, `2026-10-20`; no year → current year (last year if it would be in the future), no time → 09:00, no day → the 1st. A future time means scheduling (`Post.visible`: `published_at <= now`; when the time comes, `nightly` refreshes the site cache within ~15 s ([08](08-hemis-kesh.md))). Tests: `admin/scripts/test-api.mts` (section 11) |
 | The “Saved” notification | `src/lib/toast.ts`, `components/AppToaster.vue` — called by `api.ts` after a successful save/delete |
 | Choosing an image/file | `MediaPicker.vue`, `ImageField.vue`, `PdfAttachments.vue` |
 | Styles | `src/styles.css` (Tailwind 4; the global `cursor: pointer` rule for buttons is here) |

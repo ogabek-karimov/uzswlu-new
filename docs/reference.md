@@ -488,6 +488,7 @@ Har faylning boshidagi izohdan olinadi.
 | `backend/apps/api/views_staff.py` | Xodimlar (ommaviy) va xodim kabineti (/me — faqat HEMIS orqali kirgan xodim). |
 | `backend/apps/content/models.py` | — |
 | `backend/apps/content/quick_links.py` | «Tezkor xizmatlar» kartalari: ruxsat etilgan ikonkalar va havolani tekshirish. |
+| `backend/apps/content/scheduled.py` | Vaqt kelganda saytni yangilash: rejalashtirilgan post nashr vaqti, tadbirning boshlanishi/tugashi, karusel slaydining |
 | `backend/apps/content/video_tour.py` | Video tur havolasini tekshirish: faqat YouTube, Vimeo yoki to'g'ridan-to'g'ri https video fayl (mp4/webm/ogg). |
 | `backend/apps/core/activity.py` | Faollik jurnali va sayt keshini yangilash. |
 | `backend/apps/core/alphabet.py` | O'zbek lotin yozuvini yangi alifboga o'girish (qonun bo'yicha): Oʻ→Ö, Gʻ→Ğ, Sh→Ş, Ch→Ç. |
@@ -548,7 +549,7 @@ Har faylning boshidagi izohdan olinadi.
 | `backend/config/settings_test.py` | Test sozlamalari — `python manage.py test` avtomatik shuni ishlatadi (manage.py). |
 | `backend/config/urls.py` | — |
 
-### Backend testlari xaritasi (500 ta test)
+### Backend testlari xaritasi (505 ta test)
 
 Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl: `python manage.py test tests.security.test_files`.
 
@@ -578,6 +579,7 @@ Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl:
 | `backend/tests/core/test_docs.py` | 13 | Qo'llanma (docs/) eskirmasligi: avtomatik fayllar kodga mos, havolalar/anchorlar/yo'llar/buyruqlar mavjud. |
 | `backend/tests/core/test_page_cleanup.py` | 4 | «Toshkent haqida» / «Kontingent» sahifalarini o'chiruvchi migratsiya (0002_remove_toshkent_kontingent). |
 | `backend/tests/core/test_resilient_cache.py` | 9 | Redis o'chganda backend keshi (apps/core/cache.py): xato tashlamaydi, zaxira keshga o'tadi, Redis'ni so'rov ichida qayta urmaydi. |
+| `backend/tests/core/test_scheduled_refresh.py` | 5 | Vaqt kelganda sayt keshi o'zi yangilanadi (apps/content/scheduled.py; run_nightly har ≤15 s chaqiradi). |
 | `backend/tests/core/test_throttle_atomic.py` | 3 | So'rov cheklovi atomik: bir vaqtda kelgan so'rovlar chegaradan oshib o'tib ketmaydi (apps/core/throttles.py). |
 | `backend/tests/hemis/test_admin_access.py` | 9 | HEMIS orqali kirish → admin bergan hisob: rolni faqat admin beradi (Foydalanuvchilar → rol + HEMIS ID). |
 | `backend/tests/hemis/test_dev_login.py` | 3 | Lokal sinov kirishi: faqat DEBUG + STAFF_DEV_LOGIN + HEMIS ulanmagan bo'lganda ishlaydi. |
