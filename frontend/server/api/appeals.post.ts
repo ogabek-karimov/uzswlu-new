@@ -49,6 +49,6 @@ export default defineEventHandler(async (event): Promise<AppealResult> => {
     method: 'POST',
     body,
     timeout: 20000,
-    headers: apiToken ? { Authorization: `Bearer ${apiToken}` } : undefined,
+    headers: backendHeaders(event, apiToken),   // token + tashrifchi IP'si (murojaat chegarasi har kishiga alohida)
   })
 })

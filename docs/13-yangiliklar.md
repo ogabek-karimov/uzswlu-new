@@ -2,6 +2,11 @@
 
 Eng yangisi tepada. **Har bir o‘zgarishdan keyin shu yerga yozing** (qoida: `CLAUDE.md`). Format: sana sarlavha, so‘ng toifa bo‘yicha qisqa punktlar; har yozuv oxirida commit.
 
+## 2026-12-03
+
+- **Ko‘p tashrifchida sayt 429 olmaydi** — 300 ta virtual foydalanuvchi (har biri o‘z IP’si bilan) sinovida backend `/api/site/*` ga ~570 marta 429 qaytardi (asosan menyu, ramzlar, fakultetlar, slaydlar): sayt serveri (Nuxt) bu so‘rovlarni tashrifchi IP’sisiz yuborardi va backend butun saytni bitta tashrifchi deb sanardi (`open` chegarasi 1200/min — hammaga bitta). Nuxt’ning keshlanadigan handlerlari (`defineCachedEventHandler`) IP’ni umuman uzata olmaydi, shuning uchun endi backend to‘g‘ri `API_TOKEN` bilan kelgan sayt serveriga `open` (avval faqat `public`) chegarasini qo‘llamaydi; tokensiz to‘g‘ridan-to‘g‘ri so‘rovlar va qidiruv avvalgidek IP bo‘yicha cheklanadi. Murojaat va xorijiy abituriyent arizasida ham IP uzatilmasdi: `appeals` chegarasi (20/soat) butun sayt uchun bitta bo‘lib, 21-murojaatdan keyin hammaga yopilardi — endi `backendHeaders` (token + `X-Forwarded-For`) bilan. `apps/core/throttles.py`, `frontend/server/utils/backend.ts`, `frontend/server/api/appeals.post.ts`, `applications.post.ts`; test `tests/core/test_throttle_site_server.py`.
+- **Versiya — 1.24.0** (yangi ish kunining birinchi push'i: minor +1). `admin/src/lib/constants.ts`, `admin/package.json`.
+
 ## 2026-12-02
 
 - **Zaxira: ikkinchi nusxa boshqa diskka (Docker)** — `docker-compose.prod.yml` da zaxirani konteynerdan tashqaridagi papkaga yozish yo‘li yo‘q edi: `BACKUP_COPY_TO` berib bo‘lmasdi va nusxa faqat server diskida qolardi (`uzswlu.W009`). Endi ildiz `.env` ga `BACKUP_COPY_DIR=<boshqa disk papkasi>` yozilsa, u `backend` va `nightly` ga `/app/backup-copy` bo‘lib ulanadi va `BACKUP_COPY_TO` o‘zi yoqiladi (berilmasa — avvalgidek, hech narsa o‘zgarmaydi). Lokal prod’da sinaldi: 234 MB zaxira olindi, tekshirildi va nusxasi `D:/uzswlu-zaxira` ga tushdi; W009 yo‘qoldi. `docker-compose.prod.yml`, `.env.example`. Qo‘llanma: [07-zaxira](07-zaxira.md) (+ ru, en).

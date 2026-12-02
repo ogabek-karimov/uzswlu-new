@@ -101,9 +101,12 @@ export function backendFetch<T>(event: H3Event, path: string, query?: Record<str
  * Token + tashrifchining IP'si. Backend so'rov chegaralarini (masalan qidiruv — `THROTTLE_SEARCH`, 20/min) IP bo'yicha
  * sanaydi; IP uzatilmasa barcha tashrifchilar sayt serveri IP'sidan bitta odam bo'lib ko'rinardi va chegara butun saytga
  * qo'llanardi (daqiqada 41-qidiruvdan keyin hamma uchun xato). nginx `X-Forwarded-For` ni o'zi qo'yadi (soxtalashtirib bo'lmaydi),
- * backend uni `NUM_PROXIES` bo'yicha o'qiydi.
+ * backend uni `NUM_PROXIES` bo'yicha o'qiydi. Backendga boradigan HAR BIR so'rov shu sarlavhalar bilan yuborilsin
+ * (`cmsFetch`, murojaat/ariza): avval ular IP'siz ketardi — murojaat chegarasi (20/soat) butun saytga bitta edi.
+ * Eslatma: `defineCachedEventHandler` ichida asl sarlavhalar yo'q (IP uzatilmaydi) — shuning uchun backend token bilan
+ * kelgan sayt serveriga `open`/`public` chegarasini qo'llamaydi (apps/core/throttles.py).
  */
-function backendHeaders(event: H3Event, apiToken?: string): Record<string, string> | undefined {
+export function backendHeaders(event: H3Event, apiToken?: string): Record<string, string> | undefined {
   const headers: Record<string, string> = {}
   if (apiToken) headers.Authorization = `Bearer ${apiToken}`
   const ip = getRequestIP(event, { xForwardedFor: true })
@@ -113,8 +116,8 @@ function backendHeaders(event: H3Event, apiToken?: string): Record<string, strin
 
 /** O'zimizning CMS (Payload) ochiq API'si: yangiliklar, e'lonlar, tadbirlar */
 export function cmsFetch<T>(event: H3Event, path: string, query?: Record<string, unknown>): Promise<T> {
-  const { cmsBase } = useRuntimeConfig(event)
-  return withLastGood<T>(event, `cms:${cmsBase}`, path, query, async () => rewriteMediaUrls(await $fetch<T>(path, { baseURL: cmsBase, query, timeout: 8000 }), mediaOrigins(event)))
+  const { cmsBase, apiToken } = useRuntimeConfig(event)
+  return withLastGood<T>(event, `cms:${cmsBase}`, path, query, async () => rewriteMediaUrls(await $fetch<T>(path, { baseURL: cmsBase, query, timeout: 8000, headers: backendHeaders(event, apiToken) }), mediaOrigins(event)))
 }
 
 /**

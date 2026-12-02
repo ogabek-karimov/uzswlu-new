@@ -549,7 +549,7 @@ Har faylning boshidagi izohdan olinadi.
 | `backend/config/settings_test.py` | Test sozlamalari — `python manage.py test` avtomatik shuni ishlatadi (manage.py). |
 | `backend/config/urls.py` | — |
 
-### Backend testlari xaritasi (505 ta test)
+### Backend testlari xaritasi (509 ta test)
 
 Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl: `python manage.py test tests.security.test_files`.
 
@@ -581,6 +581,7 @@ Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl:
 | `backend/tests/core/test_resilient_cache.py` | 9 | Redis o'chganda backend keshi (apps/core/cache.py): xato tashlamaydi, zaxira keshga o'tadi, Redis'ni so'rov ichida qayta urmaydi. |
 | `backend/tests/core/test_scheduled_refresh.py` | 5 | Vaqt kelganda sayt keshi o'zi yangilanadi (apps/content/scheduled.py; run_nightly har ≤15 s chaqiradi). |
 | `backend/tests/core/test_throttle_atomic.py` | 3 | So'rov cheklovi atomik: bir vaqtda kelgan so'rovlar chegaradan oshib o'tib ketmaydi (apps/core/throttles.py). |
+| `backend/tests/core/test_throttle_site_server.py` | 4 | Sayt serveri (Nuxt) to'g'ri API_TOKEN bilan kelsa — `open`/`public` chegaralari qo'llanmaydi (apps/core/throttles.py). |
 | `backend/tests/hemis/test_admin_access.py` | 9 | HEMIS orqali kirish → admin bergan hisob: rolni faqat admin beradi (Foydalanuvchilar → rol + HEMIS ID). |
 | `backend/tests/hemis/test_dev_login.py` | 3 | Lokal sinov kirishi: faqat DEBUG + STAFF_DEV_LOGIN + HEMIS ulanmagan bo'lganda ishlaydi. |
 | `backend/tests/hemis/test_hemis_priority.py` | 6 | Fakultet, kafedra va ta'lim yo'nalishlari HEMIS'dan; nom HEMIS'da bo'lsa — admin kiritgan boshqa nomdan ustuvor. |

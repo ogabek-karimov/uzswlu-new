@@ -1,6 +1,6 @@
 {
   "name": "uzswlu-admin",
-  "version": "1.23.5",
+  "version": "1.24.0",
   "private": true,
   "type": "module",
   "description": "ÖzDJTU boshqaruv paneli — Vue 3 + Tailwind (TailAdmin asosida)",

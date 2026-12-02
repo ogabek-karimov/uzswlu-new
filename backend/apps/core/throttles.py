@@ -9,6 +9,7 @@ o'tmagan ulushi. DRF'ning standart usuli (ro'yxatni o'qib, yozuv qo'shib, qayta 
 poygaga uchrardi: 9 jarayon × 4 oqimda bir nechta so'rov bir xil eski ro'yxatni o'qib, hammasi o'tib ketardi
 (yuklama sinovi 2026-12-02: qidiruvda 40 o'rniga 57 ta o'tdi). Rad etilgan so'rov hisobga qo'shilmaydi (DRF kabi).
 """
+import hmac
 import math
 import time
 
@@ -18,13 +19,31 @@ from rest_framework.throttling import ScopedRateThrottle
 
 # Ishlab chiqish (DEBUG) rejimida umumiy chegaralar o'chadi (bitta kompyuterdan ko'p so'rov normal); kirish va murojaat cheklovlari qoladi
 DEV_EXEMPT = frozenset({'public', 'open', 'search', 'panel-read', 'panel-write', 'cabinet', 'docs'})
+# Sayt serveri (Nuxt) to'g'ri `API_TOKEN` bilan kelsa — bu chegaralar qo'llanmaydi. Nuxt'ning keshlanadigan handlerlari
+# (`defineCachedEventHandler`: menyu, ramzlar, sahifalar…) tashrifchi IP'sini uzata olmaydi — so'rov sayt serveri IP'sidan
+# ketadi va butun sayt bitta «tashrifchi» bo'lib qolardi: 300 kishilik sinovda (2026-12-02) `/api/site/*` 579 marta 429 oldi.
+# Tashrifchilar soni nginx'da cheklanadi; qidiruv (`search`) esa IP bo'yicha qoladi (Nuxt uni IP bilan uzatadi).
+SITE_SERVER_EXEMPT = frozenset({'public', 'open'})
+
+
+def is_site_server(request) -> bool:
+    """So'rovda to'g'ri `Authorization: Bearer <API_TOKEN>` bormi (API_TOKEN bo'sh bo'lsa — yo'q)."""
+    if getattr(request, '_api_token_ok', False):
+        return True
+    from django.conf import settings
+    tokens = [t.strip() for t in (settings.API_TOKEN or '').split(',') if t.strip()]
+    if not tokens:
+        return False
+    scheme, _, value = request.META.get('HTTP_AUTHORIZATION', '').partition(' ')
+    given = value.strip().encode()
+    return scheme.lower() == 'bearer' and any([hmac.compare_digest(given, t.encode()) for t in tokens])
 
 
 class ScopedThrottle(ScopedRateThrottle):
     """`view.throttle_scope` (yoki `view.get_throttle_scope(request)`) bo'yicha cheklaydi.
 
     Sayt serveri (Nuxt) to'g'ri `API_TOKEN` bilan murojaat qilsa — u ishonchli, tashrifchilarning
-    hammasi bitta IP'dan ko'rinadi, shuning uchun `public` chegarasi unga qo'llanmaydi.
+    hammasi bitta IP'dan ko'rinishi mumkin, shuning uchun `public` va `open` chegaralari unga qo'llanmaydi.
     """
 
     cache = default_cache
@@ -34,7 +53,7 @@ class ScopedThrottle(ScopedRateThrottle):
         scope = view.get_throttle_scope(request) if hasattr(view, 'get_throttle_scope') else getattr(view, 'throttle_scope', None)
         if not scope:
             return True
-        if scope == 'public' and getattr(request, '_api_token_ok', False):
+        if scope in SITE_SERVER_EXEMPT and is_site_server(request):
             return True
         from django.conf import settings
         if settings.DEBUG and scope in DEV_EXEMPT:
