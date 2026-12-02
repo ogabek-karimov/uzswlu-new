@@ -94,7 +94,7 @@ Map of the layers: [02-tuzilma → Cache layers](02-tuzilma.md).
 |---|---|---|
 | Admin sign-in / token refresh | 10/min | IP |
 | Public API (without `API_TOKEN`) | 300/min | IP (the site server with a correct `API_TOKEN` is not limited) |
-| Search | 40/min | IP |
+| Search | 20/min | IP |
 | Sending an appeal | 20/hour (+ one email — 3 per day) | IP |
 | Admin API | read 1200/min, write 180/min | user |
 | Cabinet / file upload | 180/min / 30 per hour | staff member |

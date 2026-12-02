@@ -117,7 +117,7 @@ Fayllar: `backend/.env` (namuna: `backend/.env.example`), `.env.docker` (namuna:
 | `NUM_PROXIES` | `0` | Backend oldida nechta proksi (nginx, Cloudflare…) bo'lsa shuncha. 0 bo'lsa X-Forwarded-For ishonchsiz deb hisoblanadi (so'rov cheklovi REMOTE_ADDR bo'yicha). Nginx orqasida — 1, Cloudflare + nginx — 2. |  |
 | `THROTTLE_LOGIN` | `10/min` | So'rov cheklovlari (son/vaqt: sec, min, hour, day). Bo'sh qoldirsangiz — sukut qiymatlar |  |
 | `THROTTLE_PUBLIC` | `300/min` |  |  |
-| `THROTTLE_SEARCH` | `40/min` |  |  |
+| `THROTTLE_SEARCH` | `20/min` |  |  |
 | `THROTTLE_APPEALS` | `20/hour` |  |  |
 | `THROTTLE_HEMIS_AUTH` | `20/min` |  |  |
 | `PUBLIC_CACHE_SECONDS` | `60` | Ochiq GET javoblari keshi (soniya, 0 — o'chirilgan). Admin panelda o'zgarish bo'lsa kesh darhol yangilanadi |  |

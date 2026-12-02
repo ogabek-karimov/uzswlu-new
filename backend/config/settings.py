@@ -234,7 +234,7 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'public': env('THROTTLE_PUBLIC', '300/min'),        # ochiq API (API_TOKEN'siz yoki noto'g'ri token bilan), IP bo'yicha
         'open': env('THROTTLE_OPEN', '1200/min'),           # tokensiz ochiq manzillar (/api/site/*), IP bo'yicha
-        'search': env('THROTTLE_SEARCH', '40/min'),         # qidiruv og'ir — alohida
+        'search': env('THROTTLE_SEARCH', '20/min'),         # qidiruv og'ir — alohida
         'login': env('THROTTLE_LOGIN', '10/min'),           # admin kirish/yangilash: parol terib ko'rishga qarshi, IP bo'yicha
         'hemis-auth': env('THROTTLE_HEMIS_AUTH', '20/min'), # HEMIS OAuth: HEMIS serveriga ortiqcha so'rov ketmasin
         'panel-read': env('THROTTLE_PANEL_READ', '1200/min'),

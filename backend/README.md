@@ -177,7 +177,7 @@ Productionda `API_DOCS_PUBLIC=false` — faqat admin panelga kirganlar ko'radi.
 |---|---|---|
 | Admin kirish / token yangilash | 10/min | IP |
 | Ochiq API (`API_TOKEN`siz) | 300/min | IP (to'g'ri `API_TOKEN` bilan sayt serveri cheklanmaydi) |
-| Qidiruv | 40/min | IP |
+| Qidiruv | 20/min | IP |
 | Murojaat yuborish | 20/soat | IP (+ bir email — kuniga 3 ta) |
 | Admin API | o'qish 1200/min, yozish 180/min | foydalanuvchi |
 | Kabinet / fayl yuklash | 180/min / 30 soat | xodim |
