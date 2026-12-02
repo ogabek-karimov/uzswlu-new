@@ -1,4 +1,5 @@
 """Kontent o'zgarganda Nuxt/nginx keshini yangilash (apps/api/edge.py)."""
+import json
 from unittest import mock
 
 from django.core.cache import cache
@@ -9,9 +10,10 @@ from apps.api.common import bump_content_version
 
 
 class _Resp:
+    def __init__(self, body=b''): self.body = body
     def __enter__(self): return self
     def __exit__(self, *a): return False
-    def read(self, n=-1): return b''
+    def read(self, n=-1): return self.body
 
 
 ON = dict(EDGE_PURGE_URL='http://frontend:3000/api/_purge', EDGE_REFRESH_URLS=['http://nginx/', 'http://nginx/ru'],
@@ -37,7 +39,7 @@ class EdgeRefreshTests(SimpleTestCase):
             return _Resp()
         with mock.patch('urllib.request.urlopen', fake):
             out = edge.refresh_edge()
-        self.assertEqual(out, {'purge': True, 'refreshed': 2})
+        self.assertEqual(out, {'purge': True, 'refreshed': 2, 'failed': 0})
         self.assertEqual([c[0] for c in calls], ['POST', 'GET', 'GET'])
         self.assertEqual(calls[0][2]['Authorization'], 'Bearer tok-new')      # API_TOKEN ning birinchisi
         self.assertEqual(calls[1][2]['X-cache-refresh'], 'r-secret')
@@ -57,7 +59,7 @@ class EdgeRefreshTests(SimpleTestCase):
     def test_failure_does_not_raise(self):
         with mock.patch('urllib.request.urlopen', side_effect=OSError('down')):
             out = edge.refresh_edge()
-        self.assertEqual(out, {'purge': False, 'refreshed': 0})
+        self.assertEqual(out, {'purge': False, 'refreshed': 0, 'failed': 2})
 
     @override_settings(**ON)
     def test_burst_of_saves_is_one_refresh(self):
@@ -71,6 +73,31 @@ class EdgeRefreshTests(SimpleTestCase):
         with mock.patch.object(edge, 'schedule_edge_refresh') as sch:
             bump_content_version()
         sch.assert_called_once()
+
+
+    @override_settings(**ON)
+    def test_hot_pages_from_nuxt_are_refreshed_too(self):
+        # Avval faqat bosh sahifalar yangilanardi — yangilik/tadbir/hujjatlar sahifasi ~30 s eski qolardi
+        body = b'{"ok":true,"paths":["/","/yangiliklar","/news/abc","/ru/events?page=2","/yangiliklar"]}'
+        got = []
+        def fake(req, timeout=0):
+            got.append((req.get_method(), req.full_url))
+            return _Resp(body if req.get_method() == 'POST' else b'')
+        with mock.patch('urllib.request.urlopen', fake):
+            out = edge.refresh_edge()
+        gets = sorted(u for m, u in got if m == 'GET')
+        self.assertEqual(gets, ['http://nginx/', 'http://nginx/news/abc', 'http://nginx/ru', 'http://nginx/ru/events?page=2',
+                                'http://nginx/yangiliklar'])   # takrorlar bir marta
+        self.assertEqual(out['refreshed'], 5)
+
+    def test_hot_paths_only_safe_local_paths(self):
+        # Yo'l nginx manzilining oxiriga qo'shiladi: begona hostga burib yuboradigan shakllar tashlanadi
+        body = json.dumps({'paths': ['/ok', '//evil.com/x', '@evil.com', '/a@evil.com', 'http://evil.com', '/sp ace', '/x\\y', 5, None, '/ok']}).encode()
+        self.assertEqual(edge.hot_paths(body), ['/ok'])
+        self.assertEqual(edge.hot_paths(b'not json'), [])
+        self.assertEqual(edge.hot_paths(b'{"ok":true}'), [])
+        many = ('{"paths":[%s]}' % ','.join(f'"/p{i}"' for i in range(1000))).encode()
+        self.assertEqual(len(edge.hot_paths(many)), edge.MAX_HOT)
 
 
 class EdgeWorkerTests(SimpleTestCase):

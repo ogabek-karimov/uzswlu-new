@@ -11,7 +11,8 @@
     "test:seo": "node --experimental-strip-types scripts/test-seo.mts",
     "test:pages": "node --experimental-strip-types scripts/test-pages.mts",
     "test:external-lang": "node --experimental-strip-types scripts/test-external-lang.mts",
-    "test": "npm run test:last-good && npm run test:seo && npm run test:pages && npm run test:external-lang",
+    "test:hot-pages": "node --experimental-strip-types scripts/test-hot-pages.mts",
+    "test": "npm run test:last-good && npm run test:seo && npm run test:pages && npm run test:external-lang && npm run test:hot-pages",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {

@@ -20,5 +20,6 @@ export default defineEventHandler(async (event) => {
   if (!tokens.some(t => sameToken(given, t))) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
 
   await useStorage('cache').clear()
-  return { ok: true }
+  // Backend shu sahifalarni nginx'da ham yangilaydi (faqat bosh sahifani emas) — server/utils/hot-pages.ts
+  return { ok: true, paths: await recentPages() }
 })

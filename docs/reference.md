@@ -548,7 +548,7 @@ Har faylning boshidagi izohdan olinadi.
 | `backend/config/settings_test.py` | Test sozlamalari — `python manage.py test` avtomatik shuni ishlatadi (manage.py). |
 | `backend/config/urls.py` | — |
 
-### Backend testlari xaritasi (490 ta test)
+### Backend testlari xaritasi (500 ta test)
 
 Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl: `python manage.py test tests.security.test_files`.
 
@@ -557,9 +557,10 @@ Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl:
 | `backend/tests/api/test_admission_years.py` | 5 | Qabul yillari: faol yil saytda, yangi yil nusxa bilan (qoralama), faol qilish → oldingisi arxiv (yo'nalishlar saqlanadi), |
 | `backend/tests/api/test_cabinet_roles.py` | 10 |  |
 | `backend/tests/api/test_cache_stampede.py` | 8 | Ochiq javoblar keshi: to'dan himoya — bir xil so'rovlar bazaga bir vaqtda urilmaydi (CachedGetMixin._cached_or_build). |
+| `backend/tests/api/test_content_version.py` | 2 | Kontent versiyasi (ochiq API keshi) tranzaksiya tasdiqlangandan keyin ham oshadi (apps/api/common.py: bump_content_version). |
 | `backend/tests/api/test_contract.py` | 6 | Shartnoma testi: ochiq API javoblari `frontend/docs/openapi.yaml` sxemalariga mos bo'lishi shart (4 til × barcha endpoint). |
 | `backend/tests/api/test_docs_tabs.py` | 6 | Office hujjatlari (Word, Excel, PowerPoint) sahifa hujjati sifatida, tugmali menyu (tab) va akkreditatsiya importi. |
-| `backend/tests/api/test_edge_refresh.py` | 7 | Kontent o'zgarganda Nuxt/nginx keshini yangilash (apps/api/edge.py). |
+| `backend/tests/api/test_edge_refresh.py` | 9 | Kontent o'zgarganda Nuxt/nginx keshini yangilash (apps/api/edge.py). |
 | `backend/tests/api/test_flows.py` | 14 | Ochiq API oqimlari (demo ma'lumot bilan): sanoqlar, eski /api/site/* manzillari, API token, xodim kabineti, murojaat, statistika. |
 | `backend/tests/api/test_info_sections.py` | 7 | Fakultet va kafedra ma'lumot bo'limlari (qolib), eski saytdan to'ldirish va kafedra sahifasi API'si. |
 | `backend/tests/api/test_link_buttons.py` | 5 |  |
@@ -577,6 +578,7 @@ Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl:
 | `backend/tests/core/test_docs.py` | 13 | Qo'llanma (docs/) eskirmasligi: avtomatik fayllar kodga mos, havolalar/anchorlar/yo'llar/buyruqlar mavjud. |
 | `backend/tests/core/test_page_cleanup.py` | 4 | «Toshkent haqida» / «Kontingent» sahifalarini o'chiruvchi migratsiya (0002_remove_toshkent_kontingent). |
 | `backend/tests/core/test_resilient_cache.py` | 9 | Redis o'chganda backend keshi (apps/core/cache.py): xato tashlamaydi, zaxira keshga o'tadi, Redis'ni so'rov ichida qayta urmaydi. |
+| `backend/tests/core/test_throttle_atomic.py` | 3 | So'rov cheklovi atomik: bir vaqtda kelgan so'rovlar chegaradan oshib o'tib ketmaydi (apps/core/throttles.py). |
 | `backend/tests/hemis/test_admin_access.py` | 9 | HEMIS orqali kirish → admin bergan hisob: rolni faqat admin beradi (Foydalanuvchilar → rol + HEMIS ID). |
 | `backend/tests/hemis/test_dev_login.py` | 3 | Lokal sinov kirishi: faqat DEBUG + STAFF_DEV_LOGIN + HEMIS ulanmagan bo'lganda ishlaydi. |
 | `backend/tests/hemis/test_hemis_priority.py` | 6 | Fakultet, kafedra va ta'lim yo'nalishlari HEMIS'dan; nom HEMIS'da bo'lsa — admin kiritgan boshqa nomdan ustuvor. |
@@ -595,6 +597,7 @@ Ishga tushirish: `cd backend && python manage.py test --parallel` · bitta fayl:
 | `backend/tests/panel/test_sections_registry.py` | 5 | Yangi model qo'shilganda ruxsatlar jadvalidan tushib qolmasin. |
 | `backend/tests/panel/test_spa_queries.py` | 4 | Admin SPA yuboradigan murakkab so'rovlar (`where[and][0][...]`, `like`, `not_in`, `exists`, `trash` ...): |
 | `backend/tests/panel/test_superadmin.py` | 4 | Oxirgi faol superadmin himoyasi va rol ruxsatlari o'zgarishining faollik jurnalidagi (bo'lim-ma-bo'lim) yozuvi. |
+| `backend/tests/panel/test_text_limits.py` | 3 | Admin juda uzun yoki ro'yxatda yo'q qiymat yuborsa — «500 server xatosi» emas, tushunarli 400 xabar (apps/panel/views.py: check_text_fields). |
 | `backend/tests/panel/test_trash.py` | 2 | Savat: birinchi o'chirish — savatga, savatdagini o'chirish — butunlay (versiyalari bilan); ommaviy tozalash; jurnalda «purge». |
 | `backend/tests/panel/test_video_tour.py` | 6 |  |
 | `backend/tests/security/test_access_control.py` | 22 | Ob‘ekt darajasidagi ruxsat: id almashtirib begona ma’lumot olish (IDOR), kabinet izolyatsiyasi, post egaligi. |

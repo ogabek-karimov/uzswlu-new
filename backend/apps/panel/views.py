@@ -3,7 +3,7 @@ import json
 
 from django.conf import settings
 from django.core.exceptions import FieldError, ObjectDoesNotExist, ValidationError
-from django.db import IntegrityError, transaction
+from django.db import DataError, IntegrityError, models, transaction
 from django.db.models import ProtectedError
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
@@ -101,11 +101,31 @@ def notify_change(coll, obj, action: str, changes: dict, request) -> None:
         notify(obj, 'role', 'Rolingiz yoki hisob holatingiz o‘zgartirildi', f'{body} ({who})', '/profil', exclude=request.user)
 
 
+def check_text_fields(obj) -> None:
+    """Bazaga yozishdan oldin: matn uzunligi va tanlov qiymatlari. Aks holda baza `DataError` berib, admin «500 server xatosi»
+    ko'rardi (yoki ro'yxatda yo'q qiymat jimgina saqlanib, sayt uni tushunmasdi)."""
+    errors = []
+    for f in obj._meta.concrete_fields:
+        if not isinstance(f, models.CharField):
+            continue
+        v = getattr(obj, f.attname)
+        if not isinstance(v, str):
+            continue
+        label = str(f.verbose_name or f.name)
+        if f.max_length and len(v) > f.max_length:
+            errors.append(f'«{label}» juda uzun: {len(v)} belgi (eng ko‘pi {f.max_length})')
+        elif f.choices and v and v not in {str(k) for k, _ in f.flatchoices}:
+            errors.append(f'«{label}»: noma’lum qiymat «{v[:40]}»')
+    if errors:
+        raise ValidationError(errors)
+
+
 def save_doc(coll: Collection, obj, data: dict, request, creating: bool, log: bool = True):
     """Saqlash: maydonlar → model → ichki ro'yxatlar, keyin faollik jurnali, versiya va sayt keshi."""
     before = None if creating else coll.out(obj, 0)
     with transaction.atomic():
         coll.write(obj, data, request, creating)
+        check_text_fields(obj)
         obj.save()
         coll.after(obj, data, request, creating)
     obj = coll.queryset(request).get(pk=obj.pk)
@@ -160,6 +180,8 @@ def run(fn):
         return error('Bu yozuv boshqa joyda ishlatilmoqda — avval o‘sha joydan olib tashlang', status.HTTP_409_CONFLICT)
     except IntegrityError:
         return error('Bunday qiymat allaqachon bor (takrorlanmasligi kerak)')
+    except DataError:   # ichki ro'yxatlar (check_text_fields tekshirmaydigan) — baza rad etdi; 500 o'rniga tushunarli xabar
+        return error('Kiritilgan qiymat juda uzun yoki noto‘g‘ri formatda — qisqartirib qayta saqlang')
     except ObjectDoesNotExist:
         return error('Topilmadi', status.HTTP_404_NOT_FOUND)
 

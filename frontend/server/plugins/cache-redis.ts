@@ -5,7 +5,8 @@ import redisDriver from 'unstorage/drivers/redis'
  *  - `cache`    — sayt ichki keshi (defineCachedEventHandler javoblari): bitta jarayon to'ldirgani boshqasida ham ishlatiladi,
  *                 admin saqlaganda /api/_purge hammasini birdan tozalaydi;
  *  - `lastgood` — «oxirgi yaxshi javob» zaxirasi (server/utils/last-good.ts): backend o'chsa, shu sahifani boshqa jarayon
- *                 ochgan bo'lsa ham eski nusxa topiladi. /api/_purge unga tegmaydi.
+ *                 ochgan bo'lsa ham eski nusxa topiladi. /api/_purge unga tegmaydi;
+ *  - `hot`      — so'nggi 11 daqiqada ochilgan sahifalar: admin saqlaganda backend ularni nginx'da yangilaydi.
  *
  * Redis o'chib qolsa sayt to'xtamaydi: ilk ulanishdan keyin buyruqlar navbatda kutmaydi (darhol xato), kesh chetlab
  * o'tiladi. Ishga tushishda esa ilk ulanish kutiladi (2 s gacha) — birinchi so'rovlar «ulanmagan» xatosiga tushmaydi.
@@ -74,4 +75,5 @@ export default defineNitroPlugin(async () => {
   await useStorage().unmount('cache', false)
   mountRedis('cache', redisUrl, 'site', 3600)
   mountRedis('lastgood', redisUrl, 'lastgood', Math.max(60, Number(staleIfErrorSeconds) || 0))
+  mountRedis('hot', redisUrl, 'hot', 11 * 60)   // «issiq» sahifalar ro'yxati (server/utils/hot-pages.ts)
 })

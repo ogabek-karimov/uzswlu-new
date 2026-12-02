@@ -1,5 +1,6 @@
 """Ochiq API uchun umumiy yordamchilar: til, rasm/fayl manzillari, biriktirmalar, token tekshiruvi."""
 import hmac
+import logging
 import time
 import os
 import re
@@ -54,13 +55,29 @@ def _cache_key(request, lang_scope: str) -> str:
 
 
 def bump_content_version() -> None:
-    """Kontent o'zgarganda ochiq API keshi bir zumda eskiradi (kalit versiyasi oshadi)."""
+    """Kontent o'zgarganda ochiq API keshi bir zumda eskiradi (kalit versiyasi oshadi).
+
+    Tranzaksiya ichida chaqirilsa (masalan, `post_save` signali `transaction.atomic()` ichida) — yozuv bazaga TASDIQLANGANDAN
+    keyin YANA bir marta oshiriladi. Aks holda oraliqda kelgan so'rov hali eski ma'lumotni o'qib, uni yangi versiya kaliti
+    ostida keshlab qo'yardi va sayt keshi muddati (60 s) tugaguncha eski kontentni ko'rsatardi.
+    """
+    from django.db import transaction
+    _bump_now()
+    if transaction.get_connection().in_atomic_block:
+        transaction.on_commit(_bump_now)
+
+
+def _bump_now() -> None:
+    # Yozuv allaqachon saqlangan: kesh yiqilgan bo'lsa ham admin xato javob olmasin (TTL baribir yangilaydi)
     try:
-        cache.incr('content_ver')
-    except ValueError:
-        cache.set('content_ver', 1, None)
-    from .edge import schedule_edge_refresh
-    schedule_edge_refresh()
+        try:
+            cache.incr('content_ver')
+        except ValueError:
+            cache.set('content_ver', 1, None)
+        from .edge import schedule_edge_refresh
+        schedule_edge_refresh()
+    except Exception:  # noqa: BLE001
+        logging.getLogger(__name__).warning('Sayt keshi versiyasini oshirib bo‘lmadi', exc_info=True)
 
 
 # Kesh yozuvi formati va «to'dan himoya» qulfi (CachedGetMixin._cached_or_build)
