@@ -35,14 +35,14 @@ function run() {
 
   let w = 0
   let h = 0
+  let dpr = 1
   let surfaces: Surface[] = []
   const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    dpr = Math.min(window.devicePixelRatio || 1, 2)
     w = header.clientWidth
     h = header.clientHeight
     cv.width = w * dpr
     cv.height = h * dpr
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     measure()
   }
   // Qo'nish joylari: header'dagi ko'rinib turgan havola, tugma va ikonkalar — mazmunining (matn/ikonka) yuqori qirrasi
@@ -106,7 +106,11 @@ function run() {
     if (document.hidden) { last = now; return }
     const dt = Math.min(3, (now - last) / 16.7)
     last = now
-    ctx.clearRect(0, 0, w, h)
+    // Masshtab HAR KADRDA o'rnatiladi va canvas to'liq tozalanadi: brauzer canvas'ni tiklasa (kompyuter uyqudan turganda, GPU qayta
+    // yuklanganda) masshtab yo'qoladi — 125% ekranda faqat 80% maydon tozalanib, chetlarida ko'k iz to'planib qolardi
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.clearRect(0, 0, cv.width, cv.height)
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     while (flakes.length < count()) flakes.push(make(true))
     if (flakes.length > count()) flakes.length = count()
     for (const f of flakes) {

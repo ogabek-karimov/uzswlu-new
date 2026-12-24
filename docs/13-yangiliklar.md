@@ -2,6 +2,11 @@
 
 Eng yangisi tepada. **Har bir o‘zgarishdan keyin shu yerga yozing** (qoida: `CLAUDE.md`). Format: sana sarlavha, so‘ng toifa bo‘yicha qisqa punktlar; har yozuv oxirida commit.
 
+## 2026-12-24
+
+- **Header’dagi qor bezagi iz qoldirmaydi** — ekran masshtabi 100% dan katta bo‘lganda (masalan 125%) brauzer canvas’ni tiklasa (kompyuter uyqudan turganda, GPU qayta yuklanganda) masshtab yo‘qolib, har kadrda header’ning faqat bir qismi tozalanardi: menyu yozuvlari ustida va o‘ng tomonda ko‘k «muz» chizig‘i to‘planib qolardi, header’ning o‘ng chetida esa qor umuman yog‘masdi. Endi masshtab har kadrda o‘rnatiladi va canvas to‘liq tozalanadi. `frontend/app/components/HeaderSnow.vue`.
+- **Versiya — 1.25.0** (yangi ish kunining birinchi push'i: minor +1). `admin/src/lib/constants.ts`, `admin/package.json`.
+
 ## 2026-12-03
 
 - **Ko‘p tashrifchida sayt 429 olmaydi** — 300 ta virtual foydalanuvchi (har biri o‘z IP’si bilan) sinovida backend `/api/site/*` ga ~570 marta 429 qaytardi (asosan menyu, ramzlar, fakultetlar, slaydlar): sayt serveri (Nuxt) bu so‘rovlarni tashrifchi IP’sisiz yuborardi va backend butun saytni bitta tashrifchi deb sanardi (`open` chegarasi 1200/min — hammaga bitta). Nuxt’ning keshlanadigan handlerlari (`defineCachedEventHandler`) IP’ni umuman uzata olmaydi, shuning uchun endi backend to‘g‘ri `API_TOKEN` bilan kelgan sayt serveriga `open` (avval faqat `public`) chegarasini qo‘llamaydi; tokensiz to‘g‘ridan-to‘g‘ri so‘rovlar va qidiruv avvalgidek IP bo‘yicha cheklanadi. Murojaat va xorijiy abituriyent arizasida ham IP uzatilmasdi: `appeals` chegarasi (20/soat) butun sayt uchun bitta bo‘lib, 21-murojaatdan keyin hammaga yopilardi — endi `backendHeaders` (token + `X-Forwarded-For`) bilan. `apps/core/throttles.py`, `frontend/server/utils/backend.ts`, `frontend/server/api/appeals.post.ts`, `applications.post.ts`; test `tests/core/test_throttle_site_server.py`.
